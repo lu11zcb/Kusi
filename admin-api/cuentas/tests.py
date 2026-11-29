@@ -287,3 +287,23 @@ class VariasSesionesTests(TestCase):
     def test_un_nombre_que_no_es_localhost_se_rechaza(self):
         respuesta = Client().get("/api/registro/contexto/", HTTP_HOST="ivan.ejemplo.com")
         self.assertEqual(respuesta.status_code, 400)
+
+
+class DireccionPublicaTests(TestCase):
+    """El túnel trae a esta máquina las visitas de internet con su dirección pública en «Host»."""
+
+    def test_se_acepta_la_direccion_publica_del_tunel_y_su_origen_https(self):
+        from django.conf import settings
+
+        if not settings.HOSTS_PUBLICOS:
+            self.skipTest("Sin direcciones públicas en KUSI_HOSTS_PUBLICOS.")
+        host = settings.HOSTS_PUBLICOS[0]
+        nombre = "panel-kusi" + host if host.startswith(".") else host
+        respuesta = Client().get("/api/registro/contexto/", HTTP_HOST=nombre)
+        self.assertNotEqual(respuesta.status_code, 400)
+        origen = "https://" + ("*" + host if host.startswith(".") else host)
+        self.assertIn(origen, settings.CSRF_TRUSTED_ORIGINS)
+
+    def test_una_direccion_publica_que_no_es_del_tunel_se_rechaza(self):
+        respuesta = Client().get("/api/registro/contexto/", HTTP_HOST="kusi.otro-dominio.com")
+        self.assertEqual(respuesta.status_code, 400)

@@ -1,5 +1,14 @@
-import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, loadEnv } from 'vite'
 import { esIdTrabajo } from './kit/reproductor/datos/registroJuegos.js'
+
+// Las direcciones públicas del túnel (Cloudflare) que pueden abrir el juego: la misma variable que usan Django y el
+// panel, en el .env de la raíz del proyecto. Una dirección que empieza con punto acepta todo ese dominio.
+function hostsPublicos(modo) {
+  const raiz = fileURLToPath(new URL('..', import.meta.url))
+  const valor = loadEnv(modo, raiz, '').KUSI_HOSTS_PUBLICOS ?? '.trycloudflare.com'
+  return valor.split(',').map((host) => host.trim()).filter(Boolean)
+}
 
 const indiceVozVacio = {
   name: 'indice-voz-vacio',
@@ -21,7 +30,7 @@ const indiceVozVacio = {
   },
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [indiceVozVacio],
   // Rutas relativas: el juego también funciona servido desde una carpeta (por ejemplo, dentro de la app).
   base: './',
@@ -36,9 +45,11 @@ export default defineConfig({
     // El panel web ya usa el 5173.
     port: 5174,
     strictPort: true,
+    // El túnel entra con la dirección pública en «Host»; sin esto Vite la rechaza.
+    allowedHosts: hostsPublicos(mode),
   },
   build: {
     // Phaser ocupa cerca de 1.5 MB; no es un error.
     chunkSizeWarningLimit: 2000,
   },
-})
+}))

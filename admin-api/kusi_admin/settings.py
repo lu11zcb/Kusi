@@ -112,6 +112,24 @@ CSRF_TRUSTED_ORIGINS = [
 if "localhost" in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(".localhost")
     CSRF_TRUSTED_ORIGINS.append("http://*.localhost:5173")
+
+# Las direcciones públicas del túnel (Cloudflare): el panel y la app llegan por https a una dirección de internet y el
+# túnel las trae a esta máquina con esa misma dirección en «Host». Una dirección que empieza con punto acepta todas las
+# de ese dominio: «.trycloudflare.com» sirve para los túneles rápidos, que cambian de nombre cada vez que se prenden.
+# Con un dominio propio: KUSI_HOSTS_PUBLICOS=kusi.midominio.pe,juego.midominio.pe en el .env.
+# No se activa SECURE_PROXY_SSL_HEADER: el túnel entra por http, Django no exige el Referer y la app (que no manda
+# Origin ni Referer) sigue entrando con su token CSRF.
+HOSTS_PUBLICOS = [
+    host.strip()
+    for host in os.environ.get("KUSI_HOSTS_PUBLICOS", ".trycloudflare.com").split(",")
+    if host.strip()
+]
+for host_publico in HOSTS_PUBLICOS:
+    if host_publico not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(host_publico)
+    origen_publico = "https://" + ("*" + host_publico if host_publico.startswith(".") else host_publico)
+    if origen_publico not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(origen_publico)
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_HTTPONLY = True
 
