@@ -1,0 +1,11 @@
+Lote B · 33 tiras RGB de 1536 × 512 px
+
+Base: cuy-base-0-frente.png, cuy-base-1-lado.png, cuy-base-2-asustado.png y cuy-base-4-espaldas.png. Composición por cuadro sobre la tira original, con la prenda alineada según la posición de la cabeza y los ojos.
+
+Cabeza de frente: recorte de sombrero_verde-puesta-quieto.png para conservar el ala y el detalle de la hoja. Para gorro_rosa, flor, boina_lila, lazo y gorra_exploradora se usaron los iconos originales, ajustados a la colocación que muestran las referencias de las prendas puestas.
+
+Cabeza de perfil y de espaldas: dos láminas de ImageGen con diseños derivados de los iconos y las referencias de la app. La primera pidió los cuatro diseños de sombrero, gorro, boina y gorra en dos vistas, con el perfil hacia la derecha y el reverso sin los adornos del frente. La segunda pidió la flor naranja con hoja y broche dorado y el lazo coral con centro dorado, más estrechos de perfil y con sus broches y pliegues vistos desde atrás. Se recortaron y ajustaron las prendas para la cabeza de cada cuadro.
+
+Lentes: se usaron los cinco iconos originales para frente y asustado. Para perfil se aisló una luna de cada icono y se prolongó la patilla hasta la oreja con los colores de la montura. En asustado se conservaron los píxeles de las manos sobre la parte de los lentes que cubren.
+
+Verificación: revisión visual de los tres cuadros en las 33 tiras y comparación de píxeles contra sus bases. Las diferencias quedan dentro de la máscara de cada prenda.

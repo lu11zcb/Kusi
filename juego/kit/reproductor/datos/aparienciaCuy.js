@@ -23,8 +23,19 @@ export const PELAJES = Object.freeze({
 export const PRENDAS_CUY = Object.freeze({
   MOCHILA: Object.freeze({ archivo: 'mochila_miel', capa: 0, capaEnFilas: Object.freeze({ 1: 1.5, 4: 1.5, 6: 1.5 }) }),
   POLERON_MENTA: Object.freeze({ archivo: 'poleron_menta', capa: 1 }),
+  LENTES_AZULES: Object.freeze({ archivo: 'lentes_azules', capa: 2 }),
+  LENTES_SOL: Object.freeze({ archivo: 'lentes_sol', capa: 2 }),
+  LENTES_MENTA: Object.freeze({ archivo: 'lentes_menta', capa: 2 }),
+  LENTES_CORAZON: Object.freeze({ archivo: 'lentes_corazon', capa: 2 }),
   LENTES_CUADRADOS: Object.freeze({ archivo: 'lentes_cuadrados', capa: 2 }),
+  LENTES_ESTRELLAS: Object.freeze({ archivo: 'lentes_estrellas', capa: 2 }),
+  SOMBRERO: Object.freeze({ archivo: 'sombrero_verde', capa: 3 }),
+  GORRO: Object.freeze({ archivo: 'gorro_rosa', capa: 3 }),
+  FLOR: Object.freeze({ archivo: 'flor', capa: 3 }),
+  BOINA: Object.freeze({ archivo: 'boina_lila', capa: 3 }),
+  LAZO: Object.freeze({ archivo: 'lazo', capa: 3 }),
   GORRA_CELESTE: Object.freeze({ archivo: 'gorra_celeste', capa: 3 }),
+  GORRA: Object.freeze({ archivo: 'gorra_exploradora', capa: 3 }),
 })
 
 export const CARPETA_PRENDAS = 'dibujos/personajes/prendas-cuy/'
