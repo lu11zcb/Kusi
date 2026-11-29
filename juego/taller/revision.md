@@ -208,6 +208,9 @@ y, entre corchetes, la corrección del equipo de donde salió (`kit/estilo/corre
 - [ ] **Se choca con lo que se ve:** pasa entre cada par de obstáculos con hueco y choca de frente con cada uno; la zona de choque es
       la del dibujo; en plataformas, ve y vuelve (también hacia la izquierda) contra cada caja y escalón: ninguno se atraviesa de lado
       (14.6, 14.17) [135, 141]. El juego trae 20 piezas nuevas o menos (14.9).
+- [ ] **El tutorial y las indicaciones:** haz cada paso del tutorial **antes** de que Kusi lo pida: no se corta ninguna frase ni
+      se enciman dos; Kusi dice dónde pararse y qué tocar para dejar cada cosa; lo grande (casas, faros) se ve a escala y no hay
+      decorado detrás de los botones (14.1, 14.7, 14.10) [144, 145, 146].
 
 ### 2.5 La lista de promesas (regla 14.16)
 

@@ -622,6 +622,8 @@ corchetes es la fila). Valen para todo juego. El revisor las comprueba con `revi
 - **Un sonido a la vez**: mientras Kusi habla no suena otro sonido largo; al elegir, el efecto y la respuesta salen al instante y una
   sola vez [117].
 - El cuento se narra solo, sin botones (regla 13.1) [65, 71, 76].
+- **Kusi dice exactamente qué hacer y dónde**: si para dejar algo hay que pararse junto a alguien, Kusi lo dice («Ponte al
+  lado de Rufo y toca Soltar») y lo hace el protagonista. Nada que el niño tenga que adivinar [145].
 - **El cuento y la primera explicación se entienden a la primera**: una sola idea por página, en el orden en que pasa, con causas
   simples («Mañana es la fiesta.», «Las lanchas no tienen color.», «Llevemos pintura.»), sin datos que no hacen falta para jugar. Si un
   adulto tiene que leerlo dos veces, se reescribe [138].
@@ -721,6 +723,8 @@ ganar sin saber, el juego suma al final un **repaso corto sin pistas** que el do
 - **Nada flota**: cada cosa está donde estaría de verdad, apoyada en un suelo que se ve y con su sombra; un pájaro se posa en algo
   parado en el suelo (un poste, un árbol); solo vuela lo que vuela (una mariposa, aleteando, con su sombra abajo). Una sombra siempre
   está debajo de algo, y no se reparten plantitas sobre la línea del horizonte [124, 131].
+- **Lo grande se ve grande**: una casa, un faro o un árbol tienen su tamaño de verdad junto al protagonista; si no caben a
+  escala, no se ponen. Detrás de los botones y de los indicadores no va decorado [144].
 - **Lo construido en el agua sale de la orilla**: un muelle nace en la playa y entra al agua unido a la tierra; nunca una plataforma
   suelta en medio del mar [134].
 - **Delante del camino no va nada por llenar**: delante de la línea por la que camina el protagonista va solo lo que hay ahí de verdad
@@ -761,7 +765,8 @@ ganar sin saber, el juego suma al final un **repaso corto sin pistas** que el do
 kit (`crearTutorial`, `kit/reproductor/interfaz/tutorial.js`) muestra el gesto sobre la cosa de verdad (tocar, arrastrar o mover el
 joystick), Kusi dice qué tocar y para qué, y el niño lo hace una vez con algo de práctica que no cuenta (un bloque sin letra, la primera
 prenda) antes de que empiece el nivel. Una vez por partida; con `?tutorial=0` no sale. Durante el tutorial no hay peligros ni avisos
-`accion` [84].
+`accion` [84]. **El tutorial sigue al niño**: si el niño ya hizo el paso que Kusi iba a pedir, Kusi no lo pide: lo celebra
+corto y sigue con el siguiente. Ninguna frase se corta a la mitad ni cambia de golpe, y nunca hay dos frases encimadas [146].
 
 **14.11 Enseñar el porqué, con algo que se ve y se hace.** Nombrar y pedir no es enseñar. El juego explica **por qué** el contenido es
 así, con palabras de niño y algo que el niño ve y hace: en las vocales, la boca dibujada de cada vocal junto a la letra, «Al decir aaa, tu
