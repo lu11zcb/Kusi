@@ -17,8 +17,10 @@ export const PELAJES = Object.freeze({
 })
 
 // Las prendas dibujadas para el juego y en qué orden se ponen: primero la ropa, después los lentes y al final lo
-// de la cabeza (la gorra va encima de todo).
+// de la cabeza (la gorra va encima de todo). La mochila va detrás de la ropa cuando el cuy mira de frente y encima
+// cuando se ve su espalda («capaEnFilas»: fila 1 de lado, 4 de espaldas y 6 lanzando).
 export const PRENDAS_CUY = Object.freeze({
+  MOCHILA: Object.freeze({ archivo: 'mochila_miel', capa: 0, capaEnFilas: Object.freeze({ 1: 1.5, 4: 1.5, 6: 1.5 }) }),
   POLERON_MENTA: Object.freeze({ archivo: 'poleron_menta', capa: 1 }),
   LENTES_CUADRADOS: Object.freeze({ archivo: 'lentes_cuadrados', capa: 2 }),
   GORRA_CELESTE: Object.freeze({ archivo: 'gorra_celeste', capa: 3 }),
@@ -44,6 +46,12 @@ export function leerApariencia(texto) {
   }
   prendas.sort((a, b) => PRENDAS_CUY[a].capa - PRENDAS_CUY[b].capa)
   return { apariencia: { pelaje, prendas }, avisos }
+}
+
+// El orden en que se pintan las prendas en una fila del molde.
+export function ordenEnFila(prendas, fila) {
+  const capa = (prenda) => PRENDAS_CUY[prenda].capaEnFilas?.[fila] ?? PRENDAS_CUY[prenda].capa
+  return [...prendas].sort((a, b) => capa(a) - capa(b))
 }
 
 // El pelaje del dibujo, medido en la hoja café del cuy del niño.

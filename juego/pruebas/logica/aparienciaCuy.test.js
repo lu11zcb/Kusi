@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { CARPETA_PRENDAS, PELAJES, PRENDAS_CUY, leerApariencia, teñirPelaje } from '../../kit/reproductor/datos/aparienciaCuy.js'
+import { CARPETA_PRENDAS, PELAJES, PRENDAS_CUY, leerApariencia, ordenEnFila, teñirPelaje } from '../../kit/reproductor/datos/aparienciaCuy.js'
 import { elegirProtagonista } from '../../kit/reproductor/datos/protagonistas.js'
 
 const RECURSOS = new URL('../../kit/recursos/', import.meta.url)
@@ -16,6 +16,13 @@ test('lee el cuy que manda la app y pone las prendas en el orden de sus capas', 
   })
   assert.deepEqual(leerApariencia(null), { apariencia: null, avisos: [] })
   assert.deepEqual(leerApariencia(''), { apariencia: null, avisos: [] })
+})
+
+test('la mochila va detrás de la ropa de frente y encima de espaldas y de lado', () => {
+  const prendas = ['GORRA_CELESTE', 'POLERON_MENTA', 'MOCHILA', 'LENTES_CUADRADOS']
+  assert.deepEqual(ordenEnFila(prendas, 0), ['MOCHILA', 'POLERON_MENTA', 'LENTES_CUADRADOS', 'GORRA_CELESTE'])
+  assert.deepEqual(ordenEnFila(prendas, 4), ['POLERON_MENTA', 'MOCHILA', 'LENTES_CUADRADOS', 'GORRA_CELESTE'])
+  assert.deepEqual(ordenEnFila(prendas, 1), ['POLERON_MENTA', 'MOCHILA', 'LENTES_CUADRADOS', 'GORRA_CELESTE'])
 })
 
 test('lo que todavía no está dibujado para el juego se omite con un aviso, y el niño juega igual', () => {

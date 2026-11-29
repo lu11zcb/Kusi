@@ -1,6 +1,6 @@
 import { PersonajeAnimado, pedirHojaPersonaje, registrarAnimacionesPersonaje } from './personajeAnimado.js'
 import { validarMolde } from '../datos/protagonistas.js'
-import { CARPETA_PRENDAS, PRENDAS_CUY, teñirPelaje } from '../datos/aparienciaCuy.js'
+import { CARPETA_PRENDAS, PRENDAS_CUY, ordenEnFila, teñirPelaje } from '../datos/aparienciaCuy.js'
 
 // El protagonista que el reproductor le da a cada juego. La hoja y el manifiesto
 // se guardan siempre con las mismas claves, sea cual sea el personaje, así que un
@@ -77,7 +77,14 @@ function vestirProtagonista(escena, datos, apariencia) {
   lienzo.globalCompositeOperation = 'destination-out'
   for (const prenda of prendas) lienzo.drawImage(escena.textures.get(clavePrenda(prenda, true)).getSourceImage(), 0, 0)
   lienzo.globalCompositeOperation = 'source-over'
-  for (const prenda of prendas) lienzo.drawImage(escena.textures.get(clavePrenda(prenda)).getSourceImage(), 0, 0)
+  // Fila por fila, porque el orden cambia con la vista (la mochila va detrás de frente y encima de espaldas).
+  const { alto: altoFila } = datos.fotograma
+  for (let fila = 0; fila < datos.cuadricula.filas; fila += 1) {
+    for (const prenda of ordenEnFila(prendas, fila)) {
+      lienzo.drawImage(escena.textures.get(clavePrenda(prenda)).getSourceImage(),
+        0, fila * altoFila, base.width, altoFila, 0, fila * altoFila, base.width, altoFila)
+    }
+  }
   if (apariencia.pelaje !== 'cafe') {
     const imagen = lienzo.getImageData(0, 0, base.width, base.height)
     teñirPelaje(imagen.data, apariencia.pelaje)
