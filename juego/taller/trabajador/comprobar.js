@@ -80,6 +80,9 @@ const PROMESA_FUTURA = /(?<![\p{L}\p{N}_])(?:aprender|sabr|entender|comprender)[
 const PROMESA_AL_TERMINAR = /\bal\s+(?:terminar|finalizar|final)(?:\s+(?:el|la)\s+(?:juego|actividad|partida|reto))?\s*,?\s+(?:(?:el|la|los|las)\s+(?:niños?|niñas?|estudiantes?|alumnos?|alumnas?)\s+)?(?:ya\s+)?(?:saben?|entienden?|aprenden?|comprenden?)\b/iu
 const ejecutar = promisify(execFile)
 const LIMITE_FRASES_MS = 3000
+// Cada frase de Kusi se graba con su voz al final del trabajo (3 a 6 s cada una). El Puerto de las Lanchas armaba todas las
+// combinaciones de número, color y error: 1480 frases, horas de grabación, y se quedó sin voz (29 de noviembre).
+export const MAX_FRASES_KUSI = 300
 const PERMISOS_NODE = process.allowedNodeEnvironmentFlags.has('--permission') ? '--permission' : '--experimental-permission'
 
 // El módulo puede construir sus frases con datos del juego. Se importa en otro
@@ -125,6 +128,12 @@ async function revisarFrases(archivo, motivos) {
         motivos.push(origen + ' es una vocal o un sonido suelto. Dale contexto, como «La A: aaa.» (reglas.md, reglas 14.1 y 14.11).')
       }
       if (NOMBRE_KUSI.test(frase)) motivos.push(origen + ' dice «Kusi». Escribe lo que dice en primera persona' + referencia)
+    }
+    const distintas = new Set(resultado.frases).size
+    if (distintas > MAX_FRASES_KUSI) {
+      motivos.push('juego/frases.js arma ' + distintas + ' frases de Kusi y el máximo es ' + MAX_FRASES_KUSI + ': cada una se graba ' +
+        'con su voz y tantas tardan horas. Arma solo las que puede decir con su guion (sus pedidos y los errores que el juego ' +
+        'reconoce), no todas las combinaciones posibles (reglas.md, regla 10).')
     }
   } catch (error) {
     const detalle = error.killed ? 'superó el límite de ' + LIMITE_FRASES_MS / 1000 + ' s'

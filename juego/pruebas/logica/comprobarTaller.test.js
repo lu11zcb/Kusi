@@ -131,6 +131,17 @@ for (const [caso, frases, error] of [
   })
 }
 
+test('frases.js bloquea más de 300 frases distintas: cada una se graba con la voz de Kusi', async (t) => {
+  const muchas = 'export const frasesDeKusi = () => Array.from({ length: 301 }, (_, i) => "Lleva " + i + " tarros.")'
+  const { motivos } = await revisar(t, { 'frases.js': muchas })
+  assert.equal(motivos.length, 1, motivos.join('\n'))
+  assert.match(motivos[0], /arma 301 frases de Kusi y el máximo es 300/)
+  assert.match(motivos[0], /reglas\.md, regla 10/)
+  // Las repetidas cuentan una vez: se graban una sola vez.
+  const repetidas = 'export const frasesDeKusi = () => Array.from({ length: 400 }, (_, i) => "Lleva " + (i % 300) + " tarros.")'
+  assert.deepEqual((await revisar(t, { 'frases.js': repetidas })).motivos, [])
+})
+
 for (const frase of ['a', 'A', '¡Í!', 'aaa', '¡Aaa!', 'iii', 'mmm', 'mmm…']) {
   test('frases.js bloquea el sonido suelto «' + frase + '»', async (t) => {
     const { motivos } = await revisar(t, {

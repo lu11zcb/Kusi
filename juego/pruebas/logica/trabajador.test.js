@@ -270,11 +270,18 @@ test('la carpeta de una corrección empieza con una copia del juego anterior, si
   await mkdir(path.join(trabajos, anterior, 'piezas'), { recursive: true })
   await writeFile(path.join(trabajos, anterior, 'juego', 'juego.js'), 'export default {}\n')
   await copyFile(PAPA, path.join(trabajos, anterior, 'piezas', 'olla.png'))
+  await mkdir(path.join(trabajos, anterior, 'voz', '.generando'), { recursive: true })
+  await writeFile(path.join(trabajos, anterior, 'voz', 'voz.json'), '{"voz":"Kusi","frases":{"Hola.":"a1.m4a"}}\n')
+  await writeFile(path.join(trabajos, anterior, 'voz', 'a1.m4a'), 'audio')
 
   const trabajo = { id: randomUUID(), tipo: 'corregir_juego', intentos: 1, entrada: { pedido: 'Un solo nivel.', anterior: { trabajo: anterior } } }
   const { carpeta, anterior: carpetaAnterior } = await prepararCarpeta(trabajo, { trabajos, biblioteca: { ejemplos: [] } })
   assert.equal(await readFile(path.join(carpeta, 'juego', 'juego.js'), 'utf8'), 'export default {}\n')
   assert.ok(existsSync(path.join(carpeta, 'piezas', 'olla.png')))
+  // La voz grabada viaja con la copia (solo se graban las frases nuevas), sin el bloqueo de una grabación a medias.
+  assert.equal(await readFile(path.join(carpeta, 'voz', 'a1.m4a'), 'utf8'), 'audio')
+  assert.ok(existsSync(path.join(carpeta, 'voz', 'voz.json')))
+  assert.ok(!existsSync(path.join(carpeta, 'voz', '.generando')))
   assert.deepEqual(JSON.parse(await readFile(path.join(carpeta, 'trabajo.json'), 'utf8')).entrada.pedido, 'Un solo nivel.')
   assert.ok(existsSync(path.join(carpeta, 'biblioteca.json')))
 
@@ -331,7 +338,7 @@ async function escenario({ entregas, respuestasSpring = [], limiteMs = 60_000, a
     return { codigo: 0, agotado: false, salida: JSON.stringify({ result: 'LISTO', usage: { input_tokens: 10, output_tokens: 5 }, total_cost_usd: 0.5 }), errores: '' }
   }
   const comprobar = async ({ carpeta }) => {
-    await alComprobar?.()
+    await alComprobar?.({ carpeta })
     await writeFile(path.join(carpeta, 'juego', 'guion-ejemplo.json'), JSON.stringify({
       consigna: 'Hola.', cierre: { mensaje: 'Falla.' },
     }))
@@ -491,6 +498,24 @@ test('lo que rechaza Spring (422) también vuelve al supervisor como corrección
   })
   assert.equal(final.resultado, 'listo')
   assert.match(registro.lanzados[1], /Spring rechazó el guion: «trabajo»/)
+})
+
+test('más de 20 piezas nuevas vuelven al supervisor antes de grabar la voz, no al entregar', async () => {
+  let vuelta = 0
+  const { final, registro } = await escenario({
+    entregas: [[], []],
+    async alComprobar({ carpeta }) {
+      vuelta += 1
+      // La primera entrega trae 21 piezas; la corrección quita una.
+      for (let i = 0; i < (vuelta === 1 ? 21 : 20); i++) await copyFile(PAPA, path.join(carpeta, 'piezas', 'adorno-' + i + '.png'))
+      if (vuelta === 2) await rm(path.join(carpeta, 'piezas', 'adorno-20.png'))
+    },
+  })
+  assert.equal(final.resultado, 'listo')
+  assert.match(registro.lanzados[1], /trae 21 piezas nuevas y Spring acepta 20 como máximo/)
+  // Spring recibió una sola entrega, ya con 20.
+  assert.equal(registro.resultados.length, 1)
+  assert.equal(registro.resultados[0].piezas.length, 20)
 })
 
 test('si se acaba el tiempo, el trabajo falla sin más intentos', async () => {

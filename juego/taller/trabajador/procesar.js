@@ -12,6 +12,9 @@ import { CARPETA_JUEGO, CARPETA_RAIZ, CARPETA_TALLER } from './configuracion.js'
 import { grabarVozDelTrabajo } from './voz.js'
 import { leerPausa, limiteDe, pausarTrabajo } from './pausa.js'
 
+// El máximo de piezas nuevas que acepta Spring en una entrega (TallerService.MAX_PIEZAS).
+export const MAX_PIEZAS_NUEVAS = 20
+
 // 1 intento y hasta 2 correcciones (reglas.md, regla 10).
 export const MAX_CORRECCIONES = 2
 
@@ -205,8 +208,16 @@ export async function procesarTrabajo(trabajo, dependencias) {
           'Ejecuta cada comando en primer plano, espera su resultado y no termines hasta que el juego esté completo.', ...motivos]
       }
     }
+    // Spring no acepta más de MAX_PIEZAS_NUEVAS piezas nuevas: se mira antes de grabar la voz y dibujar la portada.
+    // El Puerto de las Lanchas lo supo recién al entregar y perdió otra vuelta de unos 30 minutos (27 de noviembre).
+    const piezasDeLaEntrega = revision && motivos.length === 0 ? await piezasNuevas(carpeta, anterior) : []
+    if (piezasDeLaEntrega.length > MAX_PIEZAS_NUEVAS) {
+      motivos = ['El juego trae ' + piezasDeLaEntrega.length + ' piezas nuevas y Spring acepta ' + MAX_PIEZAS_NUEVAS +
+        ' como máximo. Quita las que menos se ven (adornos repetidos, lo que no usa el juego) o reutiliza una pieza aprobada ' +
+        '(reglas.md, 14.9).']
+    }
     if (revision && motivos.length === 0) {
-      const piezas = await piezasNuevas(carpeta, anterior)
+      const piezas = piezasDeLaEntrega
       voz = await grabarVozDelTrabajo({
         carpeta, restanteMs: limiteMs - (ahora() - inicio),
         registrar, lanzarVoz: dependencias.lanzarVoz, archivosMotor: dependencias.archivosMotor,

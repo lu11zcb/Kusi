@@ -102,11 +102,14 @@ test('mide las grabaciones anteriores sin informe y renueva las vocales que camb
   await writeFile(path.join(carpetaVoz, archivos['Buen día.']), '0.2')
   await writeFile(path.join(carpetaVoz, archivos.iiisla), '0.8')
   const { pedidos, opciones } = simularGrabacion({ 'Buen día.': [6.5, 6.5], iiiiiisla: [0.9] })
+  const lineas = []
 
-  assert.deepEqual(await grabarFrases({ frases, carpetaVoz, ...opciones }), {
+  assert.deepEqual(await grabarFrases({ frases, carpetaVoz, ...opciones, avance: (linea) => lineas.push(linea) }), {
     voz: 'Kusi', grabadas: 2, ya_estaban: 1, total: 3, para_revisar: 1, fallidas: 0,
   })
   assert.deepEqual(pedidos, [['Buen día.', 'iiiiiisla'], ['Buen día.']])
+  // Al guardar cada audio escribe su avance: el vigía del trabajador no corta una grabación larga que sigue viva.
+  assert.deepEqual(lineas, ['[voz] guardando 1/2', '[voz] guardando 2/2', '[voz] guardando 1/1'])
   const informe = JSON.parse(await readFile(path.join(carpetaVoz, 'revisar.json'), 'utf8'))
   assert.deepEqual(informe.frases, {
     'Hola.': { archivo: archivos['Hola.'], duracion: 0.6, intentos: 1, revisar: false },

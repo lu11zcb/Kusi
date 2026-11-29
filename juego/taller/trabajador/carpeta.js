@@ -101,7 +101,7 @@ export async function huellasAprobadas(carpeta) {
 }
 
 // Crea la carpeta con trabajo.json y biblioteca.json. En «corregir_juego» copia antes
-// juego/ y piezas/ del trabajo anterior: el supervisor modifica esa copia y la carpeta
+// juego/, piezas/ y voz/ del trabajo anterior: el supervisor modifica esa copia y la carpeta
 // anterior no se toca (la juegan los estudiantes hasta que se envíe la nueva).
 export async function prepararCarpeta(trabajo, { trabajos, biblioteca }) {
   const carpeta = carpetaDe(trabajos, trabajo.id)
@@ -116,6 +116,14 @@ export async function prepararCarpeta(trabajo, { trabajos, biblioteca }) {
         await cp(path.join(anterior, 'juego'), path.join(carpeta, 'juego'), { recursive: true })
         if (existsSync(path.join(anterior, 'piezas'))) {
           await cp(path.join(anterior, 'piezas'), path.join(carpeta, 'piezas'), { recursive: true })
+        }
+        // La voz también: cada audio se llama con la huella de su frase, así que al final solo se graban las
+        // frases nuevas o cambiadas. Sin esto, la corrección del Puerto (1480 frases) volvía a grabarlas todas,
+        // tardaba horas y el vigía la cortaba (29 de noviembre). Sin la carpeta de bloqueo de una grabación a medias.
+        if (existsSync(path.join(anterior, 'voz'))) {
+          await cp(path.join(anterior, 'voz'), path.join(carpeta, 'voz'), {
+            recursive: true, filter: (origen) => path.basename(origen) !== '.generando',
+          })
         }
       }
     }

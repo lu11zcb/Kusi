@@ -173,6 +173,10 @@ El juego corre en el celular del niño. Su código **no puede**:
 ## 10. Límites del trabajo
 
 - **Hasta 2 correcciones** del juego y hasta 2 de cada pieza.
+- **Kusi dice como máximo 300 frases distintas** (`frasesDeKusi()` en `frases.js`). Cada una se graba con su voz al final del
+  trabajo, de 3 a 6 segundos cada una: el Puerto de las Lanchas armaba todas las combinaciones de número, color y error (1480 frases),
+  la grabación tardaba horas y el juego se quedó sin voz. Arma solo las frases que el juego puede decir con su guion (sus pedidos y
+  los errores que reconoce), no todas las combinaciones posibles. `trabajador/comprobar.js` lo revisa.
 - El trabajo tiene un **tiempo máximo**, que fija el trabajador. Si se acaba,
   el trabajo termina en «falló», con su evidencia.
 - **Si falta una pieza**, el supervisor se la pide al dibujante. Si después de
@@ -744,6 +748,13 @@ ganar sin saber, el juego suma al final un **repaso corto sin pistas** que el do
 - **El dibujo de un indicador muestra lo que cuenta** (si cuenta puertas acertadas, una puerta), nunca otra cosa del juego [130].
 - Un globo sale de la boca o la cabeza de quien habla, nunca se corta en el borde ni se cruza con otra cosa (sombrero, brazos, botones)
   durante toda la animación [45, 69].
+- **Todo juego tiene música de fondo, y la pone el reproductor solo**: el supervisor elige el ánimo en la ficha (`musica` en `juego.js`:
+  `tranquila`, `alegre`, `agua` o `aventura`) según el lugar y el ritmo del juego (un puerto o una isla, `agua`; una selva o una
+  carrera, `aventura`; una plaza o una feria, `alegre`; pensar con calma, `tranquila`). La música baja cuando Kusi habla, se calla con
+  Sonido y `hud.celebrar()` hace sonar la fiesta. El juego no crea otra música ni una melodía que suene todo el rato: solo efectos
+  cortos (ver `entrega.md` §3) [148].
+- **Todo lo que se toca suena**: los botones del kit ya hacen un «toc» suave al tocarlos (el mismo de la app); un botón o algo que el
+  juego dibuja para tocar también responde con un sonido corto del kit, además de verse [149].
 
 **14.9 La idea del juego y las piezas.**
 - Se toma el bucle de juego de una referencia y se adapta al contenido del tema; el gusto se aprende, no se copia; el tipo de juego sale de

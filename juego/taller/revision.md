@@ -164,6 +164,8 @@ y, entre corchetes, la corrección del equipo de donde salió (`kit/estilo/corre
       nada repetido ni flotando, el viento no dobla lo rígido (14.7) [7, 8, 24, 28, 29, 30, 31, 32, 33, 42, 43, 53].
 - [ ] **La interfaz:** indicadores chicos que no tapan; botones dibujados del kit; globos que no se cortan ni se cruzan con nada (14.8)
       [45, 59, 66, 69].
+- [ ] **Música y toques:** al jugar suena la música de fondo del ánimo de la ficha (`musica`), baja cuando Kusi habla, se calla con
+      Sonido y suena la fiesta al ganar un nivel; no hay otra melodía encima; cada botón y cada cosa que se toca suena (14.8) [148, 149].
 - [ ] **Tutorial:** al empezar el nivel 1, la mano guía muestra el gesto, Kusi dice qué tocar y para qué, y el niño lo hace una vez con
       algo de práctica; no vuelve a salir en la misma partida (14.10) [84].
 - [ ] **El porqué:** el juego explica por qué el contenido es así con algo que se ve y se hace (no solo lo nombra ni lo pide); cada frase

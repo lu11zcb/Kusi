@@ -105,7 +105,7 @@ async function existe(archivo) {
 // Prepara y revisa las grabaciones en una carpeta de bloqueo. Si la tanda entera
 // falla o se interrumpe, los archivos de la voz anterior siguen disponibles.
 export async function grabarFrases({ frases, carpetaVoz, nombre = NOMBRE_VOZ,
-  motor = decirConPython, convertir = convertirEnMac, afinfo = inspeccionarEnMac, senal }) {
+  motor = decirConPython, convertir = convertirEnMac, afinfo = inspeccionarEnMac, senal, avance = () => {} }) {
   senal?.throwIfAborted()
   const frasesLimpias = [...new Set(frases.filter((frase) => typeof frase === 'string' && frase.trim()))]
   if (!frasesLimpias.length) return { voz: nombre, grabadas: 0, ya_estaban: 0, total: 0, para_revisar: 0, fallidas: 0 }
@@ -169,8 +169,11 @@ export async function grabarFrases({ frases, carpetaVoz, nombre = NOMBRE_VOZ,
       const informeMotor = await motor({ trabajos, carpeta: bloqueo })
       const fallos = new Map((informeMotor?.fallos ?? []).map(({ salida, motivo }) => [salida, motivo]))
       const reintentos = []
-      for (const trabajo of pendientes) {
+      for (const [numero, trabajo] of pendientes.entries()) {
         senal?.throwIfAborted()
+        // Pasar cada audio a .m4a y medirlo tarda ~0,4 s: con 1480 frases eran 9 minutos sin escribir nada, y el
+        // vigía del trabajador (5 minutos de silencio) cortaba la grabación entera (29 de noviembre).
+        avance('[voz] guardando ' + (numero + 1) + '/' + pendientes.length)
         const { frase, archivo, texto, salida } = trabajo
         const audio = path.join(bloqueo, archivo)
         trabajo.intentos += 1
@@ -245,10 +248,10 @@ export async function grabarVozKusi({ carpeta, ...opciones } = {}) {
 
 // La voz del laberinto de ejemplo: su guion está en el kit y su carpeta de voz se
 // sirve junto con los dibujos (kit/recursos/voz-laberinto/).
-export async function grabarVozDelLaberinto({ recursos = path.join(AQUI, '..', 'kit', 'recursos'), senal } = {}) {
+export async function grabarVozDelLaberinto({ recursos = path.join(AQUI, '..', 'kit', 'recursos'), senal, avance } = {}) {
   const guion = JSON.parse(await readFile(path.join(recursos, 'paquete-laberinto-ejemplo.json'), 'utf8'))
   const frases = juntarFrases(guion, [])
-  return grabarFrases({ frases, carpetaVoz: path.join(recursos, 'voz-laberinto'), senal })
+  return grabarFrases({ frases, carpetaVoz: path.join(recursos, 'voz-laberinto'), senal, avance })
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -264,9 +267,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!values.carpeta && !values.laberinto) {
       throw new Error('Uso: node taller/vozKusi.mjs --carpeta <carpeta del trabajo> | --laberinto')
     }
+    const avance = (linea) => console.log(linea)
     const resultado = values.laberinto
-      ? await grabarVozDelLaberinto({ senal: controlador.signal })
-      : await grabarVozKusi({ carpeta: values.carpeta, senal: controlador.signal })
+      ? await grabarVozDelLaberinto({ senal: controlador.signal, avance })
+      : await grabarVozKusi({ carpeta: values.carpeta, senal: controlador.signal, avance })
     console.log(JSON.stringify(resultado))
   } catch (error) {
     console.error('No se pudo grabar la voz de Kusi: ' + error.message)
