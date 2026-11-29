@@ -14,6 +14,7 @@ export const PELAJES = Object.freeze({
   cafe: null,
   crema: Object.freeze({ tono: 0.089, saturacion: 0.43, brillo: 0.97 }),
   caramelo: Object.freeze({ tono: 0.075, saturacion: 0.71, brillo: 0.94 }),
+  gris: Object.freeze({ tono: 0.046, saturacion: 0.11, brillo: 0.74 }),
 })
 
 // Las prendas dibujadas para el juego y en qué orden se ponen: primero la ropa, después los lentes y al final lo

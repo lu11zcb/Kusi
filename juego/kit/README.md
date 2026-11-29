@@ -184,6 +184,23 @@ llamar a `destruir()` si necesitas retirarlo antes.
 El [ejemplo de exploración](ejemplos/exploracion/EscenaExploracion.js) enseña a
 caminar antes de que empiece a patrullar el adversario.
 
+### Señalar lo que Kusi nombra
+
+Cuando Kusi nombra algo que hay que buscar o tocar, además de que brille, una mano
+lo señala (reglas del taller, 14.5):
+
+```js
+import { señalar } from '#kit/reproductor/interfaz/senalar.js'
+
+this.hud.decir('Este es el muelle red.')
+señalar(this, this.muelleRojo)                       // 4 segundos
+const señal = señalar(this, boton, { segundos: null }) // hasta señal.quitar()
+```
+
+Es la misma mano del tutorial. Si la cosa se ve, el dedo queda debajo y apunta
+hacia ella sin taparla; si está fuera de la pantalla, la mano espera en el borde
+apuntando hacia allá. Úsala también la primera vez que aparece un botón nuevo.
+
 ## Voces que cantan
 
 Usa `crearCanto` para que un personaje sostenga una vocal. Las voces `grave`,

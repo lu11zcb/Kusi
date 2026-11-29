@@ -675,6 +675,10 @@ ganar sin saber, el juego suma al final un **repaso corto sin pistas** que el do
 - Lo que se carga se puede **soltar** con el botón «Soltar» del `hud`, y queda **a los pies** del protagonista, nunca vuelve solo a otro
   lugar [55, 74].
 - Siempre hay una salida que funciona al primer toque y el protagonista nunca queda atrapado [40].
+- **Una mano señala lo que Kusi nombra y dónde presionar**: además de brillar, cuando Kusi nombra algo que hay que buscar o
+  tocar («Ahí está el muelle red»), la mano guía lo señala con `señalar(escena, cosa)` (`kit/reproductor/interfaz/senalar.js`);
+  si está fuera de la pantalla, la mano espera en el borde apuntando hacia allá. La primera vez que aparece algo nuevo para
+  presionar (un botón como Soltar), la mano lo muestra [147].
 
 **14.6 Niveles, peligros y ritmo.**
 - Cada nivel tiene una meta visible y algo nuevo, y el ritmo sube [10]. **Al cumplir la meta, se pasa de nivel al instante** y siempre;

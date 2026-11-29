@@ -68,7 +68,8 @@ export class EscenaCarga extends Phaser.Scene {
     // Solo se pide la pieza si está en el kit. El tutorial dibuja su propia mano
     // mientras llega el arte y también puede seguir si la imagen falla al cargar.
     const hayManoGuia = Object.keys(import.meta.glob('../../recursos/dibujos/interfaz/mano-guia.png')).length > 0
-    if (hayManoGuia && parametros.get('tutorial') !== '0' && !this.textures.exists('mano-guia')) {
+    // La mano guía también señala cosas del mundo (interfaz/senalar.js): se carga aunque no haya tutorial.
+    if (hayManoGuia && !this.textures.exists('mano-guia')) {
       this.load.image('mano-guia', 'dibujos/interfaz/mano-guia.png')
     }
     this.esperaMensaje = parametros.get('paquete') === 'mensaje'

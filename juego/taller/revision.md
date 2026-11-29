@@ -211,6 +211,8 @@ y, entre corchetes, la corrección del equipo de donde salió (`kit/estilo/corre
 - [ ] **El tutorial y las indicaciones:** haz cada paso del tutorial **antes** de que Kusi lo pida: no se corta ninguna frase ni
       se enciman dos; Kusi dice dónde pararse y qué tocar para dejar cada cosa; lo grande (casas, faros) se ve a escala y no hay
       decorado detrás de los botones (14.1, 14.7, 14.10) [144, 145, 146].
+- [ ] **La mano señala:** cada vez que Kusi nombra algo para buscar o tocar, una mano lo señala además del brillo (y apunta
+      desde el borde si no se ve); la primera vez que aparece un botón nuevo, la mano lo muestra (14.5) [147].
 
 ### 2.5 La lista de promesas (regla 14.16)
 

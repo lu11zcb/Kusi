@@ -26,7 +26,7 @@ test('la mochila va detrás de la ropa de frente y encima de espaldas y de lado'
 })
 
 test('lo que todavía no está dibujado para el juego se omite con un aviso, y el niño juega igual', () => {
-  const { apariencia, avisos } = leerApariencia('gris.SOMBRERO.GORRA_CELESTE.GORRA_CELESTE')
+  const { apariencia, avisos } = leerApariencia('azul.PRENDA_NUEVA.GORRA_CELESTE.GORRA_CELESTE')
   assert.deepEqual(apariencia, { pelaje: 'cafe', prendas: ['GORRA_CELESTE'] })
   assert.equal(avisos.length, 2)
   assert.equal(elegirProtagonista('cuy-nino').protagonista.id, 'cuy-nino')
@@ -61,5 +61,5 @@ test('el pelaje cambia solo lo café: el contorno, lo crema, lo rosado y las pre
   const igual = new Uint8ClampedArray(pixeles.flat())
   teñirPelaje(igual, 'cafe')
   assert.deepEqual([...igual], pixeles.flat())
-  assert.ok(Object.hasOwn(PELAJES, 'crema'))
+  for (const pelaje of ['cafe', 'crema', 'caramelo', 'gris']) assert.ok(Object.hasOwn(PELAJES, pelaje), pelaje)
 })
