@@ -20,9 +20,19 @@ export const PELAJES = Object.freeze({
 // Las prendas dibujadas para el juego y en qué orden se ponen: primero la ropa, después los lentes y al final lo
 // de la cabeza (la gorra va encima de todo). La mochila va detrás de la ropa cuando el cuy mira de frente y encima
 // cuando se ve su espalda («capaEnFilas»: fila 1 de lado, 4 de espaldas y 6 lanzando).
+// La mochila se ve encima de la ropa en estas filas: 1 de lado, 4 de espaldas y 6 lanzando.
+const ESPALDA = Object.freeze({ 1: 1.5, 4: 1.5, 6: 1.5 })
+
 export const PRENDAS_CUY = Object.freeze({
-  MOCHILA: Object.freeze({ archivo: 'mochila_miel', capa: 0, capaEnFilas: Object.freeze({ 1: 1.5, 4: 1.5, 6: 1.5 }) }),
+  MOCHILA: Object.freeze({ archivo: 'mochila_miel', capa: 0, capaEnFilas: ESPALDA }),
+  MOCHILA_FRESA: Object.freeze({ archivo: 'mochila_fresa', capa: 0, capaEnFilas: ESPALDA }),
+  MOCHILA_ESPACIO: Object.freeze({ archivo: 'mochila_espacio', capa: 0, capaEnFilas: ESPALDA }),
+  MOCHILA_MENTA: Object.freeze({ archivo: 'mochila_menta', capa: 0, capaEnFilas: ESPALDA }),
+  BUFANDA: Object.freeze({ archivo: 'bufanda_azul', capa: 1 }),
+  POLO: Object.freeze({ archivo: 'polo_azul', capa: 1 }),
+  PETO_LILA: Object.freeze({ archivo: 'peto_lila', capa: 1 }),
   POLERON_MENTA: Object.freeze({ archivo: 'poleron_menta', capa: 1 }),
+  CHALECO: Object.freeze({ archivo: 'chaleco_coral', capa: 1 }),
   LENTES_AZULES: Object.freeze({ archivo: 'lentes_azules', capa: 2 }),
   LENTES_SOL: Object.freeze({ archivo: 'lentes_sol', capa: 2 }),
   LENTES_MENTA: Object.freeze({ archivo: 'lentes_menta', capa: 2 }),

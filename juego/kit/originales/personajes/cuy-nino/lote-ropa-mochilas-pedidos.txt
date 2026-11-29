@@ -1,0 +1,16 @@
+Lote A. 37 tiras PNG RGB de 1536 × 512, con tres cuadros por tira.
+
+Usé image_gen en modo de edición con las tiras de base como destino y los dibujos de la app como referencia. Para cada prenda consulté el icono y las vistas puesta-quieto y puesta-saluda. Revisé la hoja puesta-4-pelajes para comparar cómo se lleva cada pieza.
+
+Pedido común de edición
+“Add only the app item shown in the references. Keep every other pixel, the pose, scale, position, outline and the white background identical. Keep the original head, hands and feet. Fit each sleeve or strap to the existing arm pose.”
+
+Variantes solicitadas
+
+- bufanda_azul. Banda celeste al cuello con borde oscuro y extremo de tres flecos. La banda pasa detrás de los brazos levantados. De espaldas solo se ve la banda.
+- polo_azul. Polo de manga corta en azul real con estrella dorada en el pecho. Las mangas siguen los brazos de cada cuadro. La espalda es lisa.
+- peto_lila. Jardinera lila con tirantes, broches amarillos y bolsillo curvo en el peto. De espaldas se ve el panel trasero con tirantes.
+- chaleco_coral. Chaleco sin mangas, con cierre, ribetes crema y bolsillos curvos de frente. De espaldas se ve el panel coral con ribetes.
+- mochila_fresa, mochila_espacio y mochila_menta. La bolsa asoma por la derecha de quien mira en la vista frontal. En perfil va a la izquierda de quien mira, sobre el lomo, con una tira al hombro. Para la vista posterior compuse el icono original de cada mochila sobre el centro del lomo y dejé las patas levantadas en primer plano.
+
+Alineé las ediciones con las bases y compuse únicamente las zonas de las prendas. Ajusté el azul del polo, el celeste de la bufanda y el lila de la jardinera a los colores de las referencias puestas. Revisé las 37 tiras y comprobé que los píxeles fuera de las máscaras de composición coinciden con la base.
