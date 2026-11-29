@@ -272,6 +272,7 @@ internal fun CreaTuCuy(
     if (viendoChaleco) {
         val chaleco = PiezaCuy.CHALECO
         AlertDialog(
+            modifier = Modifier.sonidoDeToque(),
             onDismissRequest = { viendoChaleco = false },
             title = { Text(chaleco.etiqueta) },
             shape = RoundedCornerShape(28.dp),
@@ -325,6 +326,7 @@ private fun OfertaDePieza(
     }
     LaunchedEffect(texto) { if (vozActiva && !tienda.cargando) voz.hablar(texto) }
     AlertDialog(
+        modifier = Modifier.sonidoDeToque(),
         onDismissRequest = { if (!comprando) cerrar() },
         title = { Text(pieza.etiqueta) },
         shape = RoundedCornerShape(28.dp),

@@ -339,6 +339,7 @@ internal fun AyudaDelIngreso(texto: String, voz: VozKusi, cerrar: () -> Unit) {
         cerrar()
     }
     AlertDialog(
+        modifier = Modifier.sonidoDeToque(),
         onDismissRequest = ::salir,
         shape = RoundedCornerShape(29.dp),
         containerColor = PapelAyudaIngreso,

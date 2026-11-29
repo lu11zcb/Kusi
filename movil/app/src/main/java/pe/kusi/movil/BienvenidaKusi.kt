@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /*
  * Bienvenida de la app: la primera pantalla que ve el niño sin sesión, según el diseño
@@ -29,8 +31,8 @@ import androidx.compose.ui.unit.dp
 
 // ---- Valores ajustables ----
 
-private const val FRASE_BIENVENIDA = "¡Hola! Soy Kusi. Ven, vamos a la aventura."
-private const val INVITACION_VOZ = "¡Vamos a jugar! Toca el botón verde."
+/** Si los sonidos tardan más que esto en cargar, la presentación empieza igual. */
+private const val MS_ESPERA_SONIDOS = 1200L
 /** Proporción de la escena de Kusi (360 × 330 unidades, la de KusiAnimado.kt). */
 private const val PROPORCION_ESCENA = 360f / 330f
 /** La ilustración no pasa de este ancho en tabletas, para que Kusi no se vea borroso. */
@@ -50,11 +52,19 @@ private val TintaTitulo = Color(0xFF512C20)
 fun BienvenidaKusi(voz: VozKusi, entrar: () -> Unit) {
     val contexto = LocalContext.current
     val quieto = remember(contexto) { animacionesDesactivadas(contexto) }
-    val preferencias = remember(contexto) { contexto.getSharedPreferences("kusi_mi_cuy", android.content.Context.MODE_PRIVATE) }
-    var sonidoActivo by rememberSaveable { mutableStateOf(preferencias.getBoolean("efectos_bienvenida", true)) }
+    val preferencias = remember(contexto) { contexto.getSharedPreferences(PREFERENCIAS_EFECTOS, android.content.Context.MODE_PRIVATE) }
+    var sonidoActivo by rememberSaveable { mutableStateOf(preferencias.getBoolean(CLAVE_EFECTOS, true)) }
     val efectos = recordarEfectosBienvenida(sonidoActivo)
     var presentacionTerminada by remember { mutableStateOf(false) }
     var celebrando by remember { mutableStateOf(false) }
+    // La voz de Kusi es la grabada (la misma de los juegos); la del sistema queda para las otras pantallas.
+    val decir: (FraseKusi) -> Unit = { frase -> voz.callar(); VozGrabadaKusi.decir(contexto, frase) }
+    var risas by remember { mutableIntStateOf(0) }
+    var sonidosListos by remember { mutableStateOf(false) }
+    LaunchedEffect(efectos) {
+        withTimeoutOrNull(MS_ESPERA_SONIDOS) { snapshotFlow { efectos.listos }.first { it } }
+        sonidosListos = true
+    }
     BoxWithConstraints(Modifier.fillMaxSize().background(PapelAventura)) {
         val paisaje = Modifier.fillMaxWidth().height(maxHeight * PARTE_DEL_ALTO_PARA_PAISAJE)
         PaisajeKusi(paisaje)
@@ -72,7 +82,7 @@ fun BienvenidaKusi(voz: VozKusi, entrar: () -> Unit) {
                 PalabraKusi(Modifier.align(Alignment.Center).widthIn(max = anchoMarca))
                 IconToggleButton(checked = sonidoActivo, onCheckedChange = {
                     sonidoActivo = it
-                    preferencias.edit().putBoolean("efectos_bienvenida", it).apply()
+                    preferencias.edit().putBoolean(CLAVE_EFECTOS, it).apply()
                 }, modifier = Modifier.align(Alignment.CenterStart).size(48.dp)
                     .border(1.4.dp, BordeBotonSonido, CircleShape),
                     colors = IconButtonDefaults.iconToggleButtonColors(containerColor = FondoBotonSonido,
@@ -80,7 +90,7 @@ fun BienvenidaKusi(voz: VozKusi, entrar: () -> Unit) {
                     IconoKusi(if (sonidoActivo) R.drawable.ic_aventura_musica else R.drawable.ic_aventura_musica_silencio,
                         if (sonidoActivo) "Silenciar efectos" else "Activar efectos", Modifier.size(25.dp), color = Color.Unspecified)
                 }
-                IconButton(onClick = { voz.hablar(if (presentacionTerminada) INVITACION_VOZ else FRASE_BIENVENIDA) },
+                IconButton(onClick = { decir(if (presentacionTerminada) FraseKusi.INVITACION else FraseKusi.HOLA) },
                     enabled = !celebrando,
                     modifier = Modifier.align(Alignment.CenterEnd).size(48.dp)
                         .border(1.4.dp, BordeBotonSonido, CircleShape),
@@ -90,12 +100,20 @@ fun BienvenidaKusi(voz: VozKusi, entrar: () -> Unit) {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 KusiAnimado(
-                    hablando = voz.hablando,
+                    hablando = voz.hablando || VozGrabadaKusi.hablando,
                     invitando = presentacionTerminada && !celebrando, celebrando = celebrando,
-                    alSonar = { if (!voz.hablando) efectos.sonar(it) },
+                    alSonar = { sonido ->
+                        if (!voz.hablando) efectos.sonar(sonido)
+                        // Al hacerle cosquillas, Kusi se ríe (y no repite siempre la misma risa).
+                        if (sonido == SonidoKusi.COSQUILLAS && !celebrando) {
+                            decir(if (risas++ % 2 == 0) FraseKusi.COSQUILLAS else FraseKusi.OTRA_VEZ)
+                        }
+                    },
                     alTerminarPresentacion = { presentacionTerminada = true },
                     alTerminarCelebracion = entrar,
                     modifier = Modifier.size(anchoEscena, altoEscena),
+                    listoParaEmpezar = sonidosListos,
+                    alHablar = decir,
                 )
                 Spacer(Modifier.height(7.dp))
                 Text("Ven, vamos a\nla aventura", style = MaterialTheme.typography.headlineLarge, color = TintaTitulo, textAlign = TextAlign.Center)
@@ -104,7 +122,8 @@ fun BienvenidaKusi(voz: VozKusi, entrar: () -> Unit) {
                     celebrando = celebrando, movimientoReducido = quieto,
                     entrar = {
                         if (!celebrando) {
-                            voz.callar()
+                            // Kusi celebra con su «¡Yeee!»; la voz sigue sonando en la pantalla siguiente.
+                            decir(FraseKusi.YEE)
                             if (quieto) entrar() else celebrando = true
                         }
                     },

@@ -7,34 +7,46 @@ import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
+// Los saltos se oyen claros (29 de noviembre: antes iban de 0,17 a 0,29 y casi no se notaban).
 internal enum class SonidoKusi(val recurso: Int, val volumen: Float, val tono: Float = 1f) {
-    IMPULSO(R.raw.bienvenida_impulso, 0.17f, 1.21f),
-    NUMEROS(R.raw.bienvenida_madera, 0.26f, 1.19f),
-    LIBRO(R.raw.bienvenida_libro, 0.56f),
-    LLEGADA(R.raw.bienvenida_paso, 0.29f),
-    COSQUILLAS(R.raw.bienvenida_cosquillas, 0.24f, 1.17f),
+    IMPULSO(R.raw.bienvenida_impulso, 0.55f, 1.21f),
+    NUMEROS(R.raw.bienvenida_madera, 0.5f, 1.19f),
+    LIBRO(R.raw.bienvenida_libro, 0.62f),
+    LLEGADA(R.raw.bienvenida_paso, 0.55f),
+    COSQUILLAS(R.raw.bienvenida_cosquillas, 0.45f, 1.17f),
 }
 
+private const val FLUJOS = 3
+
 internal class EfectosBienvenida(contexto: Context) {
-    private val reproductor = SoundPool.Builder().setMaxStreams(2).setAudioAttributes(
+    private val reproductor = SoundPool.Builder().setMaxStreams(FLUJOS).setAudioAttributes(
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
     ).build()
     private val cargados = mutableSetOf<Int>()
     private val muestras: Map<SonidoKusi, Int>
-    private val flujos = IntArray(2)
+    private val flujos = IntArray(FLUJOS)
     private var siguienteFlujo = 0
     private var ultimoEfecto = 0L
     private var habilitado = false
     private var visible = false
     private var cerrado = false
+    /** Todos los sonidos ya cargaron: la presentación espera esto para que el primer salto también suene. */
+    var listos by mutableStateOf(false)
+        private set
 
     init {
-        reproductor.setOnLoadCompleteListener { _, muestra, resultado -> if (resultado == 0) cargados.add(muestra) }
+        reproductor.setOnLoadCompleteListener { _, muestra, resultado ->
+            if (resultado == 0) cargados.add(muestra)
+            if (cargados.size == SonidoKusi.entries.size) listos = true
+        }
         muestras = SonidoKusi.entries.associateWith { reproductor.load(contexto, it.recurso, 1) }
     }
 

@@ -58,6 +58,11 @@ fun JuegoLaberinto(
     var saliendo by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val hiloPrincipal = remember { Handler(Looper.getMainLooper()) }
+    // El juego tiene sus propios sonidos: mientras está abierto, los toques de la app no suenan (SonidosApp.kt).
+    DisposableEffect(Unit) {
+        SonidosApp.jugando(true)
+        onDispose { SonidosApp.jugando(false) }
+    }
 
     fun guardar(pausa: PuntoPausa) {
         if (guardando) return
@@ -207,7 +212,7 @@ fun JuegoLaberinto(
             })
         } }
     }
-    if (solicitaPausa) AlertDialog(onDismissRequest = {}, title = { Text(if (pausado) "Tu aventura está en pausa" else "Pausando…") }, text = {
+    if (solicitaPausa) AlertDialog(modifier = Modifier.sonidoDeToque(siempre = true), onDismissRequest = {}, title = { Text(if (pausado) "Tu aventura está en pausa" else "Pausando…") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             when {
                 guardando -> Text("Guardando tu reto…")

@@ -9,6 +9,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -26,12 +29,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        SonidosApp.iniciar(this)
         setContent {
             TemaKusi {
-                AccesoPantalla()
-                AvisoInicialMicrofono()
+                // Cada botón de la app suena con un «toc» suave al tocarlo (SonidosApp.kt).
+                Box(Modifier.fillMaxSize().sonidoDeToque()) {
+                    AccesoPantalla()
+                    AvisoInicialMicrofono()
+                }
             }
         }
+    }
+
+    // Si la app pasa al fondo, Kusi deja de hablar.
+    override fun onPause() {
+        super.onPause()
+        VozGrabadaKusi.callar()
     }
 }
 
@@ -59,6 +72,7 @@ private fun AvisoInicialMicrofono() {
 
     AlertDialog(
         onDismissRequest = ::cerrarAviso,
+        modifier = Modifier.sonidoDeToque(),
         properties = DialogProperties(dismissOnClickOutside = false),
         text = { Text("Kusi te pedirá decir algunas palabras en voz alta. Tu voz no se graba ni se guarda.") },
         confirmButton = {

@@ -94,6 +94,11 @@ private val SonidosDePresentacion = listOf(
     SALE_DE_LIBRO to SonidoKusi.IMPULSO,
     LLEGA_AL_FRENTE to SonidoKusi.LLEGADA,
 )
+/** Kusi habla mientras salta: avisa al saltar y saluda al llegar al frente (voz grabada, SonidosApp.kt). */
+private val FrasesDePresentacion = listOf(
+    MS_PREPARACION to FraseKusi.ALLA_VOY,
+    EMPIEZA_SALUDO to FraseKusi.HOLA,
+)
 
 /** Una clave de animación: en [ms] vale [valor]; el tramo que empieza aquí usa [curva]. */
 private class Clave(val ms: Float, val valor: Float, val curva: Easing = LinearEasing)
@@ -132,6 +137,9 @@ internal fun KusiAnimado(
     alTerminarPresentacion: () -> Unit,
     alTerminarCelebracion: () -> Unit,
     modifier: Modifier = Modifier,
+    /** La presentación empieza cuando sus sonidos ya cargaron, para que el primer salto también se oiga. */
+    listoParaEmpezar: Boolean = true,
+    alHablar: (FraseKusi) -> Unit = {},
 ) {
     val contexto = LocalContext.current
     val quieto = remember { animacionesDesactivadas(contexto) }
@@ -157,14 +165,25 @@ internal fun KusiAnimado(
     val terminar by rememberUpdatedState(alTerminarPresentacion)
     val entrar by rememberUpdatedState(alTerminarCelebracion)
     val sonar by rememberUpdatedState(alSonar)
-    LaunchedEffect(Unit) {
-        if (!quieto) {
+    val hablar by rememberUpdatedState(alHablar)
+    var presentada by remember { mutableStateOf(false) }
+    LaunchedEffect(listoParaEmpezar) {
+        if (!listoParaEmpezar || presentada) return@LaunchedEffect
+        presentada = true
+        if (quieto) {
+            hablar(FraseKusi.HOLA)
+        } else {
             var siguiente = 0
+            var siguienteFrase = 0
             relojPresentacion.animateTo(final, tween(FIN_PRESENTACION, easing = LinearEasing)) {
                 // No se repiten sonidos atrasados si la app vuelve del segundo plano.
                 while (siguiente < SonidosDePresentacion.size && value >= SonidosDePresentacion[siguiente].first) {
                     val (tiempo, sonido) = SonidosDePresentacion[siguiente++]
                     if (value - tiempo < 85f) sonar(sonido)
+                }
+                while (siguienteFrase < FrasesDePresentacion.size && value >= FrasesDePresentacion[siguienteFrase].first) {
+                    val (tiempo, frase) = FrasesDePresentacion[siguienteFrase++]
+                    if (value - tiempo < 85f) hablar(frase)
                 }
             }
         }

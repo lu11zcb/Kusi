@@ -266,7 +266,7 @@ private fun DetalleDeMedalla(medalla: Medalla, retos: Long, quieto: Boolean, cer
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(
-            Modifier.widthIn(max = 380.dp).fillMaxWidth(.88f).graphicsLayer {
+            Modifier.sonidoDeToque().widthIn(max = 380.dp).fillMaxWidth(.88f).graphicsLayer {
                 alpha = .45f + .55f * entrada.value
                 translationY = (1f - entrada.value) * 14.dp.toPx()
             },
@@ -416,6 +416,7 @@ private fun DibujoDeMedalla(
 @Composable
 private fun AvanceDeLogros(resumen: ResumenLogrosInfantil, cerrar: () -> Unit) {
     AlertDialog(
+        modifier = Modifier.sonidoDeToque(),
         onDismissRequest = cerrar,
         title = { Text("Mi avance") },
         text = {

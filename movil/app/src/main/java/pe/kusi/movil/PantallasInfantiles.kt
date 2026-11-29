@@ -166,13 +166,13 @@ fun AplicacionInfantil(
         else -> "Soy Kusi. Toca Entrar y pide ayuda a un adulto la primera vez."
     }
     if (ayuda && destino == "ingreso") AyudaDelIngreso(textoAyuda, voz) { ayuda = false }
-    else if (ayuda) AlertDialog(onDismissRequest = { ayuda = false }, icon = { IconoKusi(R.drawable.ic_question) }, title = { Text("Kusi te ayuda") }, text = { Text(textoAyuda) },
+    else if (ayuda) AlertDialog(modifier = Modifier.sonidoDeToque(), onDismissRequest = { ayuda = false }, icon = { IconoKusi(R.drawable.ic_question) }, title = { Text("Kusi te ayuda") }, text = { Text(textoAyuda) },
         confirmButton = { TextButton(onClick = { ayuda = false }) { Text("¡Entendido!") } }, dismissButton = { TextButton(onClick = { voz.hablar(textoAyuda) }) { IconoKusi(R.drawable.ic_speaker_high); Text("Escuchar") } })
-    if (confirmarRegreso) AlertDialog(onDismissRequest = { confirmarRegreso = false }, title = { Text("¿Volvemos a la misión?") },
+    if (confirmarRegreso) AlertDialog(modifier = Modifier.sonidoDeToque(), onDismissRequest = { confirmarRegreso = false }, title = { Text("¿Volvemos a la misión?") },
         text = { Text("Usa Pausa dentro del juego para guardar el reto antes de volver.") },
         confirmButton = { TextButton(onClick = { confirmarRegreso = false; paso = "mision" }) { Text("Volver a la misión") } },
         dismissButton = { TextButton(onClick = { confirmarRegreso = false }) { Text("Seguir jugando") } })
-    if (confirmarSalida) AlertDialog(onDismissRequest = { confirmarSalida = false }, title = { Text("¿Salimos por ahora?") }, text = { Text("Para volver necesitarás tu DNI y contraseña.") }, confirmButton = { TextButton(onClick = { confirmarSalida = false; salir() }, enabled = !estado.ocupado) { Text("Sí, salir") } }, dismissButton = { TextButton(onClick = { confirmarSalida = false }) { Text("Seguir aquí") } })
+    if (confirmarSalida) AlertDialog(modifier = Modifier.sonidoDeToque(), onDismissRequest = { confirmarSalida = false }, title = { Text("¿Salimos por ahora?") }, text = { Text("Para volver necesitarás tu DNI y contraseña.") }, confirmButton = { TextButton(onClick = { confirmarSalida = false; salir() }, enabled = !estado.ocupado) { Text("Sí, salir") } }, dismissButton = { TextButton(onClick = { confirmarSalida = false }) { Text("Seguir aquí") } })
 }
 
 @Composable

@@ -187,7 +187,7 @@ private fun ConfirmarCierreDeSesion(
     val entrada = entradaDeLogros(quieto)
     Dialog(onDismissRequest = seguir, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
-            Modifier.padding(horizontal = 23.dp).widthIn(max = 388.dp).fillMaxWidth(),
+            Modifier.sonidoDeToque().padding(horizontal = 23.dp).widthIn(max = 388.dp).fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
             color = colores.surface,
             contentColor = colores.onSurface,
