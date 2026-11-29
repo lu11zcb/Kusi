@@ -36,6 +36,7 @@ import { vidaActiva } from '../efectos/vida.js'
 import { musicaDeLaEscena } from '../efectos/musica.js'
 import { aplicarAvisoPuntos, crearPuntos, MAXIMO_PUNTOS } from '../logica/puntos.js'
 import { pedirPausa } from '../mensajes/pausaJuego.js'
+import { sonarToque } from '../efectos/toque.js'
 
 const PROFUNDIDAD = 4000
 const ALTURA_KUSI = 94
@@ -335,6 +336,8 @@ function recibirToque(pieza, accion) {
   pieza.setInteractive({ useHandCursor: true })
   pieza.on('pointerdown', (_puntero, _x, _y, evento) => {
     evento.stopPropagation()
+    // Cada botón suena con un «toc» suave al tocarlo (efectos/toque.js).
+    sonarToque(pieza.scene)
     accion?.()
   })
 }

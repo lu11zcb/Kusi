@@ -67,8 +67,18 @@ export default {
   // Los dibujos que el juego carga además de lo común (protagonista, zorro, Kusi,
   // patio, interfaz y sonidos). Son alimentos del catálogo o piezas de este trabajo.
   piezas: ['fresa', 'olla-de-barro'],
+  // La música de fondo, que pone el reproductor sola: «tranquila», «alegre», «agua» o
+  // «aventura». Si falta, suena «tranquila». La fiesta al celebrar también viene sola.
+  musica: 'tranquila',
 }
 ```
+
+- **La música la pone el reproductor:** al abrir el juego suena la música de
+  fondo del ánimo de `musica` (ver `kit/reproductor/logica/musica.js`), baja
+  cuando Kusi habla, se calla con el botón Sonido y `hud.celebrar()` hace sonar
+  la fiesta un momento. El juego no crea su propia música de fondo ni otra
+  melodía que suene todo el rato (nunca dos músicas a la vez); sí puede tener
+  efectos cortos.
 
 - **La clave de la escena la pone el reproductor:** `taller:<trabajo>`, aunque
   la escena ponga otra en su constructor. Así dos juegos con la misma familia no

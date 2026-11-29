@@ -1,9 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MUSICA, VOLUMEN, acercarVolumen, rutaPista, siguientePista, volumenDeMusica } from '../../kit/reproductor/logica/musica.js'
+import {
+  ANIMOS_DE_FONDO, ANIMO_POR_DEFECTO, MUSICA, VOLUMEN, acercarVolumen, animoDeLaFicha, rutaPista, siguientePista, volumenDeMusica,
+} from '../../kit/reproductor/logica/musica.js'
 
 const RECURSOS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../kit/recursos')
 
@@ -16,6 +18,30 @@ test('cada pista de cada ánimo existe y su origen y licencia están en ORIGEN.m
       assert.match(origen, new RegExp('`' + pista + '\\.m4a`'), pista)
     }
   }
+})
+
+test('cada pista empieza con el nombre de su ánimo y en la carpeta no sobra ninguna', () => {
+  const enLaCarpeta = readdirSync(path.join(RECURSOS, 'musica')).filter((nombre) => nombre.endsWith('.m4a')).sort()
+  const enLaLista = Object.values(MUSICA).flat().map((pista) => pista + '.m4a').sort()
+  assert.deepEqual(enLaCarpeta, enLaLista)
+  for (const [animo, lista] of Object.entries(MUSICA)) {
+    for (const pista of lista) assert.ok(pista.startsWith(animo + '-'), pista)
+  }
+})
+
+test('el juego elige el ánimo de fondo en su ficha; si no pide uno que exista, suena «tranquila»', () => {
+  assert.equal(ANIMO_POR_DEFECTO, 'tranquila')
+  for (const animo of ANIMOS_DE_FONDO) {
+    assert.ok(MUSICA[animo], animo)
+    assert.equal(animoDeLaFicha({ musica: animo }), animo)
+  }
+  assert.equal(animoDeLaFicha({ musica: ' agua ' }), 'agua')
+  assert.equal(animoDeLaFicha({}), 'tranquila')
+  assert.equal(animoDeLaFicha(null), 'tranquila')
+  // La fiesta es solo para celebrar, y la andina ya no existe.
+  assert.equal(animoDeLaFicha({ musica: 'fiesta' }), 'tranquila')
+  assert.equal(animoDeLaFicha({ musica: 'andina' }), 'tranquila')
+  assert.ok(MUSICA.fiesta.length > 0)
 })
 
 test('la pista siguiente nunca repite la que acaba de sonar', () => {

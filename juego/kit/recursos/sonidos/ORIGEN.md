@@ -29,3 +29,11 @@ intervalo mínimo compartido y no se superponen. `?vida=0` desactiva esta capa.
 `zorro-alerta.wav`: dos notas sinusoidales (Do5 y Mi5), PCM mono de 22050 Hz,
 con entrada y caída suaves, duración de 0,30 s. Creado para Kusi sin muestras
 externas; se permite su uso, copia, modificación y distribución dentro y fuera de Kusi.
+
+## Toque de los botones
+
+`toque.wav`: el «toc» suave al tocar un botón de la interfaz del juego (`kit/reproductor/efectos/toque.js`) y de la
+app (`movil/app/src/main/res/raw/toque.wav`, el mismo archivo). Hecho con código para Kusi, sin muestras de nadie:
+un tono que sube de 620 a 960 Hz con su octava, 0,13 s, mono, 44100 Hz:
+
+    ffmpeg -f lavfi -i "aevalsrc='0.55*sin(2*PI*t*(620+2600*t))*exp(-42*t)+0.14*sin(2*PI*t*(1240+5200*t))*exp(-70*t)':s=44100:d=0.13" -af "afade=t=in:d=0.004" -ac 1 -c:a pcm_s16le toque.wav

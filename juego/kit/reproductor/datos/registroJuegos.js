@@ -8,6 +8,8 @@
 // El id del trabajo llega de afuera (del guion o de la dirección), así que solo se acepta
 // un UUID: con cualquier otra cosa («../../kit», una dirección) no se arma ninguna ruta.
 
+import { ANIMOS_DE_FONDO } from '../logica/musica.js'
+
 export const FAMILIA_BIBLIOTECA = 'laberinto'
 export const CARPETA_TRABAJOS = 'taller/trabajos/'
 // Como lo escribe Spring: 8-4-4-4-12 dígitos hexadecimales en minúsculas.
@@ -82,6 +84,10 @@ export function revisarFicha(ficha, paquete) {
   if (typeof ficha.nombre !== 'string' || ficha.nombre.trim() === '') errores.push('La ficha necesita su «nombre».')
   if (typeof ficha.escena !== 'function') errores.push('La ficha necesita su «escena»: la clase de Phaser del juego.')
   if (typeof ficha.validar !== 'function') errores.push('La ficha necesita «validar»: recibe el guion y devuelve { valido, errores }.')
+  if (ficha.musica !== undefined && !ANIMOS_DE_FONDO.includes(ficha.musica)) {
+    errores.push('La ficha pide la música «' + String(ficha.musica) + '», que no existe. Elige una: ' +
+      ANIMOS_DE_FONDO.join(', ') + '.')
+  }
   if (!Array.isArray(ficha.piezas)) {
     errores.push('La ficha necesita «piezas»: la lista de dibujos que usa (puede estar vacía).')
   } else {

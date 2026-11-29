@@ -1,29 +1,37 @@
 # Música de los juegos
 
-Música andina grabada en el Perú, con licencia abierta. Cada pista se recortó (sin el silencio del principio
-y del final), se igualó a -18 LUFS y se pasó a AAC de 128 kbps (`.m4a`) para que pese poco. Las pistas
-editadas conservan la licencia de la grabación original (CC BY-SA 4.0). Qué ánimo usa cada una: `kit/reproductor/logica/musica.js`.
+Música instrumental con licencia **CC0 1.0** (dominio público): se puede usar, cambiar y subir al repositorio sin pagar
+ni nombrar al autor; igual se nombra aquí para saber de dónde salió. Cada pista se recortó (sin el silencio del
+principio y del final), se igualó a -18 LUFS y se pasó a AAC de 96 kbps (`.m4a`) para que pese poco:
 
-## Arpa cusqueña (ánimo `andina`, de fondo)
+    ffmpeg -i original.mp3 -af "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,loudnorm=I=-18:TP=-1.5:LRA=11" -ar 44100 -c:a aac -b:a 96k -movflags +faststart pista.m4a
 
-Interpretada por el maestro **Alejandro Huaman Quispe** para el proyecto «Waynunchista Uyarisun».
-Publicada por WBDelgadoL en Wikimedia Commons. Licencia **CC BY-SA 4.0**
-(https://creativecommons.org/licenses/by-sa/4.0/).
+Qué ánimo usa cada una: `kit/reproductor/logica/musica.js` (el prefijo del nombre es el ánimo). La música andina
+(arpa cusqueña y sikus) que hubo antes se quitó el 29 de noviembre de 2026.
 
-| Archivo | Tema | Original |
+## FreePD (CC0 1.0)
+
+FreePD.com publicaba música en dominio público; cerró, y su catálogo sigue copiado en
+https://a.ocv.me/pub/stuff/music/freepd/ junto con su texto de licencia CC0 1.0.
+
+| Archivo | Ánimo | Tema original |
 | --- | --- | --- |
-| `arpa-la-nueva-alianza.m4a` | La Nueva Alianza | https://commons.wikimedia.org/wiki/File:01_La_Nueva_Alianza.wav |
-| `arpa-chullalla-sarachamanta.m4a` | Ch'ullalla Sarachamanta | https://commons.wikimedia.org/wiki/File:02_Ch%27ullalla_Sarachamanta.wav |
-| `arpa-pirhuayani.m4a` | Pirhuayani | https://commons.wikimedia.org/wiki/File:03_Pirhuayani.wav |
-| `arpa-peras-peras.m4a` | Peras peras | https://commons.wikimedia.org/wiki/File:04_Peras_peras.wav |
-| `arpa-pispita-canastachapi.m4a` | Pispita Canastachapi | https://commons.wikimedia.org/wiki/File:05_Pispita_Canastachapi.wav |
+| `tranquila-forest-frolic.m4a` | tranquila | Forest Frolic Loop |
+| `tranquila-coy-koi.m4a` | tranquila | Coy Koi |
+| `tranquila-painting-room.m4a` | tranquila | Painting Room |
+| `tranquila-natural-vibes.m4a` | tranquila | Natural Vibes |
+| `alegre-cumbish.m4a` | alegre | Cumbish (aire de cumbia) |
+| `alegre-spring-chicken.m4a` | alegre | Spring Chicken |
+| `alegre-village-tarantella.m4a` | alegre | Village Tarantella |
+| `agua-modern-island-jam.m4a` | agua | Modern Island Jam |
+| `agua-windy-old-weather.m4a` | agua | Windy Old Weather |
+| `aventura-comic-game-mischief.m4a` | aventura | Comic Game Loop - Mischief |
+| `aventura-jungle-mission.m4a` | aventura | Jungle Mission |
+| `fiesta-llama-in-pajama.m4a` | fiesta | Llama in Pajama |
+| `fiesta-happy-whistling-ukulele.m4a` | fiesta | Happy Whistling Ukulele |
 
-## Sikus y bombo de Puno (ánimo `fiesta_andina`, para celebrar)
+## OpenGameArt (CC0 1.0)
 
-Interpretados y grabados por **Abel Christian Apaza Amanqui** para el proyecto «Sikuri Sumaq Taqi».
-Publicados en Wikimedia Commons. Licencia **CC BY-SA 4.0**.
-
-| Archivo | Tema | Original |
+| Archivo | Ánimo | Tema original |
 | --- | --- | --- |
-| `sikus-mula-lunthata.m4a` | Mula Lunthata (pareja de sikus Malta y bombo) | https://commons.wikimedia.org/wiki/File:Interpretaci%C3%B3n_del_tema_%22Mula_Lunthata%22_-_Maqueta_ejecutada_con_pareja_de_sikus_Malta_y_bombo.wav |
-| `sikus-29-de-setiembre.m4a` | 29 de setiembre (pareja de sikus Malta y bombo) | https://commons.wikimedia.org/wiki/File:Interpretaci%C3%B3n_del_tema_%2229_de_setiembre%22_-_Maqueta_ejecutada_con_pareja_de_sikus_Malta_y_bombo.wav |
+| `fiesta-happy-clappy.m4a` | fiesta | «Happy Clappy Loop», de OwlishMedia: https://opengameart.org/content/happy-clappy-loop |

@@ -8,6 +8,8 @@ import { rutaFicha, rutaVoz } from '../datos/registroJuegos.js'
 import { avisarPartida } from '../../../juegos/laberinto/logica/partidaLaberinto.js'
 import { leerPuente, AVISO_CARGADO } from '../mensajes/puenteGuion.js'
 import { apagarMicrofono } from '../interfaz/microfono.js'
+import { crearMusica, musicaDeLaEscena } from '../efectos/musica.js'
+import { ANIMO_POR_DEFECTO } from '../logica/musica.js'
 
 // Trae juego.js del trabajo cuando se abre el juego, no al arrancar Vite: un trabajo
 // que terminó hace un minuto se abre sin reiniciar nada. La ruta sale de rutaFicha,
@@ -35,8 +37,10 @@ export async function cargarGrabaciones(trabajo, signal) {
 
 // Phaser usa la clave que la escena pone en su constructor y no acepta dos escenas con
 // la misma. Esta subclase le da a cada trabajo su propia clave («taller:<id>») y, al
-// terminar su create(), avisa que el juego abrió (por si el juego no lo hizo).
-export function escenaDelTrabajo(Escena, clave, usaMicrofono = false) {
+// terminar su create(), avisa que el juego abrió (por si el juego no lo hizo) y le pone
+// la música de fondo del kit con el ánimo de su ficha. Un juego que ya creó su música
+// (efectos/musica.js) se queda con la suya: nunca suenan dos a la vez.
+export function escenaDelTrabajo(Escena, clave, usaMicrofono = false, animoMusica = ANIMO_POR_DEFECTO) {
   return class EscenaDelTaller extends Escena {
     constructor() {
       super()
@@ -64,6 +68,7 @@ export function escenaDelTrabajo(Escena, clave, usaMicrofono = false) {
           this.events.once('destroy', cerrar)
         }
         const resultado = super.create?.(...argumentos)
+        ponerMusica(this, animoMusica)
         avisarQueAbrio(this)
         return resultado
       } catch (error) {
@@ -71,6 +76,15 @@ export function escenaDelTrabajo(Escena, clave, usaMicrofono = false) {
         throw error
       }
     }
+  }
+}
+
+// La música no debe tumbar un juego que ya abrió: si falla, el juego sigue sin ella.
+function ponerMusica(escena, animo) {
+  try {
+    if (!musicaDeLaEscena(escena)) crearMusica(escena, { animo, fiesta: 'fiesta' })
+  } catch (error) {
+    console.warn('[carga] No se pudo poner la música del juego:', error)
   }
 }
 

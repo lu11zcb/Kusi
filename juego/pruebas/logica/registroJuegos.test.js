@@ -83,6 +83,9 @@ test('una ficha incompleta o de otra familia no pasa, con sus motivos', () => {
   assert.match(revisarFicha(fichaBuena(), { familia: 'otra_cosa' }).errores[0], /familia/)
   assert.match(revisarFicha({ ...fichaBuena(), familia: 'laberinto' }, { familia: 'laberinto' }).errores[0], /biblioteca/)
   assert.match(revisarFicha({ ...fichaBuena(), familia: 'Memoria' }, { familia: 'Memoria' }).errores[0], /familia/)
+  // La música de fondo es opcional; si la ficha la pide, tiene que ser un ánimo que exista.
+  assert.equal(revisarFicha({ ...fichaBuena(), musica: 'agua' }, { familia: 'memoria_andina' }).valido, true)
+  assert.match(revisarFicha({ ...fichaBuena(), musica: 'andina' }, { familia: 'memoria_andina' }).errores[0], /música «andina»/)
   assert.match(revisarFicha({ ...fichaBuena(), piezas: ['../cuy'] }, { familia: 'memoria_andina' }).errores[0], /pieza/)
 })
 

@@ -23,6 +23,7 @@ import {
   clasificarPiezas, rutaGuionEjemplo, rutaPieza, claveEscena,
 } from '../datos/registroJuegos.js'
 import { cargarFicha, cargarGrabaciones, escenaDelTrabajo, dibujarFiguraSimple } from './juegosDelTaller.js'
+import { animoDeLaFicha } from '../logica/musica.js'
 import { partirHistoria, debeContarHistoria } from '../logica/historia.js'
 import { callarVoz, configurarVoz } from '../logica/voz.js'
 import { necesitaPermisoMicrofono } from '../interfaz/microfono.js'
@@ -33,6 +34,7 @@ import { pedirKitFinal, OBJETOS_KIT } from '../dibujos/kitFinal.js'
 import { pedirEstiloFinal } from '../dibujos/estiloFinal.js'
 import { vidaActiva } from '../efectos/vida.js'
 import { pedirSonidosLaberinto } from '../efectos/SonidosLaberinto.js'
+import { pedirSonidoToque } from '../efectos/toque.js'
 import {
   ARCHIVO_MANIFIESTO_CUY, CLAVE_MANIFIESTO_CUY, pedirHojaCuy, registrarAnimacionesCuy,
 } from '../dibujos/cuyAnimado.js'
@@ -224,6 +226,8 @@ export class EscenaCarga extends Phaser.Scene {
     pedirKitFinal(this)
     pedirEstiloFinal(this)
     if (vidaActiva()) pedirSonidosLaberinto(this)
+    // El «toc» de los botones del hud (efectos/toque.js); con ?vida=0 no se descarga ningún sonido.
+    if (vidaActiva()) pedirSonidoToque(this)
     const { delKit, delTrabajo } = clasificarPiezas(ficha.piezas, OBJETOS_KIT)
     this.load.maxRetries = 0
     for (const pieza of delKit) this.load.image(pieza, 'dibujos/objetos/' + pieza + '.png')
@@ -241,7 +245,10 @@ export class EscenaCarga extends Phaser.Scene {
 
         const clave = claveEscena(trabajo)
         const usaMicrofono = ficha.usaMicrofono === true
-        if (!this.scene.get(clave)) this.scene.add(clave, escenaDelTrabajo(ficha.escena, clave, usaMicrofono), false)
+        // La música de fondo la pone el kit con el ánimo que pide la ficha (campo «musica»), o «tranquila».
+        if (!this.scene.get(clave)) {
+          this.scene.add(clave, escenaDelTrabajo(ficha.escena, clave, usaMicrofono, animoDeLaFicha(ficha)), false)
+        }
         configurarVoz(grabaciones)
         const datos = {
           paquete,
