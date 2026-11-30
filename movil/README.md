@@ -29,6 +29,8 @@ ViewModel (`ingresar`, `cargarBiblioteca`, `comprarPrenda`…); el ViewModel le 
 (`viewModelScope` y `Dispatchers.IO`) y publica un `EstadoKusi` nuevo; Compose vuelve a dibujar solo lo que cambió. Las
 pruebas siguen en `pe.kusi.movil` (`app/src/test/` y `app/src/androidTest/`).
 
+La explicación paso a paso, con el caso real de «Entrar», está en [MVVM.md](MVVM.md).
+
 ## Datos reales en la app · 24 de noviembre
 
 La app ya no tiene vista de diseño ni datos de ejemplo: se quitó la variante `qa` («Kusi · Diseño de Logros») y el
