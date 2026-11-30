@@ -3,6 +3,21 @@ package pe.kusi.movil
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+import pe.kusi.movil.modelo.AparienciaCuy
+import pe.kusi.movil.modelo.JuegoDisponible
+import pe.kusi.movil.modelo.PelajeCuy
+import pe.kusi.movil.modelo.PuntoPausa
+import pe.kusi.movil.modelo.RegistroAvisosJuego
+import pe.kusi.movil.modelo.avisoDelJuego
+import pe.kusi.movil.modelo.avisoJuegoValido
+import pe.kusi.movil.modelo.direccionJuego
+import pe.kusi.movil.modelo.direccionJuegoPermitida
+import pe.kusi.movil.modelo.leerAvanceJuego
+import pe.kusi.movil.modelo.leerMensajeJuego
+import pe.kusi.movil.modelo.mensajePaqueteJuego
+import pe.kusi.movil.modelo.piezasGuardadas
+import pe.kusi.movil.modelo.portadaDelJuego
+import pe.kusi.movil.modelo.presentacionJuego
 
 class ProtocoloJuegoTest {
     private fun aviso(orden: Int = 1) = JSONObject().put("tipo", "ayuda").put("partida", "prueba-1").put("orden", orden)

@@ -15,6 +15,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +25,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import pe.kusi.movil.viewmodel.AccesoViewModel
+import pe.kusi.movil.vista.AplicacionInfantil
+import pe.kusi.movil.vista.componentes.SonidosApp
+import pe.kusi.movil.vista.componentes.VozGrabadaKusi
+import pe.kusi.movil.vista.componentes.sonidoDeToque
+import pe.kusi.movil.vista.juego.JuegoLaberinto
+import pe.kusi.movil.vista.tema.TemaKusi
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -87,26 +95,29 @@ private fun AvisoInicialMicrofono() {
     )
 }
 
+/**
+ * La vista de MVVM: observa el estado del [AccesoViewModel] con collectAsState() y le avisa lo que el niño hace.
+ * No guarda datos propios ni habla con el servidor.
+ */
 @Composable
 fun AccesoPantalla(modelo: AccesoViewModel = viewModel()) {
-    val cuenta = modelo.cuenta
+    val estado by modelo.estado.collectAsState()
+    val cuenta = estado.entrada.cuenta
     LifecycleResumeEffect(cuenta?.id) {
         if (cuenta != null && !cuenta.temporal && cuenta.roles.contains("estudiante")) modelo.comprobar()
         onPauseOrDispose { }
     }
-    AplicacionInfantil(EstadoEntradaKusi(cuenta, modelo.ocupado, modelo.mensaje, modelo.validado, modelo.iniciando, modelo.claveTemporalDisponible, modelo.cuentaEnUso),
+    AplicacionInfantil(estado.entrada,
         ingresar = modelo::ingresar, cambiarClave = modelo::cambiar, comprobar = modelo::comprobar, salir = modelo::salir,
-        biblioteca = modelo.biblioteca, reintentarBiblioteca = modelo::cargarBiblioteca,
-        logros = modelo.logros, recargarLogros = modelo::cargarLogros,
-        tienda = modelo.tienda, cargarTienda = modelo::cargarTienda, comprarPrenda = modelo::comprarPrenda,
+        biblioteca = estado.biblioteca, reintentarBiblioteca = modelo::cargarBiblioteca,
+        logros = estado.logros, recargarLogros = modelo::cargarLogros,
+        tienda = estado.tienda, cargarTienda = modelo::cargarTienda, comprarPrenda = modelo::comprarPrenda,
         guardarCuy = modelo::guardarCuy,
-        cierre = modelo.cierre, reintentarGuardado = modelo::reenviarAvisosJuego,
+        cierre = estado.cierre, reintentarGuardado = modelo::reenviarAvisosJuego,
         alVerMision = modelo::marcarAventuraVista,
         contenidoJuego = { aventura, finalizar, volver ->
-            // El niño juega con el cuy que armó en el vestidor (se guarda en este celular, por cuenta).
-            val preferenciasCuy = LocalContext.current.getSharedPreferences("kusi_mi_cuy", Context.MODE_PRIVATE)
-            val cuy = cuenta?.id?.let { aparienciaGuardada(preferenciasCuy, it).paraElJuego }
+            // El niño juega con el cuy que armó en el vestidor.
             JuegoLaberinto(aventura, modelo::registrarAvisoJuego, finalizar, volver,
-                preparar = modelo::prepararJuego, guardarPausa = modelo::guardarPausaJuego, cuy = cuy)
+                preparar = modelo::prepararJuego, guardarPausa = modelo::guardarPausaJuego, cuy = modelo.cuyParaElJuego())
         })
 }

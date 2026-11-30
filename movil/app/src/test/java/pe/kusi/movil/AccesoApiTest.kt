@@ -5,6 +5,10 @@ import java.net.InetSocketAddress
 import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.*
 import org.junit.Test
+import pe.kusi.movil.modelo.AccesoApi
+import pe.kusi.movil.modelo.AlmacenSesion
+import pe.kusi.movil.modelo.FalloAcceso
+import pe.kusi.movil.modelo.MENSAJE_OTRO_CELULAR
 
 /** Transporte HTTP local SIMULADO; no utiliza cuentas ni servicios reales. */
 class AccesoApiTest {

@@ -4,6 +4,7 @@ import android.webkit.PermissionRequest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pe.kusi.movil.vista.juego.recursosPermitidosJuego
 
 class PermisoJuegoTest {
     private val audio = PermissionRequest.RESOURCE_AUDIO_CAPTURE

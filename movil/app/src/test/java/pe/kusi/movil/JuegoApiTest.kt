@@ -5,6 +5,8 @@ import java.net.InetSocketAddress
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+import pe.kusi.movil.modelo.AccesoApi
+import pe.kusi.movil.modelo.RegistroAvisosJuego
 
 /** Transporte simulado: comprueba cookies y los dos CSRF sin cuentas reales. */
 class JuegoApiTest {

@@ -24,6 +24,30 @@ import org.junit.Rule
 import org.junit.Before
 import org.junit.Test
 import java.io.File
+import pe.kusi.movil.modelo.AparienciaCuy
+import pe.kusi.movil.modelo.AventuraInfantil
+import pe.kusi.movil.modelo.CategoriaCuy
+import pe.kusi.movil.modelo.Cuenta
+import pe.kusi.movil.modelo.EstadoBibliotecaInfantil
+import pe.kusi.movil.modelo.EstadoCierreInfantil
+import pe.kusi.movil.modelo.EstadoEntradaKusi
+import pe.kusi.movil.modelo.PelajeCuy
+import pe.kusi.movil.modelo.PiezaCuy
+import pe.kusi.movil.vista.AplicacionInfantil
+import pe.kusi.movil.vista.bienvenida.BienvenidaKusi
+import pe.kusi.movil.vista.bienvenida.EfectosBienvenida
+import pe.kusi.movil.vista.bienvenida.SonidoKusi
+import pe.kusi.movil.vista.componentes.BotonKusi
+import pe.kusi.movil.vista.componentes.KusiAnimado
+import pe.kusi.movil.vista.componentes.MS_CELEBRACION_KUSI
+import pe.kusi.movil.vista.componentes.VozKusi
+import pe.kusi.movil.vista.ingreso.CuyDeIngreso
+import pe.kusi.movil.vista.ingreso.EsperaArbustoIngreso
+import pe.kusi.movil.vista.ingreso.GestoIngreso
+import pe.kusi.movil.vista.ingreso.IngresoInfantil
+import pe.kusi.movil.vista.inicio.InicioReferencia
+import pe.kusi.movil.vista.inicio.LibroDeLaPlaza
+import pe.kusi.movil.vista.tema.TemaKusi
 
 /** Fixtures exclusivas de androidTest. No generan matrículas ni resultados en servidor. */
 class InterfazInfantilTest {

@@ -6,6 +6,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+import pe.kusi.movil.modelo.AccesoApi
+import pe.kusi.movil.modelo.AparienciaCuy
+import pe.kusi.movil.modelo.CategoriaCuy
+import pe.kusi.movil.modelo.FalloAcceso
+import pe.kusi.movil.modelo.PiezaCuy
+import pe.kusi.movil.modelo.piezaDeTienda
+import pe.kusi.movil.modelo.piezasCompradas
 
 /** Transporte SIMULADO: el saldo y las compras los decide el servidor, nunca la app. */
 class TiendaApiTest {

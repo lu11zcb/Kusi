@@ -1,5 +1,34 @@
 # Kusi Android · recorrido del Sprint 2
 
+## Cómo está ordenado el código: MVVM · 29 de noviembre
+
+El código de `app/src/main/java/pe/kusi/movil/` está separado en las tres partes de MVVM. Cada parte solo conoce a la de abajo:
+la vista conoce al ViewModel, el ViewModel conoce al modelo y el modelo no conoce a ninguna de las dos.
+
+```
+pe/kusi/movil/
+├── MainActivity.kt        La entrada de la app: une la vista con el ViewModel (AccesoPantalla).
+├── modelo/                Model: los datos.
+│   ├── KusiRepositorio.kt   Lo único que usa el ViewModel para pedir o guardar datos.
+│   ├── AccesoApi.kt         Habla con Django (cuenta) y Spring (juegos, avance, logros, tienda).
+│   ├── ProtocoloJuego.kt    Los mensajes entre el juego y la app, y la cola de avisos de la partida.
+│   ├── RecorridoInfantil.kt Los datos que se muestran (biblioteca, cierre, logros, tienda…).
+│   ├── AparienciaCuy.kt     El cuy del niño: pelaje y prendas.
+│   └── local/               Lo que se guarda en el celular (la sesión).
+├── viewmodel/             ViewModel: guarda el estado y decide.
+│   ├── AccesoViewModel.kt   Publica el estado en un StateFlow; sobrevive a la rotación.
+│   └── EstadoKusi.kt        Todo lo que dibuja la app, en un solo objeto (fuente única de verdad).
+└── vista/                 View: solo dibuja y avisa lo que el niño toca.
+    ├── PantallasInfantiles.kt  Cambia de pantalla según el estado.
+    ├── tema/  componentes/     Estilos y piezas que se repiten (botones, voz, sonidos, dibujos de Kusi).
+    └── bienvenida/  ingreso/  inicio/  juego/  logros/  micuy/   Una carpeta por pantalla.
+```
+
+El flujo: la vista lee el estado con `modelo.estado.collectAsState()`; cuando el niño toca algo, llama a una función del
+ViewModel (`ingresar`, `cargarBiblioteca`, `comprarPrenda`…); el ViewModel le pide los datos al repositorio en segundo plano
+(`viewModelScope` y `Dispatchers.IO`) y publica un `EstadoKusi` nuevo; Compose vuelve a dibujar solo lo que cambió. Las
+pruebas siguen en `pe.kusi.movil` (`app/src/test/` y `app/src/androidTest/`).
+
 ## Datos reales en la app · 24 de noviembre
 
 La app ya no tiene vista de diseño ni datos de ejemplo: se quitó la variante `qa` («Kusi · Diseño de Logros») y el
@@ -103,7 +132,7 @@ El Sprint 2 no presenta barra inferior, cursos, Mi cuy, puntos, medallas, rachas
 
 Cuatro escenas de bienvenida, feria, jardín de palabras y celebración. La revisión más reciente usa Baloo 2 en títulos, Nunito en texto y campos, e iconos Phosphor Fill sólidos y coherentes. Botones dorados y verdes con base fija y cara que se hunde al pulsar, recuperación breve y respuesta háptica del sistema. Los secundarios, la ayuda, el regreso y los campos comparten el mismo lenguaje visual. El cuy saluda con un movimiento breve al tocarlo y ofrece voz cuando el teléfono dispone del idioma. Cambios de pantalla con fundido y desplazamiento corto. Sin movimiento decorativo continuo; se respetan las animaciones desactivadas del sistema. Modo oscuro y texto escalable. Se consultaron las guías oficiales de [animaciones Compose](https://developer.android.com/develop/ui/compose/animation/quick-guide) y [WebView](https://developer.android.com/develop/ui/views/layout/webapps/webview).
 
-`TemaKusi.kt` contiene los estilos; `ComponentesKusi.kt`, los controles y la voz; `PantallasInfantiles.kt`, las pantallas; `RecorridoInfantil.kt`, los estados de entrada, biblioteca, aventura y cierre. Las imágenes `kusi_*_v2.png` fueron creadas con ImageGen y el cuy existente como referencia. Sus datos de origen están en los PNG y en `assets/licencias/ilustraciones.json`. La fuente Baloo 2 y los diecinueve iconos vectoriales Phosphor Fill tienen licencia, revisión fija y hashes en `assets/licencias/pulido-infantil-procedencia.json`. Sustituyen los títulos Fredoka y los iconos bicolor anteriores. La plaza anterior queda como recurso histórico, sin usarse en las pantallas de este recorrido. [Guía vigente](DESIGN.md).
+`vista/tema/TemaKusi.kt` contiene los estilos; `vista/componentes/ComponentesKusi.kt`, los controles y la voz; `vista/PantallasInfantiles.kt`, el cambio de pantallas; `modelo/RecorridoInfantil.kt`, los estados de entrada, biblioteca, aventura y cierre. Las imágenes `kusi_*_v2.png` fueron creadas con ImageGen y el cuy existente como referencia. Sus datos de origen están en los PNG y en `assets/licencias/ilustraciones.json`. La fuente Baloo 2 y los diecinueve iconos vectoriales Phosphor Fill tienen licencia, revisión fija y hashes en `assets/licencias/pulido-infantil-procedencia.json`. Sustituyen los títulos Fredoka y los iconos bicolor anteriores. La plaza anterior queda como recurso histórico, sin usarse en las pantallas de este recorrido. [Guía vigente](DESIGN.md).
 
 ## Conexión con el juego (cierre del Sprint 2)
 

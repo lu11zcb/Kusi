@@ -6,6 +6,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+import pe.kusi.movil.modelo.AccesoApi
+import pe.kusi.movil.modelo.FalloAcceso
+import pe.kusi.movil.modelo.PuntoPausa
 
 /** Transporte sintético: una respuesta recibida no significa un avance confirmado. */
 class AvanceJuegoApiTest {

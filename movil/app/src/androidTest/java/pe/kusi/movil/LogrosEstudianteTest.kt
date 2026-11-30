@@ -10,6 +10,18 @@ import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import pe.kusi.movil.modelo.AparienciaCuy
+import pe.kusi.movil.modelo.EstadoEntradaKusi
+import pe.kusi.movil.modelo.EstadoLogrosInfantil
+import pe.kusi.movil.modelo.MetaSalonInfantil
+import pe.kusi.movil.modelo.PelajeCuy
+import pe.kusi.movil.modelo.PuestoSalonInfantil
+import pe.kusi.movil.modelo.RankingSalonInfantil
+import pe.kusi.movil.modelo.ResumenLogrosInfantil
+import pe.kusi.movil.vista.componentes.VozKusi
+import pe.kusi.movil.vista.logros.LogrosEstudiante
+import pe.kusi.movil.vista.logros.PodioDelSalon
+import pe.kusi.movil.vista.tema.TemaKusi
 
 class LogrosEstudianteTest {
     @get:Rule val pantalla = createAndroidComposeRule<ComponentActivity>()

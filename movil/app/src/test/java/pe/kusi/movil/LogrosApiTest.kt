@@ -6,6 +6,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+import pe.kusi.movil.modelo.AccesoApi
+import pe.kusi.movil.modelo.MetaSalonInfantil
 
 /** Transporte SIMULADO: el podio y la meta del salón los calcula el servidor; la app solo los muestra. */
 class LogrosApiTest {

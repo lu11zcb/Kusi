@@ -4,6 +4,8 @@ import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
+import pe.kusi.movil.modelo.AccesoApi
+import pe.kusi.movil.modelo.FalloAcceso
 
 /** Integración REAL contra un entorno local desechable con estudiantes de DNI 70000011 (definitiva) y 70000012 (temporal). */
 class AccesoRealTest {
