@@ -35,7 +35,7 @@ private fun Context.actividad(): Activity? = when (this) { is Activity -> this; 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AplicacionInfantil(
-    estado: EstadoEntradaKusi, ingresar: (String, String, Boolean) -> Unit, cambiarClave: (String, String, String) -> Unit, comprobar: () -> Unit, salir: () -> Unit,
+    estado: EstadoEntradaKusi, ingresar: (String, String, Boolean, Boolean) -> Unit, cambiarClave: (String, String, String) -> Unit, comprobar: () -> Unit, salir: () -> Unit,
     biblioteca: EstadoBibliotecaInfantil = EstadoBibliotecaInfantil(), reintentarBiblioteca: (() -> Unit)? = null,
     cierre: EstadoCierreInfantil = EstadoCierreInfantil(), reintentarGuardado: () -> Unit = {},
     alVerMision: (AventuraInfantil) -> Unit = {},

@@ -60,7 +60,7 @@ private val BordePanel = Color(0xFFC0803B)
 internal fun IngresoInfantil(
     estado: EstadoEntradaKusi,
     voz: VozKusi,
-    ingresar: (String, String, Boolean) -> Unit,
+    ingresar: (String, String, Boolean, Boolean) -> Unit,
     volver: () -> Unit,
     ayuda: () -> Unit,
 ) {
@@ -102,7 +102,16 @@ internal fun IngresoInfantil(
         foco.clearFocus()
         teclado?.hide()
         mostrarClave = false
-        ingresar(dni, clave, recordar)
+        ingresar(dni, clave, recordar, false)
+    }
+
+    // La cuenta ya está abierta en otro celular: Kusi pregunta, en voz alta, si se entra aquí.
+    var preguntarOtroCelular by remember(estado.cuentaEnUso) { mutableStateOf(estado.cuentaEnUso > 0) }
+    if (preguntarOtroCelular) {
+        CuentaEnOtroCelular(voz, entrar = {
+            preguntarOtroCelular = false
+            ingresar(dni, clave, recordar, true)
+        }) { preguntarOtroCelular = false }
     }
 
     val papel = MaterialTheme.colorScheme.background
@@ -330,6 +339,50 @@ private fun InsigniaAyudaIngreso(modifier: Modifier) {
     Box(modifier.background(Color(0xFFE6F1C8), CircleShape), contentAlignment = Alignment.Center) {
         IconoKusi(R.drawable.ic_chat_circle_text, modifier = Modifier.fillMaxSize(0.62f), color = TintaAyudaIngreso)
     }
+}
+
+private const val PreguntaOtroCelular = "Tu cuenta ya está abierta en otro celular. " +
+    "Si entras aquí, se cerrará en el otro celular."
+
+/** Como en otras apps: una cuenta se usa en un solo celular a la vez. Kusi lo dice en voz alta al abrirse. */
+@Composable
+internal fun CuentaEnOtroCelular(voz: VozKusi, entrar: () -> Unit, cerrar: () -> Unit) {
+    LaunchedEffect(Unit) { voz.hablar(PreguntaOtroCelular) }
+    fun salir() {
+        voz.callar()
+        cerrar()
+    }
+    AlertDialog(
+        modifier = Modifier.sonidoDeToque(),
+        onDismissRequest = ::salir,
+        shape = RoundedCornerShape(29.dp),
+        containerColor = PapelAyudaIngreso,
+        titleContentColor = TintaAyudaIngreso,
+        textContentColor = TintaPanel,
+        icon = { InsigniaAyudaIngreso(Modifier.size(58.dp)) },
+        title = { Text("Tu cuenta ya está abierta en otro celular", style = MaterialTheme.typography.headlineSmall) },
+        text = { Text("Si entras aquí, se cerrará en el otro celular.", style = MaterialTheme.typography.bodyLarge) },
+        confirmButton = {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(
+                    onClick = { voz.callar(); entrar() },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF327648), contentColor = PapelAyudaIngreso,
+                    ),
+                ) { Text("Entrar aquí") }
+                OutlinedButton(
+                    onClick = ::salir,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TintaAyudaIngreso),
+                ) { Text("Ahora no") }
+                TextButton(
+                    onClick = { if (voz.hablando) voz.callar() else voz.hablar(PreguntaOtroCelular) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text(if (voz.hablando) "Detener" else "Escuchar") }
+            }
+        },
+    )
 }
 
 @Composable

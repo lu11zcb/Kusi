@@ -134,3 +134,64 @@ class DniEstudianteTests(TestCase):
         self.assertEqual(respuesta.json()["usuario"]["dni"], "70000005")
         respuesta = cliente.patch(ruta, json.dumps({"nombres": "Ana", "apellidos": "Editada", "correo": "", "dni": ""}), content_type="application/json", HTTP_X_CSRFTOKEN=token)
         self.assertEqual(respuesta.status_code, 400)
+
+
+# La cuenta de un estudiante se usa en un solo celular a la vez: el segundo celular pregunta antes de entrar
+# y, si el niño elige entrar ahí, el primero sale de la cuenta y sabe por qué.
+class CuentaEnUnSoloCelularTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.estudiante = Usuario.objects.create_user(None, "ClaveEstudiante2026!", nombre="Ana Ficticia", dni="70000011", debe_cambiar_contrasena=False)
+        cls.estudiante.groups.add(Group.objects.get_or_create(name="estudiante")[0])
+        cls.docente = Usuario.objects.create_user("docente-celular@example.com", "ClaveDocente2026!", nombre="Docente QA", debe_cambiar_contrasena=False)
+        cls.docente.groups.add(Group.objects.get_or_create(name="docente")[0])
+
+    def celular(self):
+        cliente = Client(enforce_csrf_checks=True)
+        return cliente, cliente.get(reverse("acceso:sesion")).json()["csrf_token"]
+
+    def entrar(self, cliente, token, **extra):
+        datos = {"dni": "70000011", "contrasena": "ClaveEstudiante2026!", **extra}
+        return cliente.post(reverse("acceso:ingresar"), json.dumps(datos), content_type="application/json", HTTP_X_CSRFTOKEN=token)
+
+    def test_el_segundo_celular_pregunta_y_al_entrar_saca_al_primero(self):
+        primero, token_primero = self.celular()
+        self.assertEqual(self.entrar(primero, token_primero).status_code, 200)
+
+        segundo, token_segundo = self.celular()
+        respuesta = self.entrar(segundo, token_segundo)
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertEqual(respuesta.json()["codigo"], "cuenta_en_uso")
+        self.assertIn("otro celular", respuesta.json()["mensaje"])
+        # Preguntar no cambia nada: el primero sigue dentro y el segundo, fuera.
+        self.assertIsNotNone(primero.get(reverse("acceso:sesion")).json()["usuario"])
+        self.assertIsNone(segundo.get(reverse("acceso:sesion")).json()["usuario"])
+
+        self.assertEqual(self.entrar(segundo, token_segundo, usar_aqui=True).status_code, 200)
+        self.assertIsNotNone(segundo.get(reverse("acceso:sesion")).json()["usuario"])
+        sesion_primero = primero.get(reverse("acceso:sesion")).json()
+        self.assertIsNone(sesion_primero["usuario"])
+        self.assertEqual(sesion_primero["motivo"], "otro_celular")
+        # El aviso sale una sola vez.
+        self.assertNotIn("motivo", primero.get(reverse("acceso:sesion")).json())
+
+    def test_volver_a_entrar_en_el_mismo_celular_no_pregunta(self):
+        cliente, token = self.celular()
+        self.assertEqual(self.entrar(cliente, token).status_code, 200)
+        token = cliente.get(reverse("acceso:sesion")).json()["csrf_token"]
+        self.assertEqual(self.entrar(cliente, token).status_code, 200)
+
+    def test_al_salir_bien_el_otro_celular_entra_sin_preguntar(self):
+        primero, token = self.celular()
+        self.entrar(primero, token)
+        token = primero.get(reverse("acceso:sesion")).json()["csrf_token"]
+        primero.post(reverse("acceso:salir"), HTTP_X_CSRFTOKEN=token)
+        segundo, token_segundo = self.celular()
+        self.assertEqual(self.entrar(segundo, token_segundo).status_code, 200)
+
+    def test_un_docente_puede_tener_el_panel_abierto_en_dos_computadoras(self):
+        for _ in range(2):
+            cliente, token = self.celular()
+            respuesta = cliente.post(reverse("acceso:ingresar"), json.dumps({"correo": "docente-celular@example.com", "contrasena": "ClaveDocente2026!"}),
+                                     content_type="application/json", HTTP_X_CSRFTOKEN=token)
+            self.assertEqual(respuesta.status_code, 200)

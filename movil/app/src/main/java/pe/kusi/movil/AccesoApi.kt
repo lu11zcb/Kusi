@@ -17,6 +17,9 @@ data class Cuenta(
 
 class FalloAcceso(val estado: Int, mensaje: String) : Exception(mensaje)
 
+/** Lo que ve el celular que salió de la cuenta porque se abrió en otro. */
+const val MENSAJE_OTRO_CELULAR = "Tu cuenta se abrió en otro celular. Si quieres jugar aquí, vuelve a entrar."
+
 /** HU13: dónde se recuerda la sesión en el celular (null = solo en memoria). */
 interface AlmacenSesion {
     fun leer(): String?
@@ -168,18 +171,30 @@ class AccesoApi(private val django: String, private val edu: String, private val
         return solicitar(django, ruta, datos, csrf)
     }
 
-    /** Si la sesión guardada caducó, se borra del celular. */
-    fun sesion(): Cuenta? =
-        cuenta(solicitar(django, "/api/acceso/sesion/")).also { if (it == null) olvidar() }
+    /** Si la sesión guardada caducó, se borra del celular. Si la cuenta se abrió en otro celular, se dice. */
+    fun sesion(): Cuenta? {
+        val datos = solicitar(django, "/api/acceso/sesion/")
+        val actual = cuenta(datos)
+        if (actual == null) {
+            olvidar()
+            if (datos.optString("motivo") == "otro_celular") throw FalloAcceso(401, MENSAJE_OTRO_CELULAR)
+        }
+        return actual
+    }
 
-    /** HU12: el estudiante ingresa con su DNI y la contraseña que le dio su docente. */
-    fun ingresar(dni: String, contrasena: String): Cuenta =
+    /**
+     * HU12: el estudiante ingresa con su DNI y la contraseña que le dio su docente.
+     * Si la cuenta ya está abierta en otro celular, Django responde 409 y la app pregunta; con [usarAqui],
+     * el niño entra aquí y el otro celular sale de la cuenta.
+     */
+    fun ingresar(dni: String, contrasena: String, usarAqui: Boolean = false): Cuenta =
         cuenta(
             enviar(
                 "/api/acceso/ingreso/",
                 JSONObject()
                     .put("dni", dni.trim())
                     .put("contrasena", contrasena)
+                    .apply { if (usarAqui) put("usar_aqui", true) }
             )
         ) ?: throw FalloAcceso(401, "No se pudo iniciar sesión.")
 

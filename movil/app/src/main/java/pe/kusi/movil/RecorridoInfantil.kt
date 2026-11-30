@@ -1,7 +1,7 @@
 package pe.kusi.movil
 
 // Contrato de estados visuales del recorrido del Sprint 2.
-data class EstadoEntradaKusi(val cuenta: Cuenta?, val ocupado: Boolean = false, val mensaje: String? = null, val validado: Boolean = false, val iniciando: Boolean = false, val claveTemporalDisponible: Boolean = false)
+data class EstadoEntradaKusi(val cuenta: Cuenta?, val ocupado: Boolean = false, val mensaje: String? = null, val validado: Boolean = false, val iniciando: Boolean = false, val claveTemporalDisponible: Boolean = false, val cuentaEnUso: Int = 0)
 /** Solo datos para dibujar. La autorización y la carga pertenecen al servicio del alumno. */
 data class AventuraInfantil(val id: String, val titulo: String, val curso: String, val meta: String, val consigna: String, val portada: Int = R.drawable.kusi_feria_v2, val paquete: String? = null, val icono: Int = R.drawable.ic_kusi_compass, val nuevo: Boolean = false, val enPausa: Boolean = false, val portadaUrl: String? = null)
 data class EstadoBibliotecaInfantil(val aventuras: List<AventuraInfantil> = emptyList(), val cargando: Boolean = false, val error: String? = null)

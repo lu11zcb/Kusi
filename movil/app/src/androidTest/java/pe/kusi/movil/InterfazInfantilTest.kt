@@ -58,7 +58,7 @@ class InterfazInfantilTest {
             TemaKusi {
                 AplicacionInfantil(
                     EstadoEntradaKusi(estudiante, validado = true),
-                    ingresar = { _, _, _ -> }, cambiarClave = { _, _, _ -> }, comprobar = {},
+                    ingresar = { _, _, _, _ -> }, cambiarClave = { _, _, _ -> }, comprobar = {},
                     salir = { cierres++ },
                 )
             }
@@ -90,7 +90,7 @@ class InterfazInfantilTest {
         pantalla.setContent {
             TemaKusi {
                 AplicacionInfantil(
-                    EstadoEntradaKusi(estudiante, validado = true), { _, _, _ -> }, { _, _, _ -> }, {}, {},
+                    EstadoEntradaKusi(estudiante, validado = true), { _, _, _, _ -> }, { _, _, _ -> }, {}, {},
                     biblioteca = EstadoBibliotecaInfantil(listOf(aventura, lectura)), alVerMision = { abierta = it },
                 )
             }
@@ -119,7 +119,7 @@ class InterfazInfantilTest {
         pantalla.setContent {
             TemaKusi {
                 AplicacionInfantil(
-                    EstadoEntradaKusi(estudiante, validado = true), { _, _, _ -> }, { _, _, _ -> }, {}, {},
+                    EstadoEntradaKusi(estudiante, validado = true), { _, _, _, _ -> }, { _, _, _ -> }, {}, {},
                     biblioteca = biblioteca.value,
                     reintentarBiblioteca = { biblioteca.value = EstadoBibliotecaInfantil(listOf(aventura)) },
                 )
@@ -143,7 +143,7 @@ class InterfazInfantilTest {
 
     @Test fun arranque_muestra_la_marca_y_abre_la_bienvenida() {
         val estado = mutableStateOf(EstadoEntradaKusi(cuenta = null, iniciando = true))
-        pantalla.setContent { TemaKusi { AplicacionInfantil(estado.value, { _, _, _ -> }, { _, _, _ -> }, {}, {}) } }
+        pantalla.setContent { TemaKusi { AplicacionInfantil(estado.value, { _, _, _, _ -> }, { _, _, _ -> }, {}, {}) } }
         pantalla.onNodeWithContentDescription("Kusi").assertIsDisplayed()
         pantalla.onNodeWithText("Preparando la aventura…").assertIsDisplayed()
         pantalla.onNode(SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo,
@@ -174,7 +174,7 @@ class InterfazInfantilTest {
     @Test fun bienvenida_ingreso_y_boton_animado() {
         var enviado: Triple<String,String,Boolean>? = null
         pantalla.mainClock.autoAdvance = false
-        pantalla.setContent { TemaKusi { AplicacionInfantil(EstadoEntradaKusi(null), { d,c,r -> enviado=Triple(d,c,r) }, { _,_,_ -> }, {}, {}) } }
+        pantalla.setContent { TemaKusi { AplicacionInfantil(EstadoEntradaKusi(null), { d,c,r,_ -> enviado=Triple(d,c,r) }, { _,_,_ -> }, {}, {}) } }
         // El botón permanece bloqueado incluso si se toca a Kusi mientras salta o saluda.
         pantalla.onNodeWithText("Ven, vamos a", substring = true).assertIsDisplayed()
         pantalla.onNodeWithContentDescription("Kusi").assertIsDisplayed()
@@ -301,7 +301,7 @@ class InterfazInfantilTest {
             TemaKusi {
                 Scaffold { margen ->
                     Box(Modifier.padding(margen)) {
-                        IngresoInfantil(EstadoEntradaKusi(null), VozKusi(false, {}), { _, _, _ -> }, {}, {})
+                        IngresoInfantil(EstadoEntradaKusi(null), VozKusi(false, {}), { _, _, _, _ -> }, {}, {})
                     }
                 }
             }
@@ -388,7 +388,7 @@ class InterfazInfantilTest {
         try {
             val estado = mutableStateOf(EstadoEntradaKusi(null))
             pantalla.setContent {
-                TemaKusi { AplicacionInfantil(estado.value, { _, _, _ -> }, { _, _, _ -> }, {}, {}) }
+                TemaKusi { AplicacionInfantil(estado.value, { _, _, _, _ -> }, { _, _, _ -> }, {}, {}) }
             }
             pantalla.runOnIdle { estado.value = EstadoEntradaKusi(cuenta.copy(id = id), validado = true) }
             pantalla.onNodeWithText("Crea tu cuy").assertIsDisplayed()
@@ -517,7 +517,7 @@ class InterfazInfantilTest {
     @Test fun nueva_clave_sin_repetir_la_temporal() {
         val estado=mutableStateOf(EstadoEntradaKusi(cuenta.copy(temporal=true),claveTemporalDisponible=true))
         var cambio: Triple<String,String,String>?=null
-        pantalla.setContent { TemaKusi { AplicacionInfantil(estado.value,{_,_,_->},{a,n,c->cambio=Triple(a,n,c)},{},{}) } }
+        pantalla.setContent { TemaKusi { AplicacionInfantil(estado.value,{_,_,_,_->},{a,n,c->cambio=Triple(a,n,c)},{},{}) } }
         pantalla.onNodeWithText("Contraseña actual").assertDoesNotExist(); capturar("nueva-clave")
         pantalla.onNode(hasText("Nueva contraseña") and hasSetTextAction()).performTextInput("NuevaClave2026!")
         pantalla.onNode(hasText("Repite tu contraseña") and hasSetTextAction()).performTextInput("Distinta2026!"); closeSoftKeyboard()
@@ -531,7 +531,7 @@ class InterfazInfantilTest {
     @Test fun inicio_aventura_y_cierre() {
         val estudiante = cuentaConCuy("mision")
         val cierre = mutableStateOf(EstadoCierreInfantil(1, 1))
-        pantalla.setContent { TemaKusi { AplicacionInfantil(EstadoEntradaKusi(estudiante,validado=true),{_,_,_->},{_,_,_->},{},{},
+        pantalla.setContent { TemaKusi { AplicacionInfantil(EstadoEntradaKusi(estudiante,validado=true),{_,_,_,_->},{_,_,_->},{},{},
             biblioteca=EstadoBibliotecaInfantil(listOf(aventura)),cierre=cierre.value,
             contenidoJuego={_,fin,_->BotonKusi("Terminar recorrido de prueba",fin)}) } }
         pantalla.onNodeWithText("Mis aventuras").assertIsDisplayed()
@@ -556,7 +556,7 @@ class InterfazInfantilTest {
     @Test fun buscar_juegos_y_ayuda_con_una_aventura_disponible() {
         var busquedas = 0
         val estudiante = cuentaConCuy("buscar")
-        pantalla.setContent { TemaKusi { AplicacionInfantil(EstadoEntradaKusi(estudiante,validado=true),{_,_,_->},{_,_,_->},{},{},
+        pantalla.setContent { TemaKusi { AplicacionInfantil(EstadoEntradaKusi(estudiante,validado=true),{_,_,_,_->},{_,_,_->},{},{},
             biblioteca=EstadoBibliotecaInfantil(listOf(aventura)),reintentarBiblioteca={busquedas++},
             contenidoJuego={_,_,volver->BotonKusi("Volver de la prueba",volver)}) } }
         val lista = pantalla.onNodeWithTag("Lista de aventuras")
@@ -641,7 +641,7 @@ class InterfazInfantilTest {
         val biblioteca=mutableStateOf(EstadoBibliotecaInfantil())
         var intentos=0
         val estudiante = cuentaConCuy("espera")
-        pantalla.setContent { TemaKusi { AplicacionInfantil(EstadoEntradaKusi(estudiante,validado=true),{_,_,_->},{_,_,_->},{},{}, biblioteca=biblioteca.value,reintentarBiblioteca={intentos++}) } }
+        pantalla.setContent { TemaKusi { AplicacionInfantil(EstadoEntradaKusi(estudiante,validado=true),{_,_,_,_->},{_,_,_->},{},{}, biblioteca=biblioteca.value,reintentarBiblioteca={intentos++}) } }
         pantalla.onNodeWithText("Tus aventuras están por llegar").assertIsDisplayed()
         capturar("inicio-nuevo-sin-juegos")
         pantalla.onNodeWithContentDescription("Kusi en el jardín").assertHasClickAction()
@@ -689,7 +689,7 @@ class InterfazInfantilTest {
         pantalla.setContent {
             TemaKusi {
                 AplicacionInfantil(
-                    EstadoEntradaKusi(estudiante, validado = true), { _, _, _ -> }, { _, _, _ -> }, {}, {},
+                    EstadoEntradaKusi(estudiante, validado = true), { _, _, _, _ -> }, { _, _, _ -> }, {}, {},
                     biblioteca = EstadoBibliotecaInfantil(aventuras),
                 )
             }
@@ -722,7 +722,7 @@ class InterfazInfantilTest {
         pantalla.setContent {
             TemaKusi {
                 AplicacionInfantil(
-                    EstadoEntradaKusi(estudiante, validado = true), { _, _, _ -> }, { _, _, _ -> }, {}, {},
+                    EstadoEntradaKusi(estudiante, validado = true), { _, _, _, _ -> }, { _, _, _ -> }, {}, {},
                     biblioteca = EstadoBibliotecaInfantil(listOf(lectura, aventura.copy(enPausa = true))),
                     reintentarBiblioteca = {},
                     contenidoJuego = { juego, _, _ -> Text("Partida de ${juego.titulo}") },

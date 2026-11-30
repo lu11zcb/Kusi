@@ -1,4 +1,3 @@
-from django.contrib.auth import SESSION_KEY
 from django.contrib.auth.models import Group
 from django.contrib.sessions.models import Session
 from django.core.paginator import Paginator
@@ -6,11 +5,10 @@ from django.db import IntegrityError, transaction
 from django.db.models import Prefetch, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
-from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from .acceso_views import ROLES, datos_usuario, leer_json
+from .acceso_views import ROLES, datos_usuario, leer_json, sesiones_abiertas
 from .forms import FormularioEdicionUsuario
 from .models import CambioUsuario, Curso, Usuario
 from .permisos import exigir_administrador
@@ -22,14 +20,8 @@ def datos_usuario_administracion(usuario):
 
 
 def revocar_sesiones_usuario(usuario):
-    # Las sesiones son opacas y no tienen una FK al usuario. Se eliminan solo
-    # las de esta cuenta para que reactivarla nunca rehabilite cookies antiguas.
-    identificador = str(usuario.pk)
-    claves = []
-    for sesion in Session.objects.filter(expire_date__gt=timezone.now()).iterator():
-        datos = sesion.get_decoded()
-        if isinstance(datos, dict) and str(datos.get(SESSION_KEY)) == identificador:
-            claves.append(sesion.session_key)
+    # Se eliminan solo las sesiones de esta cuenta para que reactivarla nunca rehabilite cookies antiguas.
+    claves = sesiones_abiertas(usuario)
     if claves:
         Session.objects.filter(session_key__in=claves).delete()
 

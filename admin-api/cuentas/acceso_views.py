@@ -3,8 +3,11 @@ import secrets
 from types import SimpleNamespace
 
 from django.conf import settings
-from django.contrib.auth import authenticate, get_user, login, logout, update_session_auth_hash
+from django.contrib.auth import (
+    BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY, authenticate, get_user, login, logout, update_session_auth_hash,
+)
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.sessions.backends.base import UpdateError
 from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
 from django.core.exceptions import ValidationError
@@ -22,6 +25,10 @@ from .middleware import CABECERA_SESION, validar_identidad_sesion
 
 
 ROLES = ("administrador", "docente", "estudiante")
+# Una cuenta de estudiante se usa en un solo celular a la vez, como en otras apps. Si ya está abierta en otro, la app
+# pregunta antes de entrar; si el niño elige «Entrar aquí», el otro celular sale de la cuenta y, la próxima vez que
+# consulte su sesión, sabe por qué (esta marca queda en su sesión, ya sin usuario).
+MARCA_OTRO_CELULAR = "kusi_cerrada_en_otro_celular"
 
 
 def datos_usuario(usuario):
@@ -45,14 +52,49 @@ def leer_json(request):
     return datos, None
 
 
+def sesiones_abiertas(usuario, excepto=None):
+    """Las claves de las sesiones vigentes de esta cuenta. Las sesiones son opacas y no tienen una FK al usuario:
+    se leen una por una (son pocas)."""
+    identificador = str(usuario.pk)
+    claves = []
+    for sesion in Session.objects.filter(expire_date__gt=timezone.now()).iterator():
+        if sesion.session_key == excepto:
+            continue
+        datos = sesion.get_decoded()
+        if isinstance(datos, dict) and str(datos.get(SESSION_KEY)) == identificador:
+            claves.append(sesion.session_key)
+    return claves
+
+
+def cerrar_en_otro_celular(claves):
+    """Saca a la cuenta de esas sesiones y les deja la marca, para que ese celular avise por qué salió."""
+    for clave in claves:
+        almacen = SessionStore(session_key=clave)
+        for llave in (SESSION_KEY, BACKEND_SESSION_KEY, HASH_SESSION_KEY):
+            almacen.pop(llave, None)
+        almacen[MARCA_OTRO_CELULAR] = True
+        try:
+            almacen.save()
+        except UpdateError:
+            pass  # Esa sesión ya se cerró sola mientras tanto: no queda nada que cerrar.
+
+
+def es_estudiante(usuario):
+    return usuario.groups.filter(name="estudiante").exists()
+
+
 @never_cache
 @require_GET
 def sesion(request):
     usuario = request.user
-    return JsonResponse({
+    datos = {
         "usuario": datos_usuario(usuario) if usuario.is_authenticated and usuario.is_active else None,
         "csrf_token": get_token(request),
-    })
+    }
+    # La cuenta se abrió en otro celular: se avisa una vez y la marca se borra.
+    if datos["usuario"] is None and request.session.pop(MARCA_OTRO_CELULAR, False):
+        datos["motivo"] = "otro_celular"
+    return JsonResponse(datos)
 
 
 @never_cache
@@ -76,6 +118,15 @@ def ingresar(request):
         usuario = authenticate(request, correo=correo.strip().lower(), password=contrasena)
     if usuario is None or not usuario.is_active:
         return JsonResponse({"mensaje": "Correo o contraseña incorrectos"}, status=401)
+    if es_estudiante(usuario):
+        # La sesión que ya tiene este mismo celular no cuenta como «otro celular».
+        otras = sesiones_abiertas(usuario, excepto=request.session.session_key)
+        if otras and datos.get("usar_aqui") is not True:
+            return JsonResponse({
+                "codigo": "cuenta_en_uso",
+                "mensaje": "Tu cuenta ya está abierta en otro celular.",
+            }, status=409)
+        cerrar_en_otro_celular(otras)
     login(request, usuario)
     return JsonResponse(con_sesion_de_pestana(request, {"usuario": datos_usuario(usuario), "csrf_token": get_token(request)}))
 

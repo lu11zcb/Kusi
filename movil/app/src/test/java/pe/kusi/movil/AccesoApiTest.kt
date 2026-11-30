@@ -96,6 +96,51 @@ class AccesoApiTest {
         } finally { servidor.stop(0) }
     }
 
+    /** Una cuenta en un solo celular: Django responde 409 y la app reintenta con «usar_aqui»; el otro celular se entera. */
+    @Test fun simulado_cuenta_abierta_en_otro_celular() {
+        val servidor = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val cuenta = "{\"id\":\"ficticio\",\"nombre\":\"Estudiante SIMULADO\",\"roles\":[\"estudiante\"],\"debe_cambiar_contrasena\":false}"
+        servidor.createContext("/") { intercambio ->
+            val (estado, respuesta) = when (intercambio.requestURI.path) {
+                "/api/acceso/sesion/" -> {
+                    intercambio.responseHeaders.add("Set-Cookie", "csrftoken=ficticio; Path=/")
+                    val salio = intercambio.requestHeaders.getFirst("Cookie")?.contains("sessionid=cerrada") == true
+                    200 to ("{\"usuario\":null,\"csrf_token\":\"token-simulado\"" + (if (salio) ",\"motivo\":\"otro_celular\"" else "") + "}")
+                }
+                "/api/acceso/ingreso/" -> {
+                    if (String(intercambio.requestBody.readAllBytes()).contains("\"usar_aqui\":true")) {
+                        intercambio.responseHeaders.add("Set-Cookie", "sessionid=sesionficticia; Path=/; HttpOnly")
+                        200 to "{\"usuario\":$cuenta}"
+                    } else 409 to "{\"codigo\":\"cuenta_en_uso\",\"mensaje\":\"Tu cuenta ya está abierta en otro celular.\"}"
+                }
+                else -> error("Ruta SIMULADA no prevista")
+            }
+            val bytes = respuesta.toByteArray()
+            intercambio.sendResponseHeaders(estado, bytes.size.toLong()); intercambio.responseBody.use { it.write(bytes) }; intercambio.close()
+        }
+        servidor.start()
+        try {
+            val url = "http://127.0.0.1:" + servidor.address.port
+            val api = AccesoApi(url, url)
+            try { api.ingresar("70000001", "ficticia"); fail("Debía preguntar antes de entrar") }
+            catch (fallo: FalloAcceso) { assertEquals(409, fallo.estado) }
+            assertEquals("ficticio", api.ingresar("70000001", "ficticia", usarAqui = true).id)
+
+            // El celular que salió: su sesión guardada ya no tiene cuenta y Django dice por qué.
+            val almacen = object : AlmacenSesion {
+                var valor: String? = "sessionid=cerrada"
+                override fun leer() = valor
+                override fun guardar(valor: String?) { this.valor = valor }
+            }
+            try { AccesoApi(url, url, almacen).sesion(); fail("Debía avisar que la cuenta se abrió en otro celular") }
+            catch (fallo: FalloAcceso) {
+                assertEquals(401, fallo.estado)
+                assertEquals(MENSAJE_OTRO_CELULAR, fallo.message)
+            }
+            assertNull(almacen.valor)
+        } finally { servidor.stop(0) }
+    }
+
     @Test fun simulado_errores_servidor_y_json_invalido_sin_exponer_cuerpo() {
         for ((estado, cuerpo) in listOf(401 to "{\"mensaje\":\"La sesión caducó\"}", 403 to "{\"mensaje\":\"Sin permiso\"}", 200 to "no-json")) {
             val servidor = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)

@@ -94,7 +94,7 @@ fun AccesoPantalla(modelo: AccesoViewModel = viewModel()) {
         if (cuenta != null && !cuenta.temporal && cuenta.roles.contains("estudiante")) modelo.comprobar()
         onPauseOrDispose { }
     }
-    AplicacionInfantil(EstadoEntradaKusi(cuenta, modelo.ocupado, modelo.mensaje, modelo.validado, modelo.iniciando, modelo.claveTemporalDisponible),
+    AplicacionInfantil(EstadoEntradaKusi(cuenta, modelo.ocupado, modelo.mensaje, modelo.validado, modelo.iniciando, modelo.claveTemporalDisponible, modelo.cuentaEnUso),
         ingresar = modelo::ingresar, cambiarClave = modelo::cambiar, comprobar = modelo::comprobar, salir = modelo::salir,
         biblioteca = modelo.biblioteca, reintentarBiblioteca = modelo::cargarBiblioteca,
         logros = modelo.logros, recargarLogros = modelo::cargarLogros,

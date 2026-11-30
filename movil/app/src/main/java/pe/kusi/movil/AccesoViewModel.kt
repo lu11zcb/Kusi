@@ -36,6 +36,8 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     var mensaje by mutableStateOf<String?>(null); private set
     var validado by mutableStateOf(false); private set
     var iniciando by mutableStateOf(true); private set
+    // Cuántas veces Django dijo que la cuenta ya está abierta en otro celular: cada vez, la pantalla de ingreso pregunta.
+    var cuentaEnUso by mutableIntStateOf(0); private set
     // Solo en memoria mientras se activa la cuenta: nunca preferencias o SavedState.
     private var claveTemporal = ""
     val claveTemporalDisponible get() = claveTemporal.isNotEmpty()
@@ -74,10 +76,15 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
             }
         }
     }
-    fun ingresar(dni: String, contrasena: String, recordar: Boolean) = ejecutar {
+    fun ingresar(dni: String, contrasena: String, recordar: Boolean, usarAqui: Boolean = false) = ejecutar {
         claveTemporal = ""
         api.recordar = recordar
-        cuenta = api.ingresar(dni, contrasena); validado = false
+        cuenta = try { api.ingresar(dni, contrasena, usarAqui) } catch (fallo: FalloAcceso) {
+            if (fallo.estado != 409) throw fallo
+            cuentaEnUso++
+            return@ejecutar
+        }
+        validado = false
         if (cuenta?.temporal == true) claveTemporal = contrasena
         if (cuenta?.temporal == false && cuenta?.roles?.contains("estudiante") == true) {
             api.validarEstudiante(); validado = true
