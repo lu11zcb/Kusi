@@ -33,7 +33,7 @@ test('lo que todavía no está dibujado para el juego se omite con un aviso, y e
 })
 
 test('están las 22 prendas del vestidor de la app', () => {
-  const app = readFileSync(new URL('../../../movil/app/src/main/java/pe/kusi/movil/AparienciaCuy.kt', import.meta.url), 'utf8')
+  const app = readFileSync(new URL('../../../movil/app/src/main/java/pe/kusi/movil/modelo/AparienciaCuy.kt', import.meta.url), 'utf8')
   const delVestidor = [...app.matchAll(/^\s{4}([A-Z_]+)\(CategoriaCuy\./gm)].map((m) => m[1])
   assert.equal(delVestidor.length, 22)
   assert.deepEqual(Object.keys(PRENDAS_CUY).sort(), delVestidor.sort())

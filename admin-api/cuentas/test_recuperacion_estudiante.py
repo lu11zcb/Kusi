@@ -14,7 +14,7 @@ class RecuperacionEstudianteTest(TestCase):
         fecha = estudiante.fecha_creacion
         from pathlib import Path
         # La app guarda el cuy con el id de la cuenta (AparienciaCuy.kt): si el id se conserva, el cuy también.
-        movil = Path(__file__).resolve().parents[2] / "movil/app/src/main/java/pe/kusi/movil/AparienciaCuy.kt"
+        movil = Path(__file__).resolve().parents[2] / "movil/app/src/main/java/pe/kusi/movil/modelo/AparienciaCuy.kt"
         contrato = movil.read_text(encoding="utf-8")
         self.assertIn('"creado_$id"', contrato)
         self.assertIn('"pelaje_$id"', contrato)
