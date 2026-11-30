@@ -352,6 +352,8 @@ public class PropuestasController {
         s.put("proposito", r.solicitud().getProposito());
         s.put("instrucciones", r.solicitud().getInstrucciones());
         s.put("estado", r.solicitud().getEstado());
+        // Si el tema es de grados más altos: { mensaje, temas } para que el docente elija otro tema.
+        s.put("fuera_del_grado", servicio.fueraDelGrado(r.solicitud()));
         s.put("creado_en", r.solicitud().getCreadoEn());
         s.put("propuesta",
                 r.propuesta() == null ? null : propuesta(r.propuesta(), true));

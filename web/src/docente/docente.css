@@ -314,6 +314,8 @@
 .panel-docente .doc-chat textarea { width: 100%; resize: vertical; }
 .panel-docente .doc-chat form > button { width: 100%; margin-top: 12px; }
 .panel-docente .doc-chat-opciones { display: grid; gap: 6px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--doc-linea); }
+/* Los temas del grado que Kusi sugiere cuando el tema pedido es de grados más altos. */
+.panel-docente .doc-temas-sugeridos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .panel-docente .doc-idea-resumen { border: 1px solid var(--doc-linea); border-radius: 18px; background: var(--doc-papel); margin-top: 22px; padding: 8px 24px; }
 .panel-docente .doc-idea-resumen[open] { padding-bottom: 24px; }
 .panel-docente .doc-juego-listo { padding: 26px; border: 1px solid var(--doc-linea); border-radius: 18px; background: var(--doc-papel); }

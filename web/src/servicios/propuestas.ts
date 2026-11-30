@@ -29,11 +29,22 @@ export type Propuesta = {
   tipo_juego?: 'laberinto' | 'otro' | null; se_puede_generar?: boolean
   apta_para_juego?: boolean; revisada_en?: string | null; creado_en?: string
 }
+// Cuando el tema no tiene ninguna parte del grado (por ejemplo, derivadas en 1.º), Kusi no inventa un juego:
+// la solicitud queda «fallida» con este aviso y 2 o 3 temas del grado para elegir.
+export type AvisoFueraDelGrado = { mensaje: string; temas: string[] }
 export type SolicitudPropuesta = {
   id_solicitud: string; curso_id: string; seccion_id: string | null; tema: string
   objetivo_docente: string | null; proposito: Proposito; instrucciones: string | null
   estado: 'pendiente' | 'generando' | 'generada' | 'fallida'
-  propuesta: Propuesta | null; creado_en?: string
+  propuesta: Propuesta | null; creado_en?: string; fuera_del_grado?: AvisoFueraDelGrado | null
+}
+
+// El aviso solo se muestra si llegó completo: un mensaje y de 2 a 3 temas cortos.
+export function avisoFueraDelGrado(solicitud: SolicitudPropuesta): AvisoFueraDelGrado | null {
+  const aviso: unknown = solicitud.fuera_del_grado
+  if (solicitud.estado !== 'fallida' || !objeto(aviso) || !texto(aviso.mensaje, 300) || !Array.isArray(aviso.temas)) return null
+  const temas = aviso.temas.filter((tema): tema is string => texto(tema, 80))
+  return temas.length >= 2 && temas.length <= 3 && temas.length === aviso.temas.length ? { mensaje: aviso.mensaje, temas } : null
 }
 export type EdicionPropuesta = Pick<Propuesta, 'objetivo' | 'historia' | 'acciones' | 'reglas' | 'retos' | 'ayudas'> & { recursos: string[] | null }
 

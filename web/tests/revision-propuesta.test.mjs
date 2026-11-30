@@ -58,3 +58,18 @@ test('una revisión oculta conserva la idea y no monta el juego', () => {
   assert.ok(html.includes('Reconocer patrones.'))
   assert.ok(!html.includes('<iframe'))
 })
+
+test('un tema de grados más altos muestra el aviso de Kusi y sus temas, sin pedir que se retome la idea', () => {
+  const aviso = { mensaje: 'Las derivadas se enseñan en la secundaria.', temas: ['Contar de 2 en 2', 'Más que y menos que'] }
+  const fallida = { ...solicitud, tema: 'Derivadas', estado: 'fallida', propuesta: null, fuera_del_grado: aviso }
+  const elegible = mostrar(fallida, { alElegirTema() {} })
+  for (const texto of ['Ese tema es de grados más altos', 'Las derivadas se enseñan en la secundaria.', 'Contar de 2 en 2', 'Más que y menos que']) assert.ok(elegible.includes(texto), texto)
+  assert.equal((elegible.match(/<button type="button" class="secundario">/g) ?? []).length, 2)
+  assert.ok(!elegible.includes('Continuar con mi idea'))
+  // Desde «Mis juegos» los temas se listan para crear una idea nueva.
+  const lista = mostrar(fallida)
+  assert.ok(lista.includes('<li>Contar de 2 en 2</li>'))
+  // Un aviso incompleto no se muestra: queda la opción de retomar la idea.
+  const incompleto = mostrar({ ...fallida, fuera_del_grado: { mensaje: 'Sin temas', temas: ['Uno'] } })
+  assert.ok(incompleto.includes('Continuar con mi idea'))
+})

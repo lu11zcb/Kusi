@@ -48,7 +48,9 @@ necesitas ni pruebes varias versiones.
 
 ## Paso a paso
 
-1. **Lee el pedido** y decide de qué trata el tema.
+1. **Lee el pedido** y decide de qué trata el tema. Si el tema no tiene nada que se
+   enseñe en ese grado, no diseñes un juego: entrega el aviso de «Si el tema es de
+   grados más altos» (abajo) y termina.
 2. **Busca el tema en los contenidos del grado** (sección 1 de `contexto.md`). Anota
    el documento y la página de cada cosa que vayas a enseñar: esas son tus fuentes.
 3. **Solo si el tema no está ahí, busca en internet**, con **3 búsquedas como
@@ -105,6 +107,34 @@ necesitas ni pruebes varias versiones.
 
 Spring revisa cada campo. Si algo no pasa, te devuelve los motivos y te
 pide una corrección (hasta 2).
+
+### Si el tema es de grados más altos: `fuera_del_grado`
+
+Solo en una propuesta `nueva`. Cuando el tema **no tiene ninguna parte** que se
+enseñe en ese grado (por ejemplo, derivadas, integrales o ecuaciones en 1.º o
+2.º grado), no inventes un juego ni lo cambies por otro tema: `propuesta.json`
+lleva solo el aviso para el docente, sin `propuesta` ni `fuentes`:
+
+```json
+{
+  "fuera_del_grado": {
+    "mensaje": "1 o 2 oraciones para el docente",
+    "temas": ["tema del grado", "otro tema del grado"]
+  }
+}
+```
+
+- `mensaje`: de 10 a 300 caracteres, en español sencillo y amable, sin juzgar al
+  docente. Dice en qué nivel se enseña ese tema (secundaria, universidad…) y que
+  para su grado puedes preparar otro tema parecido.
+- `temas`: 2 o 3 temas distintos, cercanos al que pidió, que **sí** son de ese
+  grado y de ese curso, sacados de los contenidos del grado de `contexto.md`. Cada
+  uno de 3 a 80 caracteres, escrito como lo escribiría el docente (por ejemplo,
+  «Contar de 2 en 2»).
+
+Si el tema tiene **alguna** parte que sí es del grado, no uses este aviso: haz la
+propuesta con esa parte (ver «El grado manda sobre el tema»). Por ejemplo,
+«fracciones» en 1.º grado se queda con «la mitad» de algo que se reparte.
 
 ## La aventura
 
@@ -226,7 +256,8 @@ estas frutas (fresa, plátano, mango, mandarina, piña) y estas verduras
   parecido ni más fácil.
 - Enseña lo que un niño de ese grado aprende en clase en el Perú sobre ese tema.
   Si el tema es más avanzado, quédate con la parte de ese mismo tema que sí
-  corresponde a ese grado.
+  corresponde a ese grado. Si no tiene ninguna parte de ese grado (derivadas,
+  integrales), entrega el aviso `fuera_del_grado` en vez de una propuesta.
 - Usa los nombres con que se enseña en ese grado, de una o dos palabras. Deja
   fuera los nombres que solo usan los especialistas.
 - Pocas cosas nuevas: el primer nivel trabaja con 2 o 3 y ningún nivel pasa de

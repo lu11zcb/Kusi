@@ -346,6 +346,8 @@ public class PropuestasService {
     static final String PROVEEDOR_TALLER="taller";
     static final String MODELO_TALLER="proponedor";
     private static final int MAX_CARACTERES_ENTREGA=200_000;
+    // El aviso de un tema de grados más altos cabe en ultimo_error (300) y cada tema sugerido, en una línea del panel.
+    static final int MAX_CARACTERES_AVISO_GRADO=300, MAX_CARACTERES_TEMA_SUGERIDO=80;
 
     // Deja el pedido en el buzón. La solicitud ya está «generando»: el panel espera y el
     // trabajador del taller lo toma cuando pregunta (o entra el respaldo si no llega).
@@ -368,6 +370,9 @@ public class PropuestasService {
         PedidoPropuesta pedido=leerPedido(trabajo);
         if (cuerpo == null || !cuerpo.isObject())
             throw new EntregaTallerInvalida(List.of("La entrega debe ser un objeto JSON con «propuesta» y «fuentes»."));
+        // El tema no tiene ninguna parte que se enseñe en el grado (por ejemplo, derivadas en 1.º): el proponedor no
+        // inventa un juego y deja un aviso para el docente con 2 o 3 temas cercanos que sí son del grado.
+        if (cuerpo.has("fuera_del_grado")) { recibirFueraDelGrado(trabajoId, pedido, cuerpo); return; }
         List<String> motivos=new ArrayList<>();
         Map<String,Object> contenido=null;
         if (cuerpo.path("propuesta").isObject()) {
@@ -397,6 +402,52 @@ public class PropuestasService {
             trabajos.save(t);
         });
         registro.info("[propuestas] El taller entregó la propuesta del trabajo " + trabajoId + ".");
+    }
+
+    // La solicitud queda «fallida» con el aviso (el docente lo ve en el panel con los temas sugeridos) y el trabajo,
+    // «listo»: el taller hizo bien su parte. No entra el respaldo, porque la IA directa forzaría un juego con el tema.
+    private void recibirFueraDelGrado(UUID trabajoId, PedidoPropuesta pedido, JsonNode cuerpo) {
+        List<String> motivos=new ArrayList<>();
+        JsonNode aviso=cuerpo.get("fuera_del_grado");
+        if (cuerpo.has("propuesta")) motivos.add("Entrega «propuesta» o «fuera_del_grado», no las dos.");
+        if (pedido.versionBase() != null)
+            motivos.add("Solo una propuesta nueva puede decir que el tema es de grados más altos: este pedido ajusta una propuesta que el docente ya tiene.");
+        String mensaje=aviso.path("mensaje").isTextual() ? aviso.get("mensaje").asText().strip() : "";
+        if (mensaje.length() < 10 || mensaje.length() > MAX_CARACTERES_AVISO_GRADO)
+            motivos.add("«fuera_del_grado.mensaje» debe tener entre 10 y " + MAX_CARACTERES_AVISO_GRADO + " caracteres.");
+        List<String> temas=new ArrayList<>();
+        boolean temaInvalido=false;
+        for (JsonNode tema : aviso.path("temas")) {
+            String valor=tema.isTextual() ? tema.asText().strip() : "";
+            if (valor.length() < 3 || valor.length() > MAX_CARACTERES_TEMA_SUGERIDO) temaInvalido=true;
+            else if (!temas.contains(valor)) temas.add(valor);
+        }
+        if (temaInvalido) motivos.add("Cada tema de «fuera_del_grado.temas» debe tener entre 3 y " + MAX_CARACTERES_TEMA_SUGERIDO + " caracteres.");
+        if (temas.size() < 2 || temas.size() > 3) motivos.add("«fuera_del_grado.temas» lleva 2 o 3 temas distintos que sí son del grado.");
+        String entrega=comoTexto(cuerpo);
+        if (entrega.length() > MAX_CARACTERES_ENTREGA) motivos.add("La entrega mide " + entrega.length() + " caracteres; el máximo es " + MAX_CARACTERES_ENTREGA + ".");
+        if (!motivos.isEmpty()) throw new EntregaTallerInvalida(motivos);
+        Map<String,Object> guardado=new LinkedHashMap<>();
+        guardado.put("mensaje", mensaje);
+        guardado.put("temas", temas);
+        String textoAviso=comoTexto(guardado);
+        transaccion.executeWithoutResult(estado -> {
+            TrabajoTaller t=trabajos.bloquearPorId(trabajoId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe ese trabajo del taller."));
+            if (!"en_proceso".equals(t.getEstado()))
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "El trabajo no está en proceso (está «" + t.getEstado() + "»).");
+            if (solicitudes.terminarFueraDelGrado(t.getSolicitudId(), mensaje, textoAviso, Instant.now()) == 0)
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "La solicitud ya no espera esta propuesta.");
+            t.registrarResultado(entrega);
+            trabajos.save(t);
+        });
+        registro.info("[propuestas] El tema del trabajo " + trabajoId + " es de grados más altos: se avisó al docente.");
+    }
+
+    // El aviso guardado, como objeto { mensaje, temas }, o null si la solicitud no lo tiene.
+    public Map<String,Object> fueraDelGrado(SolicitudPropuesta s) {
+        if (s.getFueraDelGrado() == null) return null;
+        try { return json.readValue(s.getFueraDelGrado(), new TypeReference<Map<String,Object>>() {}); }
+        catch (JsonProcessingException ex) { return null; }
     }
 
     // El taller no pudo (sin tokens, error, tiempo): el trabajo queda fallido y entra el respaldo.

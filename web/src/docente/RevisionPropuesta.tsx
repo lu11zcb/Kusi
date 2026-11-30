@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { consultarSolicitud, listarVersiones, pedirAlternativa, rechazarVersion, reintentarSolicitud } from '../servicios/propuestas'
-import type { Propuesta, SolicitudPropuesta } from '../servicios/propuestas'
+import { avisoFueraDelGrado, consultarSolicitud, listarVersiones, pedirAlternativa, rechazarVersion, reintentarSolicitud } from '../servicios/propuestas'
+import type { AvisoFueraDelGrado, Propuesta, SolicitudPropuesta } from '../servicios/propuestas'
 import { useJuegoDocente } from './GeneracionPropuesta'
 import { DetalleGeneracion } from './DetalleGeneracion'
 import { MensajeDocente } from './ElementosDocente'
@@ -24,9 +24,18 @@ function Parte({ titulo, valor, icono }: { titulo: string; valor: string | strin
 function ContenidoPropuesta({ propuesta }: { propuesta: Propuesta }) {
   return <dl className="doc-contenido-propuesta">{campos.map(({ campo, etiqueta, icono }) => <Parte key={campo} titulo={etiqueta} icono={icono} valor={propuesta[campo]} />)}</dl>
 }
-type Propiedades = { solicitud: SolicitudPropuesta; alCambiar: (solicitud: SolicitudPropuesta) => void; alOcupar?: (ocupado: boolean) => void; activo?: boolean; seccion?: string }
+// El tema es de grados más altos: Kusi lo dice y ofrece temas del grado. Desde «Una idea para tu clase», cada tema
+// vuelve al formulario ya escrito (alElegirTema); desde «Mis juegos», se muestran para crear una idea nueva.
+function TemaFueraDelGrado({ aviso, alElegirTema }: { aviso: AvisoFueraDelGrado; alElegirTema?: (tema: string) => void }) {
+  return <MensajeDocente titulo="Ese tema es de grados más altos"><p>{aviso.mensaje}</p>
+    <p>{alElegirTema ? 'Elige un tema para tu clase y revisa la idea antes de prepararla:' : 'Para tu clase, crea una idea nueva con uno de estos temas:'}</p>
+    {alElegirTema ? <div className="doc-temas-sugeridos">{aviso.temas.map((tema) => <button type="button" className="secundario" key={tema} onClick={() => alElegirTema(tema)}>{tema}</button>)}</div>
+      : <ul>{aviso.temas.map((tema) => <li key={tema}>{tema}</li>)}</ul>}
+  </MensajeDocente>
+}
+type Propiedades = { solicitud: SolicitudPropuesta; alCambiar: (solicitud: SolicitudPropuesta) => void; alOcupar?: (ocupado: boolean) => void; activo?: boolean; seccion?: string; alElegirTema?: (tema: string) => void }
 
-export function RevisionPropuesta({ solicitud: actual, alCambiar, alOcupar, activo = true, seccion }: Propiedades) {
+export function RevisionPropuesta({ solicitud: actual, alCambiar, alOcupar, activo = true, seccion, alElegirTema }: Propiedades) {
   const id = useId()
   const titulo = useRef<HTMLHeadingElement>(null)
   const finalChat = useRef<HTMLDivElement>(null)
@@ -42,6 +51,7 @@ export function RevisionPropuesta({ solicitud: actual, alCambiar, alOcupar, acti
   const [chatConsultado, establecerChatConsultado] = useState(false)
   const [recargaChat, establecerRecargaChat] = useState(0)
   const propuesta = actual.propuesta
+  const fueraDelGrado = avisoFueraDelGrado(actual)
   const version = propuesta?.version ?? 0
   const juego = useJuegoDocente(actual, activo, alCambiar, alOcupar)
   // Un laberinto «pendiente» espera que el docente lo procese; un juego del taller
@@ -100,7 +110,7 @@ export function RevisionPropuesta({ solicitud: actual, alCambiar, alOcupar, acti
     <header className="doc-revision-cabecera"><div><h2 ref={titulo} tabIndex={-1}>{tituloDelJuego(actual)}</h2>{tituloDelJuego(actual) !== actual.tema && <p className="doc-tema-docente">Tu tema: {actual.tema}</p>}</div><span className={'doc-estado doc-estado-' + estado.clave}>{estado.etiqueta}</span></header>
     {error && <MensajeDocente titulo="Vamos a comprobar tu cambio" error><p>{error}</p><button type="button" className="secundario" onClick={() => void consultarSolicitud(actual.id_solicitud).then((datos) => { alCambiar(datos); establecerError('') }).catch(() => undefined)}>Volver a consultar</button></MensajeDocente>}
     {aviso && <p className="doc-confirmacion" role="status"><IconoDocente nombre="check" />{aviso}</p>}
-    {!propuesta ? <div className="doc-revision-lectura">{actual.estado === 'generando' ? <div className="doc-espera" role="status"><span className="doc-espera-puntos" aria-hidden="true"><i /><i /><i /></span><h2>Estamos preparando tu idea</h2><p>Puedes volver a Mis juegos mientras la preparamos.</p></div> : <MensajeDocente titulo="Tu idea está guardada"><p>Vamos a terminar de prepararla para que puedas revisarla.</p><button type="button" disabled={ocupado} onClick={() => void retomar()}>{ocupado ? 'Buscando tu idea…' : 'Continuar con mi idea'}</button></MensajeDocente>}</div> : <div className={'doc-trabajo-distribucion' + (listo ? ' doc-con-juego' : '')}>
+    {!propuesta ? <div className="doc-revision-lectura">{fueraDelGrado ? <TemaFueraDelGrado aviso={fueraDelGrado} alElegirTema={alElegirTema} /> : actual.estado === 'generando' ? <div className="doc-espera" role="status"><span className="doc-espera-puntos" aria-hidden="true"><i /><i /><i /></span><h2>Estamos preparando tu idea</h2><p>Puedes volver a Mis juegos mientras la preparamos.</p></div> : <MensajeDocente titulo="Tu idea está guardada"><p>Vamos a terminar de prepararla para que puedas revisarla.</p><button type="button" disabled={ocupado} onClick={() => void retomar()}>{ocupado ? 'Buscando tu idea…' : 'Continuar con mi idea'}</button></MensajeDocente>}</div> : <div className={'doc-trabajo-distribucion' + (listo ? ' doc-con-juego' : '')}>
       <div className="doc-trabajo-principal">
         {activo && juego.juego && propuesta.estado_revision === 'aprobada' && <DetalleGeneracion key={juego.juego.id} generacion={juego.juego} seccion={seccion} alEnviar={juego.actualizar} alReintentar={bloqueada || juego.cargando ? undefined : () => void juego.preparar()} />}
         {juego.error && <MensajeDocente titulo="Tu juego sigue guardado" error><p>{juego.error}</p><button type="button" className="secundario" onClick={juego.recargar}>Volver a consultar</button></MensajeDocente>}

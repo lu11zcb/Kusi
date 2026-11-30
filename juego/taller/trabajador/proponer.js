@@ -137,18 +137,24 @@ export async function procesarPropuesta(trabajo, dependencias) {
     if (entrega) {
       // Spring revisa cada campo y dice qué corregir; aquí solo se comprueba la forma de la entrega.
       motivos = []
-      if (typeof entrega.propuesta !== 'object' || entrega.propuesta === null || Array.isArray(entrega.propuesta)) {
+      // Si el tema no tiene ninguna parte del grado (por ejemplo, derivadas en 1.º), el proponedor entrega
+      // «fuera_del_grado» (un aviso para el docente con temas del grado) en vez de una propuesta con sus fuentes.
+      const fueraDelGrado = typeof entrega.fuera_del_grado === 'object' && entrega.fuera_del_grado !== null && !Array.isArray(entrega.fuera_del_grado)
+      if (!fueraDelGrado && (typeof entrega.propuesta !== 'object' || entrega.propuesta === null || Array.isArray(entrega.propuesta))) {
         motivos.push('propuesta.json necesita «propuesta»: un objeto con el contenido de la propuesta.')
       }
-      if (!Array.isArray(entrega.fuentes) || entrega.fuentes.length === 0) {
+      if (!fueraDelGrado && (!Array.isArray(entrega.fuentes) || entrega.fuentes.length === 0)) {
         motivos.push('propuesta.json necesita «fuentes»: de dónde sale el contenido, con documento y página o enlace.')
       }
       if (motivos.length === 0) {
-        const respuesta = await buzon.propuesta(trabajo.id, { propuesta: entrega.propuesta, fuentes: entrega.fuentes, evidencia: evidencia('listo', null) })
+        const cuerpo = fueraDelGrado
+          ? { ...(entrega.propuesta === undefined ? {} : { propuesta: entrega.propuesta }), fuera_del_grado: entrega.fuera_del_grado, evidencia: evidencia('listo', null) }
+          : { propuesta: entrega.propuesta, fuentes: entrega.fuentes, evidencia: evidencia('listo', null) }
+        const respuesta = await buzon.propuesta(trabajo.id, cuerpo)
         if (respuesta.estado === 200) {
           await escribirJson(path.join(carpeta, 'evidencia.json'), evidencia('listo', null))
           await borrarPausa()
-          registrar('Trabajo ' + trabajo.id + ': propuesta entregada a Spring.')
+          registrar('Trabajo ' + trabajo.id + (fueraDelGrado ? ': el tema es de grados más altos; se avisó al docente.' : ': propuesta entregada a Spring.'))
           return { resultado: 'listo' }
         }
         if (respuesta.estado === 422) {

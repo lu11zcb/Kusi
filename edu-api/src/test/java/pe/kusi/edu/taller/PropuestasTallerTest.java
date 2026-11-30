@@ -306,6 +306,57 @@ class PropuestasTallerTest {
         assertTrue(solicitudes.findById(solicitud).orElseThrow().getUltimoError().contains("La IA no respondió"));
     }
 
+    // Lo que entrega el proponedor cuando el tema no tiene ninguna parte del grado (aviso SIMULADO para la prueba).
+    private Map<String, Object> avisoFueraDelGrado() {
+        return Map.of("fuera_del_grado", Map.of(
+                "mensaje", "Las derivadas se enseñan en la secundaria y en la universidad, no en segundo grado.",
+                "temas", List.of("Contar de 2 en 2", "Más que y menos que", "Patrones con figuras")),
+            "evidencia", Map.of("segundos", 30));
+    }
+
+    @Test
+    void unTemaDeGradosMasAltosAvisaAlDocenteConTemasDelGradoSinInventarUnJuego() throws Exception {
+        UUID solicitud = pedirPropuesta("Derivadas e integrales");
+        String trabajo = tomar();
+        taller(trabajo + "/propuesta", avisoFueraDelGrado()).andExpect(status().isOk())
+            .andExpect(jsonPath("$.trabajo.estado").value("listo"));
+
+        consultar(solicitud).andExpect(jsonPath("$.solicitud.estado").value("fallida"))
+            .andExpect(jsonPath("$.solicitud.propuesta").doesNotExist())
+            .andExpect(jsonPath("$.solicitud.fuera_del_grado.mensaje").value(org.hamcrest.Matchers.containsString("secundaria")))
+            .andExpect(jsonPath("$.solicitud.fuera_del_grado.temas.length()").value(3))
+            .andExpect(jsonPath("$.solicitud.fuera_del_grado.temas[0]").value("Contar de 2 en 2"));
+        assertTrue(propuestas.findAllBySolicitudIdOrderByVersionDesc(solicitud).isEmpty());
+        // No entra el respaldo: la IA directa forzaría un juego con el mismo tema.
+        verify(generador, never()).generar(any());
+
+        // Si el docente reintenta, el aviso se borra y el pedido vuelve al taller.
+        docente(SOLICITUDES + solicitud + "/reintentar/", Map.of()).andExpect(status().isOk())
+            .andExpect(jsonPath("$.solicitud.estado").value("generando"))
+            .andExpect(jsonPath("$.solicitud.fuera_del_grado").doesNotExist());
+        tomar();
+    }
+
+    @Test
+    void unAvisoDeGradoMalEscritoSeRechazaConSusMotivosYLaSolicitudSigueEsperando() throws Exception {
+        UUID solicitud = pedirPropuesta("Derivadas");
+        String trabajo = tomar();
+        taller(trabajo + "/propuesta", Map.of("fuera_del_grado", Map.of("mensaje", "No", "temas", List.of("Contar"))))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.motivos[?(@ =~ /.*mensaje.*/)]").exists())
+            .andExpect(jsonPath("$.motivos[?(@ =~ /.*2 o 3 temas.*/)]").exists());
+        assertEquals("generando", solicitudes.findById(solicitud).orElseThrow().getEstado());
+    }
+
+    @Test
+    void unAjusteDeUnaPropuestaQueYaExisteNoPuedeDecirQueElTemaEsDeOtroGrado() throws Exception {
+        UUID solicitud = pedirPropuesta("El cuerpo humano");
+        taller(tomar() + "/propuesta", entregaValida()).andExpect(status().isOk());
+        docente(SOLICITUDES + solicitud + "/versiones/1/observaciones/", Map.of("observaciones", "Que sea más corto")).andExpect(status().isCreated());
+        taller(tomar() + "/propuesta", avisoFueraDelGrado()).andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.motivos[?(@ =~ /.*propuesta nueva.*/)]").exists());
+    }
+
     @Test
     void lasObservacionesDelDocenteTambienPasanPorElTallerYConservanLaVersionAnterior() throws Exception {
         UUID solicitud = pedirPropuesta("El cuerpo humano");

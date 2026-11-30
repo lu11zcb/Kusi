@@ -1,4 +1,4 @@
-import { listarSolicitudes } from '../servicios/propuestas'
+import { avisoFueraDelGrado, listarSolicitudes } from '../servicios/propuestas'
 import type { SolicitudPropuesta } from '../servicios/propuestas'
 import { listarGeneraciones } from '../servicios/generaciones'
 import type { ResumenGeneracion } from '../servicios/generaciones'
@@ -10,6 +10,7 @@ export type EstadoTrabajo = 'revisar' | 'preparando' | 'probar' | 'enviado' | 'r
 // un juego terminado, y los cambios pendientes no heredan un envío anterior.
 export function estadoTrabajo({ solicitud, juego, sinConfirmar }: TrabajoDocente): { clave: EstadoTrabajo; etiqueta: string; accion: string } {
   if (solicitud.estado === 'generando') return { clave: 'preparando', etiqueta: 'Preparando tu idea', accion: 'Ver mi juego' }
+  if (avisoFueraDelGrado(solicitud)) return { clave: 'retomar', etiqueta: 'Elige otro tema', accion: 'Ver temas' }
   if (!solicitud.propuesta || solicitud.propuesta.estado_revision === 'rechazada') return { clave: 'retomar', etiqueta: 'Por terminar', accion: 'Continuar' }
   if (solicitud.propuesta.estado_revision !== 'aprobada') return { clave: 'revisar', etiqueta: 'Por revisar', accion: 'Revisar idea' }
   if (sinConfirmar) return { clave: 'retomar', etiqueta: 'Por consultar', accion: 'Ver mi juego' }

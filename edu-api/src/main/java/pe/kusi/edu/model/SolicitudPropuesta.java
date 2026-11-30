@@ -22,6 +22,8 @@ public class SolicitudPropuesta implements Persistable<UUID> {
     @Column(length=4000) private String instrucciones;
     @Column(nullable=false) private int intentos;
     @Column(name="ultimo_error", length=300) private String ultimoError;
+    // El aviso del proponedor cuando el tema es de grados más altos: { mensaje, temas } en JSON (V22).
+    @Column(name="fuera_del_grado", columnDefinition="TEXT") private String fueraDelGrado;
     @Column(name="creado_en", nullable=false) private Instant creadoEn=Instant.now();
     @Column(name="actualizado_en", nullable=false) private Instant actualizadoEn=creadoEn;
     @Transient private boolean nueva;
@@ -46,4 +48,5 @@ public class SolicitudPropuesta implements Persistable<UUID> {
     public String getTema(){return tema;} public String getObjetivoDocente(){return objetivoDocente;} public String getEstado(){return estado;}
     public String getProposito(){return proposito;} public String getInstrucciones(){return instrucciones;}
     public int getIntentos(){return intentos;} public String getUltimoError(){return ultimoError;} public Instant getCreadoEn(){return creadoEn;}
+    public String getFueraDelGrado(){return fueraDelGrado;}
 }

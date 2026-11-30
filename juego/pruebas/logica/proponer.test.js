@@ -81,6 +81,27 @@ test('entrega la propuesta con sus fuentes y la evidencia, y guarda la evidencia
   await limpiar()
 })
 
+test('un tema de grados más altos se entrega como aviso para el docente, sin propuesta ni fuentes', async () => {
+  const trabajo = trabajoNuevo()
+  const aviso = { mensaje: 'Las derivadas se enseñan en la secundaria, no en primer grado.', temas: ['Contar de 2 en 2', 'Más que y menos que'] }
+  const { dependencias, buzon, limpiar } = await armar({ acciones: [{ escribir: { fuera_del_grado: aviso } }] })
+  const final = await procesarPropuesta(trabajo, dependencias)
+  assert.equal(final.resultado, 'listo')
+  assert.equal(buzon.entregas.length, 1)
+  assert.deepEqual(buzon.entregas[0].cuerpo.fuera_del_grado, aviso)
+  assert.equal(buzon.entregas[0].cuerpo.propuesta, undefined)
+  assert.equal(buzon.entregas[0].cuerpo.fuentes, undefined)
+  assert.equal(buzon.entregas[0].cuerpo.evidencia.tipo, 'proponer')
+  await limpiar()
+})
+
+test('las instrucciones del proponedor dicen cuándo un tema es de grados más altos y cómo avisarlo', async () => {
+  const { proponedor } = await leerAgentes()
+  assert.match(proponedor.instrucciones, /fuera_del_grado/)
+  assert.match(proponedor.instrucciones, /derivadas/)
+  assert.match(proponedor.instrucciones, /2 o 3 temas/)
+})
+
 test('si Spring la rechaza con motivos, pide una corrección con esos motivos y entrega la nueva', async () => {
   const trabajo = trabajoNuevo()
   const entrega = { escribir: { propuesta: PROPUESTA, fuentes: [FUENTE] } }

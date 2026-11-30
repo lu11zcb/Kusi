@@ -27,10 +27,15 @@ public interface SolicitudPropuestaRepository extends JpaRepository<SolicitudPro
 
     // Transición atómica: solo un proceso puede pasar una solicitud a "generando".
     @Modifying(clearAutomatically=true, flushAutomatically=true)
-    @Query("update SolicitudPropuesta s set s.estado='generando', s.intentos=s.intentos+1, s.ultimoError=null, s.actualizadoEn=:ahora where s.id=:id and s.estado in ('pendiente','fallida')")
+    @Query("update SolicitudPropuesta s set s.estado='generando', s.intentos=s.intentos+1, s.ultimoError=null, s.fueraDelGrado=null, s.actualizadoEn=:ahora where s.id=:id and s.estado in ('pendiente','fallida')")
     int iniciarGeneracion(@Param("id") UUID id, @Param("ahora") Instant ahora);
 
     @Modifying(clearAutomatically=true, flushAutomatically=true)
     @Query("update SolicitudPropuesta s set s.estado=:estado, s.ultimoError=:error, s.actualizadoEn=:ahora where s.id=:id and s.estado='generando'")
     int terminarGeneracion(@Param("id") UUID id, @Param("estado") String estado, @Param("error") String error, @Param("ahora") Instant ahora);
+
+    // El tema es de grados más altos: la solicitud queda «fallida» con el aviso y los temas que sugiere el proponedor.
+    @Modifying(clearAutomatically=true, flushAutomatically=true)
+    @Query("update SolicitudPropuesta s set s.estado='fallida', s.ultimoError=:error, s.fueraDelGrado=:aviso, s.actualizadoEn=:ahora where s.id=:id and s.estado='generando'")
+    int terminarFueraDelGrado(@Param("id") UUID id, @Param("error") String error, @Param("aviso") String aviso, @Param("ahora") Instant ahora);
 }
