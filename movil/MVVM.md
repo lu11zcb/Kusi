@@ -24,8 +24,11 @@ modelo/                  Model: los datos.
   ProtocoloJuego.kt        Los mensajes entre el juego y la app, y la cola de avisos de la partida.
   RecorridoInfantil.kt     Los datos que se muestran: biblioteca, cierre, logros, tienda…
   AparienciaCuy.kt         El cuy del niño: pelaje y prendas.
+  DireccionesServidor.kt   Dónde están Django, Spring y el juego (compiladas o las de Firebase).
   local/
     AlmacenPreferencias.kt La sesión guardada en el celular.
+  remoto/
+    ConfiguracionRemota.kt Firebase Remote Config: la dirección del servidor si el túnel cambió.
 viewmodel/               ViewModel: guarda el estado y decide.
   AccesoViewModel.kt       Publica el estado en un StateFlow.
   EstadoKusi.kt            Todo lo que dibuja la app, en un solo objeto.

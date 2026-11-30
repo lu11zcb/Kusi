@@ -118,6 +118,7 @@ fun AccesoPantalla(modelo: AccesoViewModel = viewModel()) {
         contenidoJuego = { aventura, finalizar, volver ->
             // El niño juega con el cuy que armó en el vestidor.
             JuegoLaberinto(aventura, modelo::registrarAvisoJuego, finalizar, volver,
-                preparar = modelo::prepararJuego, guardarPausa = modelo::guardarPausaJuego, cuy = modelo.cuyParaElJuego())
+                preparar = modelo::prepararJuego, guardarPausa = modelo::guardarPausaJuego, cuy = modelo.cuyParaElJuego(),
+                juegoUrl = estado.direccionJuego)
         })
 }

@@ -1,7 +1,11 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.gms.google-services") version "4.6.0" apply false
 }
+// Firebase (Remote Config: la dirección del servidor) se configura con app/google-services.json, que no se sube porque
+// el repositorio es público. Sin ese archivo la app compila igual y usa las direcciones con que se compiló.
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
 android {
     namespace = "pe.kusi.movil"
     compileSdk { version = release(37) }
@@ -35,6 +39,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("app.rive:rive-android:11.16.3")
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-config")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250107")

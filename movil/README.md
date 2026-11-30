@@ -14,7 +14,9 @@ pe/kusi/movil/
 │   ├── ProtocoloJuego.kt    Los mensajes entre el juego y la app, y la cola de avisos de la partida.
 │   ├── RecorridoInfantil.kt Los datos que se muestran (biblioteca, cierre, logros, tienda…).
 │   ├── AparienciaCuy.kt     El cuy del niño: pelaje y prendas.
-│   └── local/               Lo que se guarda en el celular (la sesión).
+│   ├── DireccionesServidor.kt  Dónde están Django, Spring y el juego (compiladas o las de Firebase).
+│   ├── local/               Lo que se guarda en el celular (la sesión).
+│   └── remoto/              Firebase Remote Config: la dirección del servidor si el túnel cambió.
 ├── viewmodel/             ViewModel: guarda el estado y decide.
 │   ├── AccesoViewModel.kt   Publica el estado en un StateFlow; sobrevive a la rotación.
 │   └── EstadoKusi.kt        Todo lo que dibuja la app, en un solo objeto (fuente única de verdad).
@@ -30,6 +32,25 @@ ViewModel (`ingresar`, `cargarBiblioteca`, `comprarPrenda`…); el ViewModel le 
 pruebas siguen en `pe.kusi.movil` (`app/src/test/` y `app/src/androidTest/`).
 
 La explicación paso a paso, con el caso real de «Entrar», está en [MVVM.md](MVVM.md).
+
+## La dirección del servidor desde Firebase · 30 de noviembre
+
+Para que familiares y compañeros usen la app fuera de casa, la Mac se publica con dos túneles rápidos de Cloudflare
+(`trycloudflare.com`): el del panel (su proxy lleva `/api/` a Django y `/api/edu/` a Spring) y el del juego. Un túnel
+rápido cambia de dirección cada vez que se vuelve a prender. Para no compilar e instalar un APK nuevo en cada cambio, la app
+lee dos valores de **Firebase Remote Config** al abrirse y al volver a ella:
+
+| Parámetro (texto) | Qué va | Ejemplo |
+|---|---|---|
+| `url_servidor` | La dirección del túnel del panel (Django y Spring) | `https://algo-panel.trycloudflare.com` |
+| `url_juego` | La dirección del túnel del juego | `https://algo-juego.trycloudflare.com` |
+
+- Si un valor está vacío, mal escrito o Firebase no responde en 5 s, la app usa el último que guardó o el compilado
+  (`-PKUSI_DJANGO_URL`, `-PKUSI_EDU_URL` y `-PKUSI_JUEGO_URL`). La sesión recordada sigue: el niño no vuelve a entrar.
+- Al cambiar un valor en la consola de Firebase hay que **publicar los cambios**. Los celulares lo toman al volver a abrir
+  la app (como máximo, medio minuto después).
+- Firebase se configura con `app/google-services.json`, que **no se sube** (el repositorio es público; está en
+  `.gitignore`). Sin ese archivo la app compila igual y usa las direcciones compiladas.
 
 ## Datos reales en la app · 24 de noviembre
 

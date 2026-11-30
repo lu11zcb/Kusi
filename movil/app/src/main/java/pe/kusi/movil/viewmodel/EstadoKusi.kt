@@ -1,5 +1,6 @@
 package pe.kusi.movil.viewmodel
 
+import pe.kusi.movil.BuildConfig
 import pe.kusi.movil.modelo.EstadoBibliotecaInfantil
 import pe.kusi.movil.modelo.EstadoCierreInfantil
 import pe.kusi.movil.modelo.EstadoEntradaKusi
@@ -20,6 +21,8 @@ data class EstadoKusi(
     // Los logros y la tienda se guardan con el id de su cuenta: otra cuenta nunca ve un saldo ajeno.
     val logrosDeCuenta: Pair<String, EstadoLogrosInfantil>? = null,
     val tiendaDeCuenta: Pair<String, EstadoTiendaInfantil>? = null,
+    // Dónde está el servidor del juego: la compilada o la que dijo Firebase si el túnel cambió de dirección.
+    val direccionJuego: String = BuildConfig.JUEGO_URL,
 ) {
     val logros: EstadoLogrosInfantil
         get() = logrosDeCuenta?.takeIf { it.first == entrada.cuenta?.id }?.second ?: EstadoLogrosInfantil()

@@ -51,6 +51,8 @@ fun JuegoLaberinto(
     guardarPausa: suspend (String, PuntoPausa) -> Unit = { _, _ -> error("El guardado no está conectado.") },
     // El cuy que armó el niño en el vestidor (AparienciaCuy.paraElJuego): el juego lo usa de protagonista.
     cuy: String? = null,
+    // Dónde está el servidor del juego (EstadoKusi.direccionJuego): cambia si el túnel cambió de dirección.
+    juegoUrl: String = BuildConfig.JUEGO_URL,
 ) {
     val voz = recordarVozKusi { }
     val registrarActual by rememberUpdatedState(registrar)
@@ -187,7 +189,7 @@ fun JuegoLaberinto(
                     settings.mediaPlaybackRequiresUserGesture = false
                     settings.setSupportMultipleWindows(false)
                     // WebView identifica el origen por su protocolo, servidor y puerto, sin la ruta del juego.
-                    val origenJuego = URI(BuildConfig.JUEGO_URL).resolve("/").toString()
+                    val origenJuego = URI(juegoUrl).resolve("/").toString()
                     webChromeClient = object : WebChromeClient() {
                         override fun onPermissionRequest(solicitud: PermissionRequest) {
                             val permisoMicrofono = contexto.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
@@ -202,12 +204,12 @@ fun JuegoLaberinto(
                     }
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?) =
-                            request == null || !direccionJuegoPermitida(BuildConfig.JUEGO_URL, request.url.toString())
+                            request == null || !direccionJuegoPermitida(juegoUrl, request.url.toString())
                         @Deprecated("Compatibilidad con WebView antiguo")
                         override fun shouldOverrideUrlLoading(view: WebView?, url: String?) =
-                            url == null || !direccionJuegoPermitida(BuildConfig.JUEGO_URL, url)
+                            url == null || !direccionJuegoPermitida(juegoUrl, url)
                         override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
-                            if (request == null || direccionJuegoPermitida(BuildConfig.JUEGO_URL, request.url.toString())) return null
+                            if (request == null || direccionJuegoPermitida(juegoUrl, request.url.toString())) return null
                             return WebResourceResponse("text/plain", "UTF-8", 403, "Recurso fuera del juego", emptyMap(), ByteArrayInputStream(ByteArray(0)))
                         }
                         override fun onReceivedError(view: WebView?, request: WebResourceRequest?, fallo: android.webkit.WebResourceError?) {
@@ -215,7 +217,7 @@ fun JuegoLaberinto(
                         }
                     }
                     addJavascriptInterface(puente, "KusiPuente")
-                    loadUrl(direccionJuego(BuildConfig.JUEGO_URL, preparado.aventura.paquete != null, preparado.nivel, cuy))
+                    loadUrl(direccionJuego(juegoUrl, preparado.aventura.paquete != null, preparado.nivel, cuy))
                 }
             }, onRelease = { vista ->
                 @Suppress("UNCHECKED_CAST")

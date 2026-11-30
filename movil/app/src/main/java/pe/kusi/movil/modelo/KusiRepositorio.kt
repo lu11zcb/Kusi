@@ -9,11 +9,36 @@ import org.json.JSONObject
  * y el cuy que el niño armó está guardado en el celular. Si mañana los juegos también se guardan en el
  * celular (para jugar sin conexión), solo cambia este archivo: el ViewModel y las pantallas siguen igual.
  */
-class KusiRepositorio(private val api: AccesoApi, private val preferenciasCuy: SharedPreferences) {
+class KusiRepositorio(
+    // Las direcciones con que se compiló el APK: valen mientras Firebase no diga otras.
+    private val compiladas: DireccionesServidor,
+    private val almacen: AlmacenSesion?,
+    private val preferenciasCuy: SharedPreferences,
+    // Firebase (Remote Config); null en las pruebas.
+    private val leerRemotas: (() -> DireccionesRemotas?)? = null,
+) {
+    /** Dónde están ahora el servidor y el juego. */
+    @Volatile var direcciones = compiladas
+        private set
+
+    @Volatile private var api = AccesoApi(compiladas.django, compiladas.edu, almacen)
+
     /** Si es false, la sesión se olvida al cerrar la app (HU13). */
     var recordar: Boolean
         get() = api.recordar
         set(valor) { api.recordar = valor }
+
+    /**
+     * Pregunta a Firebase si el servidor cambió de dirección (el túnel se reinició). Si cambió, las próximas consultas
+     * van a la nueva. La sesión recordada se guarda en el celular, así que el niño no tiene que volver a entrar.
+     */
+    fun actualizarDirecciones() {
+        val nuevas = compiladas.conRemotas(leerRemotas?.invoke() ?: return)
+        if (nuevas == direcciones) return
+        val recordarAntes = api.recordar
+        direcciones = nuevas
+        api = AccesoApi(nuevas.django, nuevas.edu, almacen).also { it.recordar = recordarAntes }
+    }
 
     // La cuenta (Django).
     fun sesion(): Cuenta? = api.sesion()

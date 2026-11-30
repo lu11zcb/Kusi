@@ -6,3 +6,5 @@ build/
 .kotlin/
 .cxx/
 captures/
+# Firebase: la configuración del proyecto de Luis no se sube (el repositorio es público).
+app/google-services.json

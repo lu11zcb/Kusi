@@ -16,9 +16,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pe.kusi.movil.BuildConfig
-import pe.kusi.movil.modelo.AccesoApi
 import pe.kusi.movil.modelo.AventuraInfantil
 import pe.kusi.movil.modelo.Cuenta
+import pe.kusi.movil.modelo.DireccionesServidor
 import pe.kusi.movil.modelo.EstadoBibliotecaInfantil
 import pe.kusi.movil.modelo.EstadoCierreInfantil
 import pe.kusi.movil.modelo.EstadoEntradaKusi
@@ -34,6 +34,7 @@ import pe.kusi.movil.modelo.iconoCursoInfantil
 import pe.kusi.movil.modelo.local.AlmacenPreferencias
 import pe.kusi.movil.modelo.portadaDelJuego
 import pe.kusi.movil.modelo.presentacionJuego
+import pe.kusi.movil.modelo.remoto.ConfiguracionRemota
 
 /**
  * El ViewModel de MVVM: guarda el estado de la app y decide qué hacer cuando el niño toca algo.
@@ -41,10 +42,13 @@ import pe.kusi.movil.modelo.presentacionJuego
  * rotación del celular, así que el estado no se pierde al girarlo.
  */
 class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
-    // HU13: la sesión se recuerda en el celular hasta cerrar sesión o que caduque.
+    // HU13: la sesión se recuerda en el celular hasta cerrar sesión o que caduque. Las direcciones del servidor son
+    // las compiladas hasta que Firebase diga otras (el túnel cambió de dirección).
     private val repositorio = KusiRepositorio(
-        AccesoApi(BuildConfig.DJANGO_URL, BuildConfig.EDU_URL, AlmacenPreferencias(aplicacion)),
+        DireccionesServidor(BuildConfig.DJANGO_URL, BuildConfig.EDU_URL, BuildConfig.JUEGO_URL),
+        AlmacenPreferencias(aplicacion),
         aplicacion.getSharedPreferences("kusi_mi_cuy", Context.MODE_PRIVATE),
+        ConfiguracionRemota(aplicacion)::leer,
     )
 
     // El estado vive en un StateFlow: la vista lo observa con collectAsState() y se vuelve a dibujar cuando cambia.
@@ -103,8 +107,15 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     /** El cuy que el niño armó en el vestidor, para que juegue con él. */
     fun cuyParaElJuego(): String? = cuenta?.id?.let(repositorio::cuyParaElJuego)
 
+    // Antes de hablar con el servidor se pregunta su dirección: al abrir la app y al volver a ella.
+    private fun leerDirecciones() {
+        repositorio.actualizarDirecciones()
+        _estado.update { it.copy(direccionJuego = repositorio.direcciones.juego) }
+    }
+
     init { ejecutar {
         try {
+            leerDirecciones()
             cuenta = repositorio.sesion(); validado = false
             if (cuenta?.temporal == false && cuenta?.roles?.contains("estudiante") == true) {
                 repositorio.validarEstudiante(); validado = true
@@ -158,6 +169,7 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         if (cuenta?.roles?.contains("estudiante") == true) { repositorio.validarEstudiante(); validado = true }
     }
     fun comprobar() = ejecutar {
+        leerDirecciones()
         cuenta = repositorio.sesion()
         if (cuenta == null) throw FalloAcceso(401, "La sesión caducó. Vuelve a ingresar.")
         repositorio.validarEstudiante(); validado = true
@@ -191,7 +203,7 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
                     AventuraInfantil(it.id, presentacion.titulo, presentacion.curso,
                         presentacion.mision, presentacion.consigna, paquete = it.paquete,
                         icono = iconoCursoInfantil(presentacion.curso, presentacion.clasificacion), nuevo = it.nuevo,
-                        enPausa = pausas[it.id] == true, portadaUrl = portadaDelJuego(BuildConfig.JUEGO_URL, it.paquete))
+                        enPausa = pausas[it.id] == true, portadaUrl = portadaDelJuego(repositorio.direcciones.juego, it.paquete))
                 })
             } catch (cancelada: CancellationException) {
                 throw cancelada
