@@ -139,7 +139,8 @@ class Curso(models.Model):
     """Catálogo de Django; Spring referencia el UUID, nunca el nombre."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    nombre = models.CharField(max_length=120)
+    # La conversión a minúsculas incluye tildes incluso si la base se creó con locale C.
+    nombre = models.CharField(max_length=120, db_collation="und-x-icu")
 
     class Meta:
         ordering = ["nombre", "id"]

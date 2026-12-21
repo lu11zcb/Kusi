@@ -1,5 +1,7 @@
 from django import forms
 from django.db import IntegrityError, transaction
+from django.db.models import Value
+from django.db.models.functions import Collate, Lower
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
@@ -38,15 +40,19 @@ def actualizar_curso(request, curso_id):
         nombre = forms.CharField(max_length=120).clean(datos["nombre"])
     except forms.ValidationError:
         return JsonResponse({"mensaje": "Escribe un nombre de curso de entre 1 y 120 caracteres."}, status=400)
+    # La consulta y el índice aplican la misma regla para letras con tilde.
+    duplicados = Curso.objects.alias(
+        nombre_normalizado=Lower(Collate("nombre", "und-x-icu")),
+    ).filter(nombre_normalizado=Lower(Collate(Value(nombre), "und-x-icu"))).exclude(pk=curso_id)
     try:
         with transaction.atomic():
             curso = get_object_or_404(Curso.objects.select_for_update(), pk=curso_id)
-            if Curso.objects.filter(nombre__iexact=nombre).exclude(pk=curso.pk).exists():
+            if duplicados.exists():
                 return JsonResponse({"mensaje": "Ya existe un curso con este nombre."}, status=400)
             curso.nombre = nombre
             curso.save(update_fields=["nombre"])
     except IntegrityError:
-        if Curso.objects.filter(nombre__iexact=nombre).exclude(pk=curso_id).exists():
+        if duplicados.exists():
             return JsonResponse({"mensaje": "Ya existe un curso con este nombre."}, status=409)
         raise
     return JsonResponse({"mensaje": "Curso actualizado.", "curso": datos_curso(curso)})
