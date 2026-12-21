@@ -64,6 +64,11 @@ private enum class Medalla(
     PRIMERA_AVENTURA("Primera aventura", 1, R.drawable.kusi_libro_aventura, Color(0xFFFFEC99), Color(0xFFFFBF4E), Color(0xFFB76525)),
     CINCO_RETOS("Cinco retos", 5, R.drawable.kusi_jardin_flor, Color(0xFFDFF299), Color(0xFF9BD381), Color(0xFF4A8D5B)),
     DIEZ_RETOS("Diez retos", 10, R.drawable.kusi_nav_logros, Color(0xFFF3D8FF), Color(0xFFC7A0F3), Color(0xFF7948A5)),
+
+    ;
+
+    fun concedida(retos: Long, primeraAventura: Boolean): Boolean =
+        if (this == PRIMERA_AVENTURA) primeraAventura else retos >= meta
 }
 
 @Composable
@@ -124,7 +129,7 @@ internal fun LogrosEstudiante(
         }
         val medallas: @Composable () -> Unit = {
             resumen?.let {
-                ColeccionDeMedallas(it.retos, quieto, compacto, ladoMedalla) { medallaAbierta = it }
+                ColeccionDeMedallas(it.retos, it.primeraAventura, quieto, compacto, ladoMedalla) { medallaAbierta = it }
             }
         }
         val salon: @Composable () -> Unit = {
@@ -186,7 +191,7 @@ internal fun LogrosEstudiante(
         }
     }
     medallaAbierta?.let { medalla ->
-        if (resumen != null) DetalleDeMedalla(medalla, resumen.retos, quieto) { medallaAbierta = null }
+        if (resumen != null) DetalleDeMedalla(medalla, resumen.retos, resumen.primeraAventura, quieto) { medallaAbierta = null }
     }
     if (avanceAbierto && resumen != null) AvanceDeLogros(resumen) { avanceAbierto = false }
 }
@@ -211,19 +216,19 @@ private fun EncabezadoLogros(escuchar: (() -> Unit)?, ayuda: () -> Unit) {
 }
 
 @Composable
-private fun ColeccionDeMedallas(retos: Long, quieto: Boolean, compacto: Boolean, lado: Dp, abrir: (Medalla) -> Unit) {
+private fun ColeccionDeMedallas(retos: Long, primeraAventura: Boolean, quieto: Boolean, compacto: Boolean, lado: Dp, abrir: (Medalla) -> Unit) {
     val colores = MaterialTheme.colorScheme
     val oscuro = colores.background.luminance() < .30f
     val papel = if (oscuro) colores.surface else Color(0xFFFFEDD3)
     val borde = if (oscuro) colores.outlineVariant else Color(0xFFE7C593)
-    val reloj = relojDeFiesta(quieto || retos < 1L, "Luz de las medallas")
+    val reloj = relojDeFiesta(quieto || (!primeraAventura && retos < 5L), "Luz de las medallas")
     Surface(
         Modifier.fillMaxWidth(), color = papel, contentColor = colores.onSurface,
         shape = RoundedCornerShape(25.dp), border = BorderStroke(1.dp, borde),
     ) {
         val ficha: @Composable RowScope.() -> Unit = {
             for (medalla in Medalla.entries) {
-                val ganada = retos >= medalla.meta
+                val ganada = medalla.concedida(retos, primeraAventura)
                 val entrada = entradaDeLogros(quieto, 160 + medalla.ordinal * 70)
                 Box(
                     Modifier.weight(1f).height(lado + 6.dp).clip(RoundedCornerShape(18.dp))
@@ -267,8 +272,8 @@ private fun ColeccionDeMedallas(retos: Long, quieto: Boolean, compacto: Boolean,
 }
 
 @Composable
-private fun DetalleDeMedalla(medalla: Medalla, retos: Long, quieto: Boolean, cerrar: () -> Unit) {
-    val ganada = retos >= medalla.meta
+private fun DetalleDeMedalla(medalla: Medalla, retos: Long, primeraAventura: Boolean, quieto: Boolean, cerrar: () -> Unit) {
+    val ganada = medalla.concedida(retos, primeraAventura)
     val fase = faseDeFiesta(if (ganada) 1 else 0, quieto)
     val entrada = entradaDeLogros(quieto)
     val reloj = relojDeFiesta(quieto || !ganada, "Medalla ganada")
@@ -332,14 +337,15 @@ private fun DetalleDeMedalla(medalla: Medalla, retos: Long, quieto: Boolean, cer
                     )
                     Text(
                         when {
+                            ganada && medalla == Medalla.PRIMERA_AVENTURA -> "¡Ganaste la mochila menta para tu cuy!"
                             ganada -> "¡Medalla ganada!"
-                            medalla.meta == 1 -> "Termina tu primera aventura."
+                            medalla == Medalla.PRIMERA_AVENTURA -> "Termina tu primera aventura."
                             else -> "$retos de ${medalla.meta} retos"
                         },
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center,
                     )
-                    if (!ganada) {
+                    if (!ganada && medalla != Medalla.PRIMERA_AVENTURA) {
                         LinearProgressIndicator(
                             progress = { (retos.toFloat() / medalla.meta).coerceIn(0f, 1f) * entrada.value },
                             modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),

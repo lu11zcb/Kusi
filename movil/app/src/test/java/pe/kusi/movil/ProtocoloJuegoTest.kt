@@ -166,6 +166,9 @@ class ProtocoloJuegoTest {
         assertFalse(direccionJuegoPermitida(base + "juego/", base + "juego/%2e%2e/otro/"))
         assertEquals(base + "?paquete=mensaje", direccionJuego(base, true))
         assertEquals(base, direccionJuego(base, false))
+        assertEquals(base + "?paquete=mensaje&silencio=1&volumen_musica=35",
+            direccionJuego(base, true, silenciado = true, volumen = 35))
+        assertThrows(IllegalArgumentException::class.java) { direccionJuego(base, true, volumen = 101) }
     }
     @Test fun elJuegoRecibeElCuyQueArmoElNinoEnElVestidor() {
         val apariencia = AparienciaCuy(PelajeCuy.CREMA, piezasGuardadas(listOf("POLERON_MENTA", "GORRA_CELESTE", "LENTES_CUADRADOS")))

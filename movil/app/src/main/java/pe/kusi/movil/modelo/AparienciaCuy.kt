@@ -62,9 +62,9 @@ internal enum class PiezaCuy(
 
 internal fun piezaDeTienda(id: String): PiezaCuy? = PiezaCuy.entries.firstOrNull { it.idTienda == id }
 
-/** Las prendas que el niño ya compró, según lo que respondió la tienda. */
+/** Las prendas compradas o ganadas que el servidor permite usar. */
 internal fun piezasCompradas(tienda: EstadoTiendaInfantil): Set<PiezaCuy> =
-    tienda.prendas.filter { it.comprada }.mapNotNull { piezaDeTienda(it.id) }.toSet()
+    tienda.prendas.filter { it.comprada || it.desbloqueada }.mapNotNull { piezaDeTienda(it.id) }.toSet()
 
 internal data class AparienciaCuy(
     val pelaje: PelajeCuy = PelajeCuy.CAFE,

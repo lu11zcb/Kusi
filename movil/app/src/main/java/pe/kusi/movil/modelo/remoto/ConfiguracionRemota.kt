@@ -27,6 +27,12 @@ class ConfiguracionRemota(private val contexto: Context) {
         } catch (_: Exception) {
             // Sin internet o lento: valen las últimas direcciones que Firebase dejó guardadas en el celular.
         }
+        return guardadas()
+    }
+
+    fun guardadas(): DireccionesRemotas? {
+        if (FirebaseApp.getApps(contexto).isEmpty()) return null
+        val configuracion = FirebaseRemoteConfig.getInstance()
         return DireccionesRemotas(configuracion.getString("url_servidor"), configuracion.getString("url_juego"))
     }
 

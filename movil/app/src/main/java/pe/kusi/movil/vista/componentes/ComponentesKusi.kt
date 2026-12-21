@@ -201,7 +201,7 @@ fun recordarVozKusi(avisar: (String) -> Unit): VozKusi {
         }
     }
     return VozKusi(lista, hablando = hablando, hablar = hablar@{ texto ->
-        if (!preferencias.getBoolean("voz", true)) return@hablar
+        if (SonidosApp.silenciado || !preferencias.getBoolean("voz", true)) return@hablar
         val id = "frase-kusi-${++numeroFrase}"
         fraseActiva = id
         hablando = false

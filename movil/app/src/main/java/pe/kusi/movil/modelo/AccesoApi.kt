@@ -217,6 +217,18 @@ class AccesoApi(private val django: String, private val edu: String, private val
         cuenta(solicitar(edu, "/api/edu/acceso/estudiante/"))
             ?: throw FalloAcceso(401, "Debes volver a ingresar.")
 
+    fun registrarNotificaciones(token: String?) {
+        escribirJuego("/api/edu/estudiante/notificaciones/", JSONObject().put("token", token ?: JSONObject.NULL))
+    }
+
+    fun juegoAsignado(id: String): JuegoDisponible {
+        val juego = solicitar(edu, rutaJuego(id))
+        val paquete = juego.getString("paquete")
+        require(juego.getString("id") == id)
+        mensajePaqueteJuego(paquete)
+        return JuegoDisponible(id, juego.getString("titulo"), paquete)
+    }
+
     /** La sesión de Django viaja también a Spring por el mismo host. */
     fun juegosDePrueba(): List<JuegoDisponible> {
         val lista = solicitar(edu, "/api/edu/estudiante/juegos/").getJSONArray("juegos")
@@ -236,6 +248,7 @@ class AccesoApi(private val django: String, private val edu: String, private val
         val resumen = ResumenLogrosInfantil(
             puntos = datos.getLong("puntos"),
             retos = datos.getLong("retos"),
+            primeraAventura = datos.optBoolean("primera_aventura"),
             cursos = List(cursos.length()) { indice ->
                 val curso = cursos.getJSONObject(indice)
                 ProgresoCursoInfantil(curso.getString("nombre"), curso.getLong("puntos"), curso.getLong("retos"))
@@ -256,6 +269,19 @@ class AccesoApi(private val django: String, private val edu: String, private val
         return EstadoLogrosInfantil(resumen, ranking = ranking, metaSalon = meta)
     }
 
+    fun leerSonido(): PreferenciaSonido =
+        preferenciaSonido(solicitar(edu, "/api/edu/estudiante/sonido/"))
+
+    fun guardarSonido(sonido: PreferenciaSonido): PreferenciaSonido =
+        preferenciaSonido(escribirJuego("/api/edu/estudiante/sonido/",
+            JSONObject().put("silenciado", sonido.silenciado).put("volumen", sonido.volumen)))
+
+    private fun preferenciaSonido(datos: JSONObject): PreferenciaSonido {
+        val volumen = datos.getInt("volumen")
+        require(volumen in 0..100)
+        return PreferenciaSonido(datos.getBoolean("silenciado"), volumen)
+    }
+
     /** Guarda el cuy del niño en Spring para que sus compañeros lo vean en el podio. */
     fun guardarApariencia(pelaje: Int, accesorios: List<String>) {
         val respuesta = escribirJuego("/api/edu/estudiante/apariencia/",
@@ -269,7 +295,8 @@ class AccesoApi(private val django: String, private val edu: String, private val
         val lista = solicitar(edu, "/api/edu/estudiante/tienda/").getJSONArray("prendas")
         return EstadoTiendaInfantil(saldo = saldo, prendas = List(lista.length()) { indice ->
             val prenda = lista.getJSONObject(indice)
-            PrendaTiendaInfantil(prenda.getString("id"), prenda.getString("nombre"), prenda.getInt("precio"), prenda.getBoolean("comprada"))
+            PrendaTiendaInfantil(prenda.getString("id"), prenda.getString("nombre"), prenda.getInt("precio"),
+                prenda.getBoolean("comprada"), prenda.optBoolean("desbloqueada"))
         })
     }
 

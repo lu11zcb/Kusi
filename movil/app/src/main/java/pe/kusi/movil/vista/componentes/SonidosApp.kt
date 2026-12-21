@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import pe.kusi.movil.R
+import pe.kusi.movil.modelo.PreferenciaSonido
 
 /*
  * Los sonidos de toda la app, para que se sienta viva:
@@ -56,6 +57,12 @@ internal object SonidosApp {
     private var ultimoToque = 0L
     /** El juego se abre encima de la app: mientras se juega, los toques no suenan. */
     private var enJuego = false
+    private var primerPlano = false
+    private var menuVisible = false
+    private var vozActiva = false
+    private var preferencia = PreferenciaSonido()
+    private var musica: MediaPlayer? = null
+    val silenciado: Boolean get() = preferencia.silenciado
 
     fun iniciar(app: Context) {
         if (reproductor != null) return
@@ -71,12 +78,47 @@ internal object SonidosApp {
 
     fun jugando(activo: Boolean) {
         enJuego = activo
+        actualizarMusica()
+    }
+
+    fun primerPlano(activo: Boolean) {
+        primerPlano = activo
+        actualizarMusica()
+    }
+
+    fun configurar(sonido: PreferenciaSonido, menu: Boolean, hablando: Boolean) {
+        preferencia = sonido
+        menuVisible = menu
+        vozActiva = hablando
+        if (sonido.silenciado) VozGrabadaKusi.callar()
+        actualizarMusica()
+    }
+
+    private fun actualizarMusica() {
+        if (!primerPlano || !menuVisible || enJuego || silenciado || preferencia.volumen == 0) {
+            musica?.takeIf { it.isPlaying }?.pause()
+            return
+        }
+        val aplicacion = contexto ?: return
+        // Forest Frolic Loop (CC0), del kit. Una pista en el APK también funciona sin red.
+        val pista = musica ?: MediaPlayer.create(aplicacion, R.raw.musica_menu)?.also {
+            it.isLooping = true
+            musica = it
+        } ?: return
+        val volumen = preferencia.volumen / 100f * if (vozActiva) 0.09f else 0.25f
+        pista.setVolume(volumen, volumen)
+        if (!pista.isPlaying) pista.start()
+    }
+
+    fun liberarMusica() {
+        musica?.release()
+        musica = null
     }
 
     /** [siempre] es para los diálogos que se abren encima del juego (la pausa): esos botones sí suenan. */
     fun tocar(siempre: Boolean = false) {
         val pool = reproductor ?: return
-        if (!toqueCargado || (enJuego && !siempre) || !efectosActivos()) return
+        if (!toqueCargado || silenciado || (enJuego && !siempre) || !efectosActivos()) return
         val ahora = SystemClock.uptimeMillis()
         if (ahora - ultimoToque < MS_ENTRE_TOQUES) return
         ultimoToque = ahora
@@ -95,6 +137,7 @@ internal object VozGrabadaKusi {
 
     fun decir(contexto: Context, frase: FraseKusi) {
         callar()
+        if (SonidosApp.silenciado) return
         val reproductor = MediaPlayer.create(contexto.applicationContext, frase.recurso) ?: return
         reproductor.setOnCompletionListener { terminado ->
             if (actual === terminado) {

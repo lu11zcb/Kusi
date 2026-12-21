@@ -5,7 +5,10 @@ import java.time.Instant
 import org.json.JSONObject
 
 /** Contrato puro del puente; se prueba sin WebView ni credenciales reales. */
-data class MensajeJuego(val tipo: String, val aviso: JSONObject? = null, val motivo: String? = null, val pausa: PuntoPausa? = null)
+data class MensajeJuego(
+    val tipo: String, val aviso: JSONObject? = null, val motivo: String? = null,
+    val pausa: PuntoPausa? = null, val silenciado: Boolean? = null,
+)
 data class JuegoDisponible(val id: String, val titulo: String, val paquete: String, val nuevo: Boolean = false)
 data class PuntoPausa(val partida: String, val orden: Int, val nivel: Int)
 data class AvanceJuego(val juegoId: String, val paquete: String, val nivel: Int, val partida: JSONObject)
@@ -70,6 +73,7 @@ fun leerMensajeJuego(texto: String): MensajeJuego? = try {
         when (val tipo = datos.optString("tipo")) {
             "listo", "cargado" -> MensajeJuego(tipo)
             "reanudado" -> MensajeJuego(tipo)
+            "sonido" -> (datos.opt("silenciado") as? Boolean)?.let { MensajeJuego(tipo, silenciado = it) }
             // El niño tocó «Salir» en la pantalla de pausa del juego: la app guarda el avance y cierra el juego.
             "salir" -> MensajeJuego(tipo)
             "pausado" -> {
@@ -93,8 +97,10 @@ fun avisoJuegoValido(aviso: JSONObject): Boolean = try {
     val ayuda = aviso.opt("ayuda")
     aviso.toString().length <= 8192 && aviso.optString("partida").matches(Regex("[A-Za-z0-9-]{1,120}")) &&
         orden is Number && orden.toDouble() == orden.toInt().toDouble() && orden.toInt() in 1..100000 &&
-        tipo in listOf("listo", "inicio", "accion", "ayuda", "reto_completado", "fin", "fallo") &&
+        tipo in listOf("listo", "inicio", "accion", "ayuda", "reto_completado", "fin", "fallo", "incidencia", "presencia") &&
         Instant.parse(aviso.getString("momento")) != null &&
+        (tipo != "incidencia" || ((aviso.opt("detalle") as? String)?.let { it.isNotBlank() && it.length <= 500 } == true &&
+            !aviso.has("correcto") && !aviso.has("respuesta"))) &&
         ((!aviso.has("nivel") && tipo !in listOf("ayuda", "reto_completado")) ||
             (nivel is Number && nivel.toDouble() == nivel.toInt().toDouble() && nivel.toInt() in 1..5)) &&
         ((!aviso.has("ayuda") && tipo != "ayuda") || (ayuda is Number && ayuda.toDouble() == ayuda.toInt().toDouble() && ayuda.toInt() in 1..2))
@@ -122,15 +128,24 @@ fun mensajePaqueteJuego(paquete: String, partida: JSONObject? = null): String {
 // El cuy del niño viaja tal como lo arma el vestidor: pelaje en minúsculas y prendas en mayúsculas («crema.GORRA_CELESTE»).
 private val CuyParaElJuego = Regex("[a-z]+(\\.[A-Z_]+)*")
 
-fun direccionJuego(base: String, generado: Boolean, nivel: Int? = null, cuy: String? = null): String {
+fun direccionJuego(
+    base: String, generado: Boolean, nivel: Int? = null, cuy: String? = null,
+    silenciado: Boolean? = null, volumen: Int? = null, presencia: Boolean = false,
+): String {
     val uri = URI(base)
     require(uri.scheme in listOf("http", "https") && uri.host != null && uri.userInfo == null)
     require(nivel == null || nivel in 1..5)
     require(cuy == null || CuyParaElJuego.matches(cuy))
-    val parametros = uri.rawQuery?.split('&')?.filterNot { it.substringBefore('=') in listOf("paquete", "nivel", "cuy") }?.toMutableList() ?: mutableListOf()
+    require(volumen == null || volumen in 0..100)
+    val parametros = uri.rawQuery?.split('&')?.filterNot {
+        it.substringBefore('=') in listOf("paquete", "nivel", "cuy", "silencio", "volumen_musica", "presencia")
+    }?.toMutableList() ?: mutableListOf()
     if (generado) parametros.add("paquete=mensaje")
     if (nivel != null) parametros.add("nivel=" + nivel)
     if (cuy != null) parametros.add("cuy=" + cuy)
+    if (silenciado != null) parametros.add(if (silenciado) "silencio=1" else "silencio=0")
+    if (volumen != null) parametros.add("volumen_musica=" + volumen)
+    if (presencia) parametros.add("presencia=1")
     return URI(uri.scheme + "://" + uri.rawAuthority + (uri.rawPath.ifEmpty { "/" }) +
         (if (parametros.isEmpty()) "" else "?" + parametros.joinToString("&"))).toString()
 }

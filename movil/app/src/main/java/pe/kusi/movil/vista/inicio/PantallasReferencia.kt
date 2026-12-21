@@ -36,7 +36,8 @@ internal fun InicioReferencia(cuenta: Cuenta, estado: EstadoEntradaKusi, bibliot
     voz: VozKusi, elegir: (AventuraInfantil) -> Unit, recargar: (() -> Unit)?, comprobar: () -> Unit, salir: () -> Unit,
     apariencia: AparienciaCuy, seccion: Int, curso: String?, cambiarSeccion: (Int) -> Unit,
     abrirCurso: (String?) -> Unit, personalizar: () -> Unit, ayuda: () -> Unit,
-    logros: EstadoLogrosInfantil = EstadoLogrosInfantil(), recargarLogros: (() -> Unit)? = null) {
+    logros: EstadoLogrosInfantil = EstadoLogrosInfantil(), recargarLogros: (() -> Unit)? = null,
+    abrirSonido: (() -> Unit)? = null) {
     val contexto = LocalContext.current
     val preferencias = remember { contexto.getSharedPreferences("kusi_mi_cuy", android.content.Context.MODE_PRIVATE) }
     var vozActiva by rememberSaveable { mutableStateOf(preferencias.getBoolean("voz", true)) }
@@ -52,6 +53,7 @@ internal fun InicioReferencia(cuenta: Cuenta, estado: EstadoEntradaKusi, bibliot
                 nombre, estado, biblioteca, apariencia, voz, vozActiva, elegir, recargar, comprobar,
                 abrirCursos = { cambiarSeccion(1) }, abrirMiCuy = { cambiarSeccion(3) }, ayuda = ayuda,
                 cambiarVoz = ::cambiarVoz,
+                abrirSonido = abrirSonido,
                 modifier = Modifier.weight(1f),
             )
         } else if (seccion == 1) {

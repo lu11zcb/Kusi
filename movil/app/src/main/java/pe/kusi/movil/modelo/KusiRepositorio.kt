@@ -49,6 +49,8 @@ class KusiRepositorio(
 
     // Los juegos de la sección del estudiante y su avance (Spring).
     fun juegosDelEstudiante(): List<JuegoDisponible> = api.juegosDePrueba()
+    fun registrarNotificaciones(token: String?) = api.registrarNotificaciones(token)
+    fun juegoAsignado(id: String) = api.juegoAsignado(id)
     fun marcarJuegoVisto(juegoId: String) = api.marcarJuegoVisto(juegoId)
     fun consultarAvanceJuego(juegoId: String): AvanceJuego? = api.consultarAvanceJuego(juegoId)
     fun guardarAvanceJuego(juegoId: String, punto: PuntoPausa): AvanceJuego = api.guardarAvanceJuego(juegoId, punto)
@@ -59,6 +61,23 @@ class KusiRepositorio(
     fun tienda(): EstadoTiendaInfantil = api.tiendaEstudiante()
     fun comprarPrenda(id: String): Long = api.comprarPrenda(id)
     fun guardarApariencia(pelaje: Int, accesorios: List<String>) = api.guardarApariencia(pelaje, accesorios)
+
+    fun sonidoLocal(cuenta: String): PreferenciaSonido = PreferenciaSonido(
+        preferenciasCuy.getBoolean("sonido_silenciado_" + cuenta, false),
+        preferenciasCuy.getInt("sonido_volumen_" + cuenta, 50),
+    )
+
+    fun guardarSonidoLocal(cuenta: String, sonido: PreferenciaSonido, pendiente: Boolean) {
+        preferenciasCuy.edit()
+            .putBoolean("sonido_silenciado_" + cuenta, sonido.silenciado)
+            .putInt("sonido_volumen_" + cuenta, sonido.volumen)
+            .putBoolean("sonido_pendiente_" + cuenta, pendiente)
+            .apply()
+    }
+
+    fun sonidoPendiente(cuenta: String): Boolean = preferenciasCuy.getBoolean("sonido_pendiente_" + cuenta, false)
+    fun leerSonido(): PreferenciaSonido = api.leerSonido()
+    fun guardarSonido(sonido: PreferenciaSonido): PreferenciaSonido = api.guardarSonido(sonido)
 
     /** El cuy que el niño armó en el vestidor, como lo pide el juego (se guarda en este celular, por cuenta). */
     fun cuyParaElJuego(cuentaId: String): String = aparienciaGuardada(preferenciasCuy, cuentaId).paraElJuego

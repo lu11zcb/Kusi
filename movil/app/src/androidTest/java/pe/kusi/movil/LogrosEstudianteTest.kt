@@ -28,16 +28,16 @@ class LogrosEstudianteTest {
 
     @Test
     fun tablero_muestra_el_cuy_el_podio_y_las_medallas_en_una_vista() {
-        val avances = EstadoLogrosInfantil(
+        val avances = mutableStateOf(EstadoLogrosInfantil(
             resumen = ResumenLogrosInfantil(33, 6, emptyList()),
             ranking = RankingSalonInfantil(listOf(PuestoSalonInfantil("Lucía", 54)), misPuntos = 33),
             metaSalon = MetaSalonInfantil(235, 400),
-        )
+        ))
         pantalla.setContent {
             TemaKusi {
                 LogrosEstudiante(
                     EstadoEntradaKusi(cuenta = null, validado = true),
-                    avances,
+                    avances.value,
                     VozKusi(disponible = false, hablar = {}),
                     vozActiva = false,
                     ayuda = {}, comprobar = {}, recargar = null, abrirCursos = {},
@@ -50,6 +50,16 @@ class LogrosEstudianteTest {
         pantalla.onNodeWithText("235 / 400").assertIsDisplayed()
         pantalla.onNodeWithText("6 retos").assertIsDisplayed()
         pantalla.onNodeWithText("6 retos superados").assertDoesNotExist()
+
+        pantalla.onNodeWithContentDescription("Primera aventura").performClick()
+        pantalla.onNodeWithText("Termina tu primera aventura.").assertIsDisplayed()
+        pantalla.onNodeWithText("Cerrar").performClick()
+        pantalla.runOnIdle {
+            avances.value = avances.value.copy(resumen = avances.value.resumen?.copy(primeraAventura = true))
+        }
+        pantalla.onNodeWithContentDescription("Primera aventura").performClick()
+        pantalla.onNodeWithText("¡Ganaste la mochila menta para tu cuy!").assertIsDisplayed()
+        pantalla.onNodeWithText("Cerrar").performClick()
 
         pantalla.onNodeWithContentDescription("Diez retos").performClick()
         pantalla.onNodeWithText("6 de 10 retos").assertIsDisplayed()

@@ -40,6 +40,7 @@ import pe.kusi.movil.modelo.EstadoCierreInfantil
 import pe.kusi.movil.modelo.EstadoEntradaKusi
 import pe.kusi.movil.modelo.EstadoLogrosInfantil
 import pe.kusi.movil.modelo.EstadoTiendaInfantil
+import pe.kusi.movil.modelo.PreferenciaSonido
 import pe.kusi.movil.modelo.aparienciaGuardada
 import pe.kusi.movil.modelo.guardarApariencia
 import pe.kusi.movil.vista.bienvenida.BienvenidaKusi
@@ -55,8 +56,10 @@ import pe.kusi.movil.vista.componentes.MarcaKusi
 import pe.kusi.movil.vista.componentes.MiniSelloInfantil
 import pe.kusi.movil.vista.componentes.PortadaAventura
 import pe.kusi.movil.vista.componentes.StickerKusi
+import pe.kusi.movil.vista.componentes.SonidosApp
 import pe.kusi.movil.vista.componentes.TarjetaKusi
 import pe.kusi.movil.vista.componentes.VozKusi
+import pe.kusi.movil.vista.componentes.VozGrabadaKusi
 import pe.kusi.movil.vista.componentes.recordarVozKusi
 import pe.kusi.movil.vista.componentes.sonidoDeToque
 import pe.kusi.movil.vista.ingreso.AyudaDelIngreso
@@ -64,6 +67,7 @@ import pe.kusi.movil.vista.ingreso.IngresoInfantil
 import pe.kusi.movil.vista.ingreso.MandoIngreso
 import pe.kusi.movil.vista.inicio.InicioReferencia
 import pe.kusi.movil.vista.micuy.CreaTuCuy
+import kotlin.math.roundToInt
 
 private fun Context.actividad(): Activity? = when (this) { is Activity -> this; is ContextWrapper -> baseContext.actividad(); else -> null }
 
@@ -78,6 +82,8 @@ fun AplicacionInfantil(
     logros: EstadoLogrosInfantil = EstadoLogrosInfantil(), recargarLogros: (() -> Unit)? = null,
     tienda: EstadoTiendaInfantil = EstadoTiendaInfantil(), cargarTienda: () -> Unit = {}, comprarPrenda: (String) -> Unit = {},
     guardarCuy: (Int, List<String>) -> Unit = { _, _ -> },
+    sonido: PreferenciaSonido = PreferenciaSonido(), cambiarSonido: (PreferenciaSonido) -> Unit = {},
+    aventuraNotificada: AventuraInfantil? = null, consumirNotificacion: () -> Unit = {},
 ) {
     val idCuenta = estado.cuenta?.id
     val contexto = LocalContext.current
@@ -101,10 +107,20 @@ fun AplicacionInfantil(
     var aventuraElegida by remember(estado.cuenta?.id) { mutableStateOf<AventuraInfantil?>(null) }
     var paso by rememberSaveable(estado.cuenta?.id) { mutableStateOf("mision") }
     var ayuda by rememberSaveable { mutableStateOf(false) }
+    var ajustesSonido by rememberSaveable(idCuenta) { mutableStateOf(false) }
     var confirmarSalida by remember { mutableStateOf(false) }
     var confirmarRegreso by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }; val scope = rememberCoroutineScope()
     val voz = recordarVozKusi { scope.launch { snackbar.showSnackbar(it) } }
+    LaunchedEffect(aventuraNotificada, estado.validado) {
+        if (aventuraNotificada != null && estado.validado) {
+            aventuraElegida = aventuraNotificada
+            aventuraId = aventuraNotificada.id
+            paso = "juego"
+            alVerMision(aventuraNotificada)
+            consumirNotificacion()
+        }
+    }
     val aventura = biblioteca.aventuras.find { it.id == aventuraId } ?: aventuraElegida?.takeIf { it.id == aventuraId }
     val destino = when {
         estado.iniciando -> "arranque"
@@ -114,6 +130,30 @@ fun AplicacionInfantil(
         aventura != null -> paso
         crearCuy -> "crear-cuy"
         else -> "inicio"
+    }
+    val hablando = voz.hablando || VozGrabadaKusi.hablando
+    SideEffect { SonidosApp.configurar(sonido, menu = destino != "juego", hablando = hablando) }
+    LaunchedEffect(sonido.silenciado) { if (sonido.silenciado) voz.callar() }
+    if (ajustesSonido && destino == "inicio") {
+        var volumen by remember(sonido.volumen) { mutableIntStateOf(sonido.volumen) }
+        AlertDialog(
+            onDismissRequest = { ajustesSonido = false },
+            title = { Text("Sonido") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Silenciar todo")
+                        Switch(checked = sonido.silenciado, onCheckedChange = { cambiarSonido(sonido.copy(silenciado = it)) })
+                    }
+                    Text("Volumen de la música · $volumen %")
+                    Slider(value = volumen.toFloat(), valueRange = 0f..100f, onValueChange = { volumen = it.roundToInt() },
+                        onValueChangeFinished = { cambiarSonido(sonido.copy(volumen = volumen)) })
+                }
+            },
+            confirmButton = { TextButton(onClick = { ajustesSonido = false }) { Text("Listo") } },
+            modifier = Modifier.sonidoDeToque(),
+        )
     }
     fun volver() {
         when {
@@ -179,6 +219,7 @@ fun AplicacionInfantil(
                                 reintentarBiblioteca, comprobar, salir, apariencia, seccionInicio, cursoInicio,
                                 { seccionInicio = it; cursoInicio = null }, { cursoInicio = it },
                                 { crearCuy = true }, { ayuda = true }, logros, recargarLogros,
+                                abrirSonido = { ajustesSonido = true },
                             )
                         }
                     }

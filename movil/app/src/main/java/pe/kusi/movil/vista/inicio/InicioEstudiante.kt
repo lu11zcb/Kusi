@@ -56,6 +56,7 @@ internal fun InicioEstudiante(
     ayuda: () -> Unit,
     cambiarVoz: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    abrirSonido: (() -> Unit)? = null,
 ) {
     val colores = MaterialTheme.colorScheme
     val oscuro = colores.background.luminance() < 0.30f
@@ -82,7 +83,7 @@ internal fun InicioEstudiante(
             Modifier.widthIn(max = 570.dp).fillMaxSize().align(Alignment.TopCenter),
         ) {
             Box(Modifier.fillMaxWidth().background(cielo)) {
-                CabeceraInicio(saludo, apariencia, vozActiva, abrirMiCuy, ayuda) { activa ->
+                CabeceraInicio(saludo, apariencia, vozActiva, abrirMiCuy, ayuda, abrirSonido) { activa ->
                     cambiarVoz(activa)
                     if (activa) voz.hablar(textoVoz)
                 }
@@ -156,6 +157,7 @@ private fun CabeceraInicio(
     vozActiva: Boolean,
     abrirMiCuy: () -> Unit,
     ayuda: () -> Unit,
+    abrirSonido: (() -> Unit)?,
     cambiarVoz: (Boolean) -> Unit,
 ) {
     Row(
@@ -196,6 +198,7 @@ private fun CabeceraInicio(
                 Modifier.size(24.dp),
             )
         }
+        if (abrirSonido != null) AccionCabecera(R.drawable.ic_aventura_musica, "Ajustar sonido", pulsar = abrirSonido)
         AccionCabecera(R.drawable.ic_question, "Necesito ayuda", pulsar = ayuda)
     }
 }

@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import pe.kusi.movil.BuildConfig
 import pe.kusi.movil.modelo.AventuraInfantil
@@ -28,11 +30,13 @@ import pe.kusi.movil.modelo.FalloAcceso
 import pe.kusi.movil.modelo.InicioJuego
 import pe.kusi.movil.modelo.KusiRepositorio
 import pe.kusi.movil.modelo.PuntoPausa
+import pe.kusi.movil.modelo.PreferenciaSonido
 import pe.kusi.movil.modelo.RegistroAvisosJuego
 import pe.kusi.movil.modelo.avisoDelJuego
 import pe.kusi.movil.modelo.iconoCursoInfantil
 import pe.kusi.movil.modelo.local.AlmacenPreferencias
 import pe.kusi.movil.modelo.portadaDelJuego
+import pe.kusi.movil.modelo.remoto.MensajeriaKusi
 import pe.kusi.movil.modelo.presentacionJuego
 import pe.kusi.movil.modelo.remoto.ConfiguracionRemota
 
@@ -60,7 +64,13 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         _estado.update { it.copy(entrada = cambio(it.entrada)) }
     private var cuenta: Cuenta?
         get() = _estado.value.entrada.cuenta
-        set(valor) = cambiarEntrada { it.copy(cuenta = valor) }
+        set(valor) {
+            _estado.update { anterior ->
+                anterior.copy(entrada = anterior.entrada.copy(cuenta = valor),
+                    sonido = if (valor?.id == anterior.entrada.cuenta?.id) anterior.sonido
+                    else repositorio.sonidoLocal(valor?.id ?: SIN_CUENTA))
+            }
+        }
     private var ocupado: Boolean
         get() = _estado.value.entrada.ocupado
         set(valor) = cambiarEntrada { it.copy(ocupado = valor) }
@@ -93,6 +103,8 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     private val tienda: EstadoTiendaInfantil get() = _estado.value.tienda
 
     private var consultaLogros: Job? = null
+    private val turnoSonido = Mutex()
+    private companion object { const val SIN_CUENTA = "sin_cuenta" }
     private val registroJuego = RegistroAvisosJuego()
     private var propietarioBiblioteca: String? = null
     private var partidaActual: String? = null
@@ -115,6 +127,7 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
     init { ejecutar {
         try {
+            _estado.update { it.copy(sonido = repositorio.sonidoLocal(SIN_CUENTA)) }
             leerDirecciones()
             cuenta = repositorio.sesion(); validado = false
             if (cuenta?.temporal == false && cuenta?.roles?.contains("estudiante") == true) {
@@ -129,7 +142,10 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
             try { withContext(Dispatchers.IO) { tarea() } }
             catch (fallo: FalloAcceso) {
                 mensaje = fallo.message
-                if (fallo.estado == 401) { cuenta = null; validado = false; claveTemporal = "" }
+                if (fallo.estado == 401) {
+                    MensajeriaKusi.desactivarLocal(getApplication())
+                    cuenta = null; validado = false; claveTemporal = ""
+                }
                 if (fallo.estado == 403) validado = false
             }
             catch (_: Exception) { mensaje = "No se pudo completar la operación. Vuelve a intentarlo." }
@@ -139,6 +155,8 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
                 // Al volver a primer plano se consulta de nuevo aunque sea la misma
                 // cuenta: el docente pudo asignar una actividad mientras la app dormía.
                 if (validado && id != null) cargarBiblioteca()
+                if (validado && id != null) sincronizarSonido(id)
+                if (validado && id != null) sincronizarNotificaciones()
                 if (validado && id != null && logrosDeCuenta?.first == id) cargarLogros()
                 if (id == null) {
                     consultaLogros?.cancel()
@@ -175,7 +193,75 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         repositorio.validarEstudiante(); validado = true
     }
     // El celular también deja de mostrar la cuenta si la salida falla por red.
-    fun salir() = ejecutar { try { repositorio.salir() } finally { cuenta = null; validado = false; claveTemporal = "" } }
+    fun salir() = ejecutar {
+        sincronizacionNotificaciones?.cancel()
+        MensajeriaKusi.desactivarLocal(getApplication())
+        try {
+            try { repositorio.registrarNotificaciones(null) } catch (_: FalloAcceso) { }
+            repositorio.salir()
+        } finally {
+            cuenta = null; validado = false; claveTemporal = ""
+        }
+    }
+
+    private var sincronizacionNotificaciones: Job? = null
+
+    fun sincronizarNotificaciones() {
+        val propietario = cuenta?.id ?: return
+        if (!validado || sincronizacionNotificaciones?.isActive == true) return
+        sincronizacionNotificaciones = viewModelScope.launch(Dispatchers.IO) {
+            if (validado && cuenta?.id == propietario) {
+                try { MensajeriaKusi.sincronizar(getApplication(), repositorio) }
+                catch (_: Exception) { /* Se vuelve a intentar al regresar a la app. */ }
+            }
+        }
+    }
+
+    suspend fun abrirNotificacion(id: String): AventuraInfantil? {
+        val propietario = cuenta?.id ?: return null
+        if (!validado) return null
+        return withContext(Dispatchers.IO) {
+            val juego = repositorio.juegoAsignado(id)
+            if (cuenta?.id != propietario) return@withContext null
+            val presentacion = presentacionJuego(juego)
+            AventuraInfantil(juego.id, presentacion.titulo, presentacion.curso, presentacion.mision,
+                presentacion.consigna, paquete = juego.paquete,
+                icono = iconoCursoInfantil(presentacion.curso, presentacion.clasificacion),
+                portadaUrl = portadaDelJuego(repositorio.direcciones.juego, juego.paquete))
+        }
+    }
+
+    fun cambiarSonido(sonido: PreferenciaSonido) {
+        val id = cuenta?.id ?: SIN_CUENTA
+        repositorio.guardarSonidoLocal(id, sonido, pendiente = id != SIN_CUENTA)
+        _estado.update { it.copy(sonido = sonido) }
+        if (validado && id != SIN_CUENTA) sincronizarSonido(id)
+    }
+
+    private fun sincronizarSonido(id: String) {
+        viewModelScope.launch {
+            turnoSonido.withLock {
+                if (cuenta?.id != id || !validado) return@withLock
+                val anterior = repositorio.sonidoLocal(id)
+                val pendiente = repositorio.sonidoPendiente(id)
+                val resultado = try {
+                    withContext(Dispatchers.IO) {
+                        if (cuenta?.id != id || !validado) return@withContext null
+                        if (pendiente) repositorio.guardarSonido(anterior) else repositorio.leerSonido()
+                    }
+                } catch (cancelado: CancellationException) {
+                    throw cancelado
+                } catch (_: Exception) {
+                    // Se conserva el valor local y se reintenta al validar la sesión.
+                    null
+                } ?: return@withLock
+                if (cuenta?.id == id && repositorio.sonidoLocal(id) == anterior) {
+                    repositorio.guardarSonidoLocal(id, resultado, pendiente = false)
+                    _estado.update { it.copy(sonido = resultado) }
+                }
+            }
+        }
+    }
     fun cargarBiblioteca() {
         if (!validado || biblioteca.cargando) return
         val propietario = cuenta?.id ?: return
@@ -328,7 +414,10 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
             check(cuenta?.id == propietario) { "La sesión de esta partida cambió." }
             repositorio.guardarAvanceJuego(juegoId, punto)
         }
-        if (cuenta?.id == propietario) mostrarPausa(juegoId, true)
+        if (cuenta?.id == propietario) {
+            mostrarPausa(juegoId, true)
+            cierre = cierre.copy(sinConexion = false)
+        }
     }
 
     private fun mostrarPausa(juegoId: String, guardada: Boolean) {
@@ -361,13 +450,21 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
                     cierre = cierre.copy(completados = resumen.optInt("niveles_completados"), guardando = registroJuego.cantidadPendientes() > 0,
                         guardado = resumen.optBoolean("termino") && registroJuego.cantidadPendientes() == 0,
                         puntos = if (resumen.has("puntos")) resumen.optInt("puntos").coerceIn(0, 20) else null,
-                        monedas = if (resumen.has("monedas_ganadas")) resumen.optInt("monedas_ganadas").coerceAtLeast(0) else null)
+                        monedas = if (resumen.has("monedas_ganadas")) resumen.optInt("monedas_ganadas").coerceAtLeast(0) else null,
+                        sinConexion = false)
                     if (cierre.guardado) juegoActual?.let { mostrarPausa(it, false) }
                     // Las monedas ganadas ya están en Spring: si la tienda se había abierto, se actualiza el saldo.
                     if (cierre.guardado && tiendaDeCuenta?.first == propietario) cargarTienda()
                 }
-            } catch (_: Exception) {
-                if (cuenta?.id == propietario) cierre = cierre.copy(guardando = false, error = "Quedó avance por guardar. Puedes volver a enviarlo.", guardado = false)
+            } catch (fallo: Exception) {
+                if (fallo is CancellationException) throw fallo
+                // Basta el estado HTTP para distinguir una sesión, el proxy y
+                // una validación del aviso. No se escribe su contenido ni la cuenta.
+                val estadoHttp = (fallo as? FalloAcceso)?.estado
+                android.util.Log.w("KusiPartidas", "Aviso pendiente, estado HTTP " + (estadoHttp ?: "sin respuesta válida"))
+                if (cuenta?.id == propietario) cierre = cierre.copy(guardando = false,
+                    error = "Quedó avance por guardar. Puedes volver a enviarlo.", guardado = false,
+                    sinConexion = fallo is FalloAcceso && fallo.estado == 0)
             }
         }
     }

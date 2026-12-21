@@ -54,7 +54,8 @@ internal class EfectosBienvenida(contexto: Context) {
     fun sonar(sonido: SonidoKusi): Boolean {
         val ahora = SystemClock.uptimeMillis()
         val muestra = muestras.getValue(sonido)
-        if (cerrado || !habilitado || !visible || muestra !in cargados || ahora - ultimoEfecto < 80L) return false
+        if (cerrado || !habilitado || !visible || muestra !in cargados || ahora - ultimoEfecto < 80L ||
+            pe.kusi.movil.vista.componentes.SonidosApp.silenciado) return false
         val flujo = reproductor.play(muestra, sonido.volumen, sonido.volumen, 1, 0, sonido.tono)
         if (flujo == 0) return false
         ultimoEfecto = ahora

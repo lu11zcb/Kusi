@@ -3,6 +3,9 @@ package pe.kusi.movil.vista.juego
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
 import android.view.ViewGroup
@@ -18,6 +21,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -53,12 +57,18 @@ fun JuegoLaberinto(
     cuy: String? = null,
     // Dónde está el servidor del juego (EstadoKusi.direccionJuego): cambia si el túnel cambió de dirección.
     juegoUrl: String = BuildConfig.JUEGO_URL,
+    silenciado: Boolean = false,
+    volumen: Int = 50,
+    falloDeConexion: Boolean = false,
+    cambiarSilencio: (Boolean) -> Unit = {},
 ) {
     val voz = recordarVozKusi { }
     val registrarActual by rememberUpdatedState(registrar)
     val finalizarActual by rememberUpdatedState(finalizar)
     val hablarActual by rememberUpdatedState(voz.hablar)
     val callarActual by rememberUpdatedState(voz.callar)
+    val cambiarSilencioActual by rememberUpdatedState(cambiarSilencio)
+    val conectado by recordarConexionDeJuego()
     var error by remember { mutableStateOf<String?>(null) }
     var recarga by remember { mutableIntStateOf(0) }
     var inicio by remember(aventura.id) { mutableStateOf<InicioJuego?>(null) }
@@ -70,6 +80,7 @@ fun JuegoLaberinto(
     var guardando by remember { mutableStateOf(false) }
     var guardado by remember { mutableStateOf(false) }
     var errorGuardado by remember { mutableStateOf<String?>(null) }
+    var pausaPorRed by remember { mutableStateOf(false) }
     // El niño pidió salir desde la pausa del juego: al confirmarse el guardado, se vuelve a la lista.
     var saliendo by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -82,6 +93,10 @@ fun JuegoLaberinto(
 
     fun guardar(pausa: PuntoPausa) {
         if (guardando) return
+        if (!conectado) {
+            errorGuardado = "Tu avance está pendiente. Podrás guardarlo cuando vuelva la conexión."
+            return
+        }
         val juegoId = inicio?.aventura?.id ?: return
         guardando = true; guardado = false; errorGuardado = null
         scope.launch {
@@ -108,6 +123,17 @@ fun JuegoLaberinto(
     BackHandler { if (cargado) pedirPausa() else volver() }
     val ciclo = LocalLifecycleOwner.current.lifecycle
     val pausarActual by rememberUpdatedState(::pedirPausa)
+    LaunchedEffect(conectado, cargado, falloDeConexion) {
+        if ((!conectado || falloDeConexion) && cargado) {
+            pausaPorRed = true
+            pedirPausa()
+        }
+    }
+    LaunchedEffect(cargado, silenciado, volumen) {
+        if (cargado) vistaActual?.evaluateJavascript(
+            "window.postMessage({tipo:'sonido',silenciado:" + silenciado + ",volumen:" + volumen + "}, '*');", null,
+        )
+    }
     DisposableEffect(ciclo) {
         val observador = LifecycleEventObserver { _, evento -> if (evento == Lifecycle.Event.ON_PAUSE) pausarActual() }
         ciclo.addObserver(observador)
@@ -115,7 +141,7 @@ fun JuegoLaberinto(
     }
     LaunchedEffect(aventura.id, recarga) {
         inicio = null; cargado = false; error = null
-        solicitaPausa = false; pausado = false; punto = null
+        solicitaPausa = false; pausado = false; punto = null; pausaPorRed = false
         guardado = false; errorGuardado = null
         callarActual()
         try { inicio = preparar(aventura) }
@@ -126,7 +152,7 @@ fun JuegoLaberinto(
     Column(Modifier.fillMaxSize()) {
         if (error != null) Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             AvisoKusi(error!!)
-            BotonKusi("Intentar otra vez", { recarga += 1 }, icono = R.drawable.ic_kusi_replay)
+            BotonKusi("Intentar otra vez", { recarga += 1 }, habilitado = conectado, icono = R.drawable.ic_kusi_replay)
             TextButton(onClick = volver) { Text("Volver a la misión") }
         } else if (inicio == null) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -153,6 +179,7 @@ fun JuegoLaberinto(
                                     }
                                     "cargado" -> { error = null; cargado = true }
                                     "error" -> error = "No se pudo abrir la aventura."
+                                    "sonido" -> mensaje.silenciado?.let(cambiarSilencioActual)
                                     "pausado" -> mensaje.pausa?.let {
                                         pausado = true; punto = it; callarActual(); guardar(it)
                                     }
@@ -217,7 +244,7 @@ fun JuegoLaberinto(
                         }
                     }
                     addJavascriptInterface(puente, "KusiPuente")
-                    loadUrl(direccionJuego(juegoUrl, preparado.aventura.paquete != null, preparado.nivel, cuy))
+                    loadUrl(direccionJuego(juegoUrl, preparado.aventura.paquete != null, preparado.nivel, cuy, silenciado, volumen, presencia = true))
                 }
             }, onRelease = { vista ->
                 @Suppress("UNCHECKED_CAST")
@@ -230,6 +257,7 @@ fun JuegoLaberinto(
     }
     if (solicitaPausa) AlertDialog(modifier = Modifier.sonidoDeToque(siempre = true), onDismissRequest = {}, title = { Text(if (pausado) "Tu aventura está en pausa" else "Pausando…") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (!conectado || falloDeConexion) Text("Se cortó la conexión. Tu aventura sigue aquí.")
             when {
                 guardando -> Text("Guardando tu reto…")
                 guardado -> Text("Tu avance quedó guardado. Al volver abrirás este reto y la misma aventura.")
@@ -239,18 +267,43 @@ fun JuegoLaberinto(
             Text("Los retos terminados se conservan. Si cierras la aventura, el reto pendiente empieza desde su inicio.", style = MaterialTheme.typography.bodySmall)
         }
     }, confirmButton = {
-        TextButton(enabled = !guardando, onClick = {
+        TextButton(enabled = !guardando && conectado && (!pausaPorRed || guardado), onClick = {
             vistaActual?.evaluateJavascript("window.postMessage({tipo:'reanudar'}, '*');", null)
-            solicitaPausa = false; pausado = false; errorGuardado = null
+            solicitaPausa = false; pausado = false; errorGuardado = null; pausaPorRed = false
         }) { Text("Seguir jugando") }
     }, dismissButton = {
         if (guardado) TextButton(onClick = { solicitaPausa = false; volver() }) { Text("Volver a la misión") }
-        else if (errorGuardado != null) TextButton(enabled = !guardando, onClick = {
+        else if (errorGuardado != null) TextButton(enabled = !guardando && conectado, onClick = {
             val confirmado = punto
             if (pausado && confirmado != null) guardar(confirmado)
             else { solicitaPausa = false; pedirPausa() }
         }) { Text("Guardar otra vez") }
     })
+}
+
+@Composable
+private fun recordarConexionDeJuego(): State<Boolean> {
+    val contexto = LocalContext.current
+    val administrador = remember(contexto) { contexto.getSystemService(ConnectivityManager::class.java) }
+    fun hayRed() = administrador == null || administrador.activeNetwork?.let(administrador::getNetworkCapabilities)
+        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    val estado = remember(administrador) { mutableStateOf(hayRed()) }
+    DisposableEffect(administrador) {
+        val principal = Handler(Looper.getMainLooper())
+        val actualizar = Runnable { estado.value = hayRed() }
+        val escuchar = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) { principal.post(actualizar) }
+            override fun onLost(network: Network) { principal.post(actualizar) }
+            override fun onCapabilitiesChanged(network: Network, capacidades: NetworkCapabilities) { principal.post(actualizar) }
+        }
+        administrador?.registerDefaultNetworkCallback(escuchar)
+        estado.value = hayRed()
+        onDispose {
+            administrador?.unregisterNetworkCallback(escuchar)
+            principal.removeCallbacks(actualizar)
+        }
+    }
+    return estado
 }
 
 internal fun recursosPermitidosJuego(
