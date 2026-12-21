@@ -10,6 +10,7 @@ import { armarComando, consumoDe } from './roles.js'
 import { CARPETA_JUEGO, CARPETA_RAIZ } from './configuracion.js'
 import { leerPausa, limiteDe, pausarTrabajo } from './pausa.js'
 import { armarContextoPropuesta } from './contextoPropuesta.js'
+import { modeloParaTema, propuestaDelModelo } from './atajo.js'
 
 // 1 intento y hasta 2 correcciones, como los juegos (reglas.md, regla 10).
 export const MAX_CORRECCIONES_PROPUESTA = 2
@@ -85,6 +86,30 @@ export async function procesarPropuesta(trabajo, dependencias) {
     if (respuesta.estado === 200) await borrarPausa()
     registrar('Trabajo ' + trabajo.id + ': la propuesta falló (' + motivo.slice(0, 160) + '). Spring respondió ' + respuesta.estado + '.')
     return { resultado: 'falló', motivo }
+  }
+
+  // Atajo de biblioteca: un tema nuevo de un juego modelo trae la propuesta de ese juego, sin el
+  // proponedor (atajo.js). Si Spring no la acepta, sigue el camino de siempre.
+  const pedido = trabajo.entrada?.entrada ?? {}
+  const modelo = pedido.propuestaBase ? null
+    : modeloParaTema({ tema: pedido.tema, curso: pedido.cursoNombre, objetivo: pedido.objetivoDocente })
+  if (modelo) {
+    try {
+      const entrega = await propuestaDelModelo(modelo, trabajos)
+      await escribirJson(path.join(carpeta, 'propuesta.json'), entrega)
+      const nota = 'Atajo de biblioteca: propuesta del juego modelo «' + modelo.titulo + '».'
+      const respuesta = await buzon.propuesta(trabajo.id, { ...entrega, evidencia: evidencia('listo', nota) })
+      if (respuesta.estado === 200) {
+        await escribirJson(path.join(carpeta, 'evidencia.json'), evidencia('listo', nota))
+        await borrarPausa()
+        registrar('Trabajo ' + trabajo.id + ': ' + nota + ' Entregada a Spring.')
+        return { resultado: 'listo' }
+      }
+      registrar('Trabajo ' + trabajo.id + ': Spring no aceptó la propuesta del modelo (' + respuesta.estado + ' ' +
+        JSON.stringify(respuesta.datos ?? {}).slice(0, 300) + '); sigue el proponedor.')
+    } catch (error) {
+      registrar('Trabajo ' + trabajo.id + ': no se pudo usar el juego modelo (' + error.message + '); sigue el proponedor.')
+    }
   }
 
   if (!roles.proponedor || !agentes.proponedor) {

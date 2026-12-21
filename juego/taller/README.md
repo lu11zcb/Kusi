@@ -32,7 +32,7 @@ Antes del juego está la **propuesta**: lo que el docente lee y aprueba. La escr
 4. **Si el taller no puede.** Si el proponedor no puede (sin tokens, un error, se acaba
    el tiempo de 9 minutos, `TALLER_LIMITE_PROPUESTA_MS`) o si nadie toma el trabajo en
    10 minutos (el taller está apagado u ocupado), la solicitud queda «fallida» y el
-   docente puede reintentar. La IA directa (Groq o la de Tecsup) ya no escribe
+   docente puede reintentar. La IA directa (Groq, un servidor propio o un modelo local) ya no escribe
    propuestas de respaldo: no ve el kit, la biblioteca, el currículo ni las
    correcciones, y se equivocaba. Con `PROPUESTA_RESPALDO_IA=true` vuelve a entrar de
    respaldo, sin fuentes. Con `PROPUESTAS_POR=ia` en el `.env`, Spring usa siempre la
@@ -45,7 +45,7 @@ Antes del juego está la **propuesta**: lo que el docente lee y aprueba. La escr
    es para los juegos nuevos.
 2. **Spring deja un trabajo en el buzón**, una tabla de trabajos con cuatro
    estados: `pendiente`, `en proceso`, `listo` y `falló`.
-3. **El trabajador**, un programa que corre en esta Mac, pregunta al buzón cada
+3. **El trabajador**, un programa que corre en el servidor de Kusi, pregunta al buzón cada
    pocos segundos. Cuando hay un trabajo pendiente, lo toma (`en proceso`),
    le prepara una carpeta de trabajo y pone a trabajar al supervisor.
 4. **El supervisor** lee la propuesta, revisa la biblioteca, decide qué falta y
@@ -92,6 +92,12 @@ npm run taller -- --una-vez
   responde 422, el supervisor recibe los motivos y corrige, hasta 2 veces; si no,
   informa el fallo. Un juego no tiene tiempo límite (`TALLER_LIMITE_MS` pone uno si hace
   falta); Spring solo da por perdido un trabajo a las 8 horas en proceso, cuando el trabajador se cayó.
+- **El atajo de los juegos modelo** ([atajo.js](trabajador/atajo.js)). Si el tema es
+  el de un modelo instalado, el taller no lanza a la IA: entrega la propuesta de ese
+  modelo y, cuando el docente la aprueba, una copia del juego con su código, sus
+  dibujos y su voz. El trabajador entrega la copia a los cinco minutos de tomar el
+  encargo, con el guion identificado por el nuevo trabajo. Si Spring la rechaza, el
+  buzón conserva el motivo del rechazo.
 - **El dibujante** también es un rol de `roles.local.json`. El supervisor le pide
   cada pieza con `node taller/dibujar.mjs --carpeta <carpeta> --id <id> --que "<qué es>"
   [--apoyado] [--fondo] [--correccion "<motivos>"]`. Cada llamada es un intento: el
@@ -106,7 +112,7 @@ npm run taller -- --una-vez
 - **La biblioteca crece sola.** Cuando el docente envía a su clase un juego del
   taller, Spring aprueba sus piezas. Antes de cada trabajo, el trabajador pide
   `GET /interno/taller/biblioteca` y escribe `biblioteca.json`: los ejemplos de
-  `juegos/`, los juegos del taller ya enviados (con su carpeta en esta Mac) y
+  `juegos/`, los juegos del taller ya enviados (con su carpeta en el servidor) y
   `piezas_aprobadas`, cada una con su archivo y su huella SHA-256. El supervisor
   puede copiar una pieza aprobada tal cual: el trabajador la reconoce por la huella,
   no le pide otra revisión y no la reporta como nueva. Si al docente no le gusta un
@@ -120,7 +126,8 @@ npm run taller -- --una-vez
   su propia cola (`/interno/taller/consultas/`) y aparte de los juegos: una pregunta no espera a que termine un juego.
   `roles.local.json` necesita el rol `sabio` ([instrucciones](agentes/sabio.md)): solo lee el `consulta.json` de su
   carpeta temporal y responde con un JSON corto; sin Bash, sin escribir y sin buscar en internet. El contexto lo arma
-  Spring y no trae nombres, DNI ni ids de estudiantes. Si el sabio falla o tarda, Spring responde con la IA de reserva.
+  Spring con las secciones del docente y el avance de cada estudiante por su nombre; nunca lleva DNI, correos ni ids.
+  Si el sabio falla o tarda, Spring responde con la IA de reserva.
   Una respuesta tarda unos 20 segundos. Sus pruebas: `pruebas/logica/consultar.test.js`.
 - **El taller mira la pantalla por el docente.** Además de las comprobaciones de código, `trabajador/pantalla.js`
   abre el juego, toma tres capturas (al empezar, un momento después y tras mover el joystick) y se las devuelve al
@@ -164,8 +171,8 @@ porque todo lo que hay que saber vive en el proyecto.
 
 ## Lo que falta definir después de este sprint
 
-- Cómo se sirven los juegos del taller fuera de esta Mac. En la demo, el
-  reproductor corre con Vite aquí mismo.
+- Cómo se sirven los juegos del taller fuera del servidor del taller. En la demo,
+  el reproductor corre con Vite en ese mismo servidor.
 - Un aislamiento más fuerte del código que escribe el programador. Hoy lo
   protegen las reglas de [reglas.md](reglas.md) y la revisión del código.
 - Cómo elige el niño su personaje (Sprint 4, HU61 a HU65).

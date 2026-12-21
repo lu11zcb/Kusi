@@ -1,0 +1,48 @@
+{
+  "id": "32982efd-9127-45a8-b857-dd6e1cd9a260",
+  "tipo": "crear_juego",
+  "intentos": 1,
+  "entrada": {
+    "tipo": "crear_juego",
+    "solicitud": {
+      "curso": "Ciencia y Tecnología",
+      "grado": 1,
+      "tema": "partes externas del cuerpo humano",
+      "proposito": "preparacion",
+      "instrucciones": null
+    },
+    "propuesta": {
+      "objetivo": "Los niños aprenderán a nombrar las partes externas del cuerpo humano (cabeza, tronco, brazos, manos, piernas y pies) y a decir para qué sirve cada una.",
+      "historia": "Hoy es la fiesta del pueblo y Inti quiere bailar. Pero Lana, la llama curiosa, sacó su traje del baúl y el viento de la puna lo esparció por la plaza. ¡Ayudemos a Inti a vestirse!",
+      "acciones": [
+        "Con el joystick, tu personaje recorre la plaza y toca los escondites (un árbol, un puesto, una canasta, la pileta, un barril, un arbusto) para encontrar las prendas de Inti.",
+        "Tu personaje carga una prenda sobre la cabeza, la lleva a Inti y se detiene sobre la parte del cuerpo donde va.",
+        "Tu personaje se cubre del viento detrás de un puesto, un árbol o la pileta, y esquiva a Lana, que quiere mordisquear la prenda que llevas."
+      ],
+      "reglas": [
+        "Cada prenda va en su parte del cuerpo: si es otra, la prenda se sacude, vuelve a tu cabeza y Kusi explica por qué.",
+        "Si Lana te alcanza cuando cargas una prenda, te la quita y la esconde en otro rincón; lo que Inti ya lleva puesto nunca se pierde.",
+        "El viento avisa antes de soplar (los banderines y las lonas se inflan) y te empuja de lado; a veces se lleva una prenda que Inti ya tenía puesta."
+      ],
+      "retos": [
+        "Nivel 1: ponerle a Inti el sombrero y el poncho, escondidos en un árbol y un puesto, con viento suave.",
+        "Nivel 2: ponerle las mangas y los guantes, escondidos en una canasta y en la pileta, con viento medio y con Lana.",
+        "Nivel 3: ponerle el pantalón y las botas, escondidos más lejos en un barril y un arbusto, con viento fuerte, Lana más atenta y repaso de las partes anteriores."
+      ],
+      "ayudas": [
+        "Mira la parte de Inti que brilla: ahí va la prenda.",
+        "Cuando los banderines se inflan, ¡escóndete detrás de un puesto!",
+        "Si Lana te mira, corre lejos de ella: es más lenta que tú."
+      ],
+      "recursos": [
+        "La voz de Kusi, que nombra cada parte, dice para qué sirve y pide por el nombre y por la función.",
+        "Inti, un niño andino que espera junto a su baúl, y su traje de fiesta en 6 prendas.",
+        "Lana, una cría de llama curiosa, y el viento de la puna, que empuja y se lleva prendas."
+      ],
+      "regla_juego": null,
+      "tipo_juego": "otro",
+      "se_puede_generar": true,
+      "taller": true
+    }
+  }
+}

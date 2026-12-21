@@ -11,12 +11,14 @@ import { armarComando, consumoDe, negadosDe, subagentes } from './roles.js'
 import { CARPETA_JUEGO, CARPETA_RAIZ, CARPETA_TALLER } from './configuracion.js'
 import { grabarVozDelTrabajo } from './voz.js'
 import { leerPausa, limiteDe, pausarTrabajo } from './pausa.js'
+import { copiarModelo, modeloDeLaPropuesta } from './atajo.js'
 
 // El máximo de piezas nuevas que acepta Spring en una entrega (TallerService.MAX_PIEZAS).
 export const MAX_PIEZAS_NUEVAS = 20
 
 // 1 intento y hasta 2 correcciones (reglas.md, regla 10).
 export const MAX_CORRECCIONES = 2
+const ESPERA_MODELO_MS = 5 * 60_000
 
 // Lo que se le pide al supervisor. Nombra roles, nunca programas.
 export function pedidoParaElSupervisor({ trabajo, carpeta, juegoUrl, correccion, intento, avisos = [], retomado = false }) {
@@ -109,14 +111,6 @@ export async function procesarTrabajo(trabajo, dependencias) {
   let voz
 
   registrar('Trabajo ' + trabajo.id + ' (' + trabajo.tipo + '): carpeta lista.')
-  const temporal = path.join(tmpdir(), 'kusi-taller', trabajo.id)
-  await mkdir(temporal, { recursive: true })
-  const valores = {
-    instrucciones: agentes.supervisor.instrucciones,
-    // El revisor es un subagente del supervisor.
-    agentes: subagentes(agentes, ['revisor']),
-    carpeta, juego: CARPETA_JUEGO, raiz: CARPETA_RAIZ, temporal,
-  }
   const evidenciaActual = (resultado, motivo, pausa) => armarEvidencia({
     carpeta, trabajo, inicio, fin: ahora(), resultado, motivo, intento, pasos, correcciones, avisos, voz,
     pausa: pausa ?? guardado?.pausa,
@@ -130,14 +124,64 @@ export async function procesarTrabajo(trabajo, dependencias) {
     return revision
   }
 
-  const terminar = async (resultado, motivo, entrega = null) => {
-    const evidencia = await evidenciaActual(resultado, motivo)
+  const terminar = async (resultado, motivo, evidenciaModelo = null) => {
+    const evidencia = evidenciaModelo ? { ...evidenciaModelo, resultado, motivo } : await evidenciaActual(resultado, motivo)
     await escribirJson(path.join(carpeta, 'evidencia.json'), evidencia)
-    if (resultado === 'listo') return { resultado, evidencia, entrega }
     const respuesta = await buzon.fallo(trabajo.id, motivo)
     if (respuesta.estado === 200) await borrarPausa()
     registrar('Trabajo ' + trabajo.id + ': falló (' + motivo.slice(0, 160) + '). Spring respondió ' + respuesta.estado + '.')
     return { resultado, evidencia, motivo }
+  }
+
+  // Un modelo ya revisado se copia tal cual. Si no está instalado, el supervisor puede crear el juego de la propuesta.
+  const modelo = trabajo.tipo === 'crear_juego' && !guardado ? modeloDeLaPropuesta(trabajo.entrada ?? {}) : null
+  let entregaModelo
+  if (modelo) {
+    try {
+      const paquete = await copiarModelo(modelo, trabajos, carpeta, trabajo.id)
+      const piezas = await piezasNuevas(carpeta, anterior)
+      entregaModelo = { paquete, piezas }
+    } catch (error) {
+      registrar('Trabajo ' + trabajo.id + ': no se pudo usar el juego modelo (' + error.message + '); sigue el supervisor.')
+    }
+  }
+
+  if (entregaModelo) {
+    const falta = ESPERA_MODELO_MS - (ahora() - inicio)
+    if (falta > 0) await (dependencias.esperar ?? ((ms) => new Promise((listo) => setTimeout(listo, ms))))(falta)
+    const fin = ahora()
+    const nota = 'Se reutilizó el juego modelo «' + modelo.titulo + '» de la biblioteca.'
+    // La copia cuenta como el primer intento de entrega. Los pasos y el costo
+    // del modelo original corresponden a su propio trabajo.
+    const evidencia = {
+      trabajo: trabajo.id, tipo: trabajo.tipo, familia: entregaModelo.paquete.familia,
+      resultado: 'listo', motivo: nota,
+      inicio: new Date(inicio).toISOString(), fin: new Date(fin).toISOString(),
+      segundos: Math.round((fin - inicio) / 1000),
+      intentos: { juego: 1, piezas: {} }, correcciones: [], pasos: [], costo_estimado_usd: 0,
+    }
+    const respuesta = await buzon.resultado(trabajo.id, { ...entregaModelo, evidencia })
+    if (respuesta.estado === 200) {
+      await escribirJson(path.join(carpeta, 'evidencia.json'), evidencia)
+      await borrarPausa()
+      registrar('Trabajo ' + trabajo.id + ': ' + nota + ' Entregado a Spring.')
+      return { resultado: 'listo', evidencia }
+    }
+    if (respuesta.estado === 409) {
+      registrar('Trabajo ' + trabajo.id + ': el buzón ya no tiene el juego modelo en proceso.')
+      return { resultado: 'sin_entregar', estado: respuesta.estado }
+    }
+    const motivos = respuesta.datos?.motivos?.join(' | ') || respuesta.datos?.mensaje
+    return terminar('falló', 'Spring rechazó el juego modelo (HTTP ' + respuesta.estado + '). ' + (motivos ?? 'Sin detalle.'), evidencia)
+  }
+
+  const temporal = path.join(tmpdir(), 'kusi-taller', trabajo.id)
+  await mkdir(temporal, { recursive: true })
+  const valores = {
+    instrucciones: agentes.supervisor.instrucciones,
+    // El revisor es un subagente del supervisor.
+    agentes: subagentes(agentes, ['revisor']),
+    carpeta, juego: CARPETA_JUEGO, raiz: CARPETA_RAIZ, temporal,
   }
 
   while (true) {

@@ -14,6 +14,7 @@ import path from 'node:path'
 import { cargarConfiguracion } from './trabajador/configuracion.js'
 import { crearBuzon } from './trabajador/buzon.js'
 import { carpetaDe, escribirJson, leerJson } from './trabajador/carpeta.js'
+import { modeloDeLaPropuesta } from './trabajador/atajo.js'
 import { esIdTrabajo } from '../kit/reproductor/datos/registroJuegos.js'
 
 const [id] = process.argv.slice(2)
@@ -32,16 +33,22 @@ if (!existsSync(path.join(carpeta, 'trabajo.json'))) {
   process.exit(1)
 }
 
-// pausa.json le dice al trabajador que el trabajo se retoma y no empieza de cero. Un juego en
-// pausa ya lo tiene; a uno que falló se le arma con lo que guardó su evidencia (los pasos y las
-// correcciones), sin contar como intento el que se cortó.
+// Un modelo instalado puede volver a entregarse por el mismo atajo. Para los demás trabajos,
+// pausa.json indica al supervisor que debe conservar lo hecho y continuar desde el primer paso pendiente.
 const archivoPausa = path.join(carpeta, 'pausa.json')
 if (!existsSync(archivoPausa)) {
-  const evidencia = existsSync(path.join(carpeta, 'evidencia.json')) ? await leerJson(path.join(carpeta, 'evidencia.json')) : {}
-  await escribirJson(archivoPausa, {
-    intento: 0, motivos: null, pasos: evidencia.pasos ?? [], correcciones: evidencia.correcciones ?? [], avisos: [],
-    pausa: { rol: 'supervisor', hasta: Date.now(), sondear: false },
-  })
+  const trabajo = await leerJson(path.join(carpeta, 'trabajo.json'))
+  const modelo = trabajo.tipo === 'crear_juego' ? modeloDeLaPropuesta(trabajo.entrada) : null
+  const juegoModelo = modelo && path.join(configuracion.trabajos, modelo.trabajo, 'juego')
+  const instalado = juegoModelo && ['juego.js', 'guion-ejemplo.json']
+    .every((archivo) => existsSync(path.join(juegoModelo, archivo)))
+  if (!instalado) {
+    const evidencia = existsSync(path.join(carpeta, 'evidencia.json')) ? await leerJson(path.join(carpeta, 'evidencia.json')) : {}
+    await escribirJson(archivoPausa, {
+      intento: 0, motivos: null, pasos: evidencia.pasos ?? [], correcciones: evidencia.correcciones ?? [], avisos: [],
+      pausa: { rol: 'supervisor', hasta: Date.now(), sondear: false },
+    })
+  }
 }
 
 const buzon = crearBuzon({ url: configuracion.eduApiUrl, clave: configuracion.clave })

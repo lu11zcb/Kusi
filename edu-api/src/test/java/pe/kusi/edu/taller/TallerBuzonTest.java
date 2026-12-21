@@ -359,6 +359,26 @@ class TallerBuzonTest {
     }
 
     @Test
+    void una_copia_del_modelo_se_acepta_con_un_intento_de_entrega() throws Exception {
+        UUID juego = generarJuegoDelTaller();
+        UUID trabajo = tomar();
+        ObjectNode entrega = resultadoBueno(trabajo);
+        entrega.putArray("piezas");
+        ObjectNode evidencia = (ObjectNode) entrega.get("evidencia");
+        evidencia.put("segundos", 60);
+        evidencia.putArray("pasos");
+        ObjectNode intentos = (ObjectNode) evidencia.get("intentos");
+        intentos.put("juego", 0);
+        taller(trabajo + "/resultado", CLAVE, entrega).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.motivos[0]").value(org.hamcrest.Matchers.containsString("de 1 a 3")));
+        assertEquals("generando", estadoDeLaGeneracion(juego));
+
+        intentos.put("juego", 1);
+        taller(trabajo + "/resultado", CLAVE, entrega).andExpect(status().isOk());
+        assertEquals("lista", estadoDeLaGeneracion(juego));
+    }
+
+    @Test
     void mas_de_dos_correcciones_en_la_evidencia_no_se_aceptan() throws Exception {
         generarJuegoDelTaller();
         UUID trabajo = tomar();

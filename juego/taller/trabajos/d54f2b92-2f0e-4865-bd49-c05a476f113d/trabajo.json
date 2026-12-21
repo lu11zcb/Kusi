@@ -1,0 +1,51 @@
+{
+  "id": "d54f2b92-2f0e-4865-bd49-c05a476f113d",
+  "tipo": "crear_juego",
+  "intentos": 1,
+  "entrada": {
+    "tipo": "crear_juego",
+    "solicitud": {
+      "curso": "Inglés",
+      "grado": 1,
+      "tema": "quiero enseñar a mis alumnos los numeros y colores",
+      "proposito": "preparacion",
+      "instrucciones": null
+    },
+    "propuesta": {
+      "titulo": "Isla de los Globos Numéricos",
+      "objetivo": "El juego ayuda a practicar los números y los colores en inglés.",
+      "historia": "Kusi y el niño viajan a la Isla de los Globos y deben recoger los globos que Kusi nombra en inglés, practicando números y colores.",
+      "acciones": [
+        "mueve al cuy",
+        "salta para tocar los globos",
+        "escucha la instrucción de Kusi"
+      ],
+      "reglas": [
+        "Kusi dice un número y un color en inglés.",
+        "El niño debe tocar el globo que tenga ese número y ese color.",
+        "Al tocarlo el globo desaparece y suena una canción."
+      ],
+      "retos": [
+        "Nivel 1: números del 1 al 3 y colores rojo, azul y amarillo.",
+        "Nivel 2: números del 1 al 5 y colores rojo, azul, amarillo, verde.",
+        "Nivel 3: números del 1 al 10 y todos los colores del arcoíris."
+      ],
+      "ayudas": [
+        "Escucha bien la palabra que dice Kusi.",
+        "Mira el color del globo antes de tocarlo.",
+        "Si no encuentras el globo, busca otro que tenga el mismo número."
+      ],
+      "recursos": [
+        "Kusi con sombrero y poncho",
+        "cuy aventurero",
+        "globos de muchos colores",
+        "isla con palmeras",
+        "cielo con nubes"
+      ],
+      "regla_juego": null,
+      "tipo_juego": "otro",
+      "se_puede_generar": true,
+      "taller": true
+    }
+  }
+}

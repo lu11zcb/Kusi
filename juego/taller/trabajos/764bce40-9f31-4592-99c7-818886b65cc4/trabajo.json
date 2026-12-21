@@ -1,0 +1,47 @@
+{
+  "id": "764bce40-9f31-4592-99c7-818886b65cc4",
+  "tipo": "crear_juego",
+  "intentos": 1,
+  "entrada": {
+    "tipo": "crear_juego",
+    "solicitud": {
+      "curso": "Comunicación",
+      "grado": 1,
+      "tema": "las vocales y las vocales fuertes y débiles",
+      "proposito": "preparacion",
+      "instrucciones": null
+    },
+    "propuesta": {
+      "objetivo": "El juego ayuda a practicar el sonido y la forma de las cinco vocales y a separarlas en fuertes (a, e, o: boca bien abierta) y débiles (i, u: boca casi cerrada).",
+      "historia": "Kusi y tú viajan en barco a la Antártida, el lugar más frío del mundo. ¡Esta noche cantan los pingüinos! Pero hace tanto frío que su canto se congela: cada vocal sale volando hecha una letra de hielo. Rompe el hielo de la vocal que canta el director y su sonido volverá al coro. ¡Que empiece el concierto!",
+      "acciones": [
+        "Trazas una raya con el dedo y tu personaje sale disparado por ella, con una estela de escarcha, y corta las letras de hielo que vuelan.",
+        "Rompes solo la letra que pide el director: suena su vocal y una nota sube al coro; las otras son hielo duro y tu personaje rebota.",
+        "Te adelantas a Lobito, el lobo marino que salta a morder las letras, y aprovechas el viento de la ventisca."
+      ],
+      "reglas": [
+        "La letra que se pide se parte en dos y suena; otra letra no se rompe: tu personaje rebota y Kusi da una pista.",
+        "Las letras que caen al mar vuelven a salir: no se pierde nada y no hay reloj.",
+        "Lobito y la ventisca avisan antes; si Lobito muerde la letra pedida, estornuda y la letra sale volando otra vez."
+      ],
+      "retos": [
+        "Nivel 1: soltar la A, la E y la I por su sonido, con letras lentas.",
+        "Nivel 2: soltar la O y la U y después las cinco, por su sonido y por la primera vocal de cosas del mundo, con Lobito.",
+        "Nivel 3: soltar solo las fuertes o solo las débiles, con la ventisca y Lobito, y un repaso final sin ayudas."
+      ],
+      "ayudas": [
+        "Kusi repite el sonido y cómo se abre la boca.",
+        "La letra que se pide brilla un momento."
+      ],
+      "recursos": [
+        "La voz de Kusi, que dice cada vocal y cómo se abre la boca al decirla.",
+        "El coro de pingüinos y su director, que cantan con el pico bien abierto o casi cerrado.",
+        "Lobito, la ventisca, las focas, la ballena, los pollitos, el barco y la estación de la Antártida."
+      ],
+      "regla_juego": null,
+      "tipo_juego": "otro",
+      "se_puede_generar": true,
+      "taller": true
+    }
+  }
+}

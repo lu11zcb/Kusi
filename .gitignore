@@ -22,7 +22,8 @@ db.sqlite3
 
 # Los juegos que crea el taller viven en el servidor: Kusi guarda su guion en la base.
 # Se suben solo los tres juegos modelo (taller/modelos.json), con lo que usan el juego y
-# el taller: su código, sus dibujos terminados, sus frases grabadas y su portada. Los intentos, los borradores y las
+# el taller: su código, sus dibujos terminados, sus frases grabadas, su portada y su
+# trabajo.json (la propuesta que reutiliza el atajo). Los intentos, los borradores y las
 # revisiones se quedan en el servidor.
 juego/taller/trabajos/*
 !juego/taller/trabajos/32982efd-9127-45a8-b857-dd6e1cd9a260/
@@ -33,6 +34,7 @@ juego/taller/trabajos/*/*
 !juego/taller/trabajos/*/piezas/
 !juego/taller/trabajos/*/voz/
 !juego/taller/trabajos/*/portada.png
+!juego/taller/trabajos/*/trabajo.json
 juego/taller/trabajos/*/piezas/*
 !juego/taller/trabajos/*/piezas/*.png
 juego/taller/trabajos/*/voz/*
