@@ -81,8 +81,8 @@ function RespuestasEstudiante({ actividad, estudiante }: { actividad: string; es
   </section>
 }
 
-function EstudiantesActividad({ actividad, curso, encabezado }: { actividad: ActividadResultado; curso: string; encabezado: Ref<HTMLHeadingElement> }) {
-  const [retirada, establecerRetirada] = useState(!!actividad.retirada)
+function EstudiantesActividad({ actividad, curso, encabezado, alRetirar }: { actividad: ActividadResultado; curso: string; encabezado: Ref<HTMLHeadingElement>; alRetirar: () => void }) {
+  const retirada = actividad.retirada === true
   const [retirando, establecerRetirando] = useState(false)
   const [asignando, establecerAsignando] = useState(false)
   const [estudiantes, establecerEstudiantes] = useState<EstudianteResultado[] | null>(null)
@@ -100,7 +100,7 @@ function EstudiantesActividad({ actividad, curso, encabezado }: { actividad: Act
   async function retirar() {
     if (retirando || retirada || !window.confirm('¿Retirar esta actividad? Ya no se podrá abrir ni retomar. Los resultados se conservan.')) return
     establecerRetirando(true); establecerError('')
-    try { await retirarActividad(actividad.id); establecerRetirada(true); establecerAsignando(false) }
+    try { await retirarActividad(actividad.id); establecerAsignando(false); alRetirar() }
     catch (fallo) { establecerError(mensajeDocente(fallo, 'No pudimos retirar la actividad.')) }
     finally { establecerRetirando(false) }
   }
@@ -175,10 +175,13 @@ function ListaActividades({ actividades, abrir, nombreCurso }: { actividades: Ac
 export function ResultadosDocente({ activo, nombreCurso = () => 'Tu clase' }: { activo: boolean; nombreCurso?: (id: string) => string }) {
   const [actividades, establecerActividades] = useState<ActividadResultado[] | null>(null)
   const [elegida, establecerElegida] = useState<ActividadResultado | null>(null)
+  const [verRetiradas, establecerVerRetiradas] = useState(false)
   const [enVivo, establecerEnVivo] = useState(false)
   const [error, establecerError] = useState('')
   const [recarga, establecerRecarga] = useState(0)
   const curso = elegida?.curso_id ? nombreCurso(elegida.curso_id) : 'Tu clase'
+  const hayRetiradas = actividades?.some((actividad) => actividad.retirada)
+  const visibles = actividades?.filter((actividad) => verRetiradas || !actividad.retirada) ?? []
   // Al volver a la lista, el foco regresa al botón del juego que se abrió.
   const volverA = useRef<string | null>(null)
   const lista = useRef<HTMLDivElement>(null)
@@ -198,7 +201,11 @@ export function ResultadosDocente({ activo, nombreCurso = () => 'Tu clase' }: { 
     <CabeceraDocente icono="check" color="c-verde" titulo="Resultados" descripcion="Sigue el avance de tu clase y consulta sus respuestas." />
     {error ? <MensajeDocente titulo="No pudimos abrir los resultados" error><p>{error}</p><button type="button" className="secundario" onClick={() => establecerRecarga(n => n + 1)}>Volver a intentar</button></MensajeDocente>
       : actividades === null ? <CargandoDocente texto="Buscando las actividades de tus secciones…" /> : !actividades.length ? <MensajeDocente titulo="Aún no hay actividades enviadas"><p>Cuando envíes un juego a tu clase, podrás consultar aquí sus resultados.</p></MensajeDocente>
-        : !elegida ? <div ref={lista}><ListaActividades actividades={actividades} nombreCurso={nombreCurso} abrir={(actividad) => { volverA.current = actividad.id; establecerEnVivo(false); establecerElegida(actividad) }} /></div>
+        : !elegida ? <div ref={lista}>
+          {hayRetiradas && <div className="doc-herramientas"><button type="button" className="secundario" aria-expanded={verRetiradas} onClick={() => establecerVerRetiradas(valor => !valor)}>{verRetiradas ? 'Ocultar retiradas' : 'Ver actividades retiradas'}</button></div>}
+          {!visibles.length ? <MensajeDocente titulo="Aún no hay actividades activas"><p>Puedes consultar el historial con «Ver actividades retiradas».</p></MensajeDocente>
+            : <ListaActividades actividades={visibles} nombreCurso={nombreCurso} abrir={(actividad) => { volverA.current = actividad.id; establecerEnVivo(false); establecerElegida(actividad) }} />}
+        </div>
         : <>
           <div className="doc-herramientas doc-resultado-selector">
             <button type="button" className="secundario doc-volver" onClick={() => establecerElegida(null)}><IconoDocente nombre="atras" />Ver todos los juegos</button>
@@ -212,7 +219,12 @@ export function ResultadosDocente({ activo, nombreCurso = () => 'Tu clase' }: { 
               {elegida.retirada && <span className="doc-estado doc-actividad-retirada">Retirada</span>}
             </CabeceraActividad>
             <EnVivoActividad key={elegida.id} actividad={elegida} />
-          </> : <EstudiantesActividad key={elegida.id + '/' + recarga} actividad={elegida} curso={curso} encabezado={encabezadoActividad} />)}
+          </> : <EstudiantesActividad key={elegida.id + '/' + recarga} actividad={elegida} curso={curso} encabezado={encabezadoActividad} alRetirar={() => {
+            const retirada = { ...elegida, retirada: true }
+            establecerElegida(retirada)
+            establecerActividades(anteriores => anteriores?.map(actividad => actividad.id === retirada.id ? retirada : actividad) ?? null)
+            establecerVerRetiradas(false)
+          }} />)}
         </>}
   </section>
 }

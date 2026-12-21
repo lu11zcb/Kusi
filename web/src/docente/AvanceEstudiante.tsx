@@ -9,6 +9,7 @@ import { IconoDocente } from './IconoDocente'
 import { PartidasEstudiante } from './ResultadosDocente'
 import { mensajeDocente } from './trabajosDocente'
 import './ranking.css'
+import { RetosDeSeccion } from './RetosDeSeccion'
 
 const estados: Record<EstadoResultado, string> = { sin_iniciar: 'Sin iniciar', en_curso: 'En curso', completada: 'Completado' }
 const totales = [
@@ -84,6 +85,7 @@ export function RankingSeccion({ seccion, nombres, volver, verAvance }: { seccio
         })}</tbody>
       </table></div>
     </div>
+    <RetosDeSeccion key={seccion.id} seccion={seccion.id} nombres={nombres} />
   </section>
 }
 

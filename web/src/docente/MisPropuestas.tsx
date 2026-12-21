@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SelectorDesplegable } from '../componentes/SelectorDesplegable'
 import { consultarSolicitud, eliminarSolicitud } from '../servicios/propuestas'
 import type { ContextosPropuestas, SolicitudPropuesta } from '../servicios/propuestas'
+import { retirarActividad } from '../servicios/resultados'
 import { CabeceraDocente, CargandoDocente, IconoCurso, MensajeDocente } from './ElementosDocente'
 import { normalizarBusqueda, tituloDelJuego } from './utilidadesDocente'
 import { IconoDocente } from './IconoDocente'
@@ -10,18 +11,21 @@ import { cargarTrabajos, estadoTrabajo, mensajeDocente } from './trabajosDocente
 import type { TrabajoDocente } from './trabajosDocente'
 
 const filtros = [{ id: '', nombre: 'Todos' }, { id: 'revisar', nombre: 'Por revisar' }, { id: 'preparando', nombre: 'En preparación' }, { id: 'probar', nombre: 'Para probar' }, { id: 'enviado', nombre: 'Enviados' }, { id: 'retomar', nombre: 'Por terminar' }]
-function ConfirmarEliminacion({ solicitud, ocupado, cancelar, confirmar }: { solicitud: SolicitudPropuesta; ocupado: boolean; cancelar: () => void; confirmar: () => void }) {
+function ConfirmarEliminacion({ trabajo, ocupado, cancelar, confirmar }: { trabajo: TrabajoDocente; ocupado: boolean; cancelar: () => void; confirmar: () => void }) {
   const dialogo = useRef<HTMLDialogElement>(null)
   useEffect(() => { dialogo.current?.showModal() }, [])
+  const retirar = trabajo.enviadoAlgunaVez
+  const titulo = tituloDelJuego(trabajo.solicitud)
   return <dialog ref={dialogo} className="doc-dialogo" aria-labelledby="titulo-eliminar-juego" onCancel={(e) => { e.preventDefault(); if (!ocupado) cancelar() }}>
-    <h2 id="titulo-eliminar-juego">¿Eliminar este juego?</h2><p>Eliminarás «{tituloDelJuego(solicitud)}», su idea y los juegos que preparaste con ella. También dejará de aparecer en la app de tu clase. No se puede recuperar.</p>
-    <div className="acciones"><button type="button" className="secundario" autoFocus disabled={ocupado} onClick={cancelar}>Conservar mi juego</button><button type="button" className="doc-eliminar" disabled={ocupado} onClick={confirmar}>{ocupado ? 'Eliminando…' : 'Eliminar juego'}</button></div>
+    <h2 id="titulo-eliminar-juego">{retirar ? '¿Retirar esta actividad?' : '¿Eliminar este juego?'}</h2>
+    <p>{retirar ? '«' + titulo + '» saldrá de Mis juegos y de la app de tu clase. Podrás consultar su historial en Resultados.' : 'Eliminarás «' + titulo + '», su idea y los juegos que preparaste con ella. No se puede recuperar.'}</p>
+    <div className="acciones"><button type="button" className="secundario" autoFocus disabled={ocupado} onClick={cancelar}>Conservar mi juego</button><button type="button" className="doc-eliminar" disabled={ocupado} onClick={confirmar}>{retirar ? (ocupado ? 'Retirando…' : 'Retirar actividad') : (ocupado ? 'Eliminando…' : 'Eliminar juego')}</button></div>
   </dialog>
 }
 export function MisPropuestas({ contextos, crear, alOcupar, activo, abrirId }: { contextos: ContextosPropuestas | null; crear: () => void; alOcupar: (valor: boolean) => void; activo: boolean; abrirId?: string | null }) {
   const [trabajos, establecerTrabajos] = useState<TrabajoDocente[] | null>(null)
   const [actual, establecerActual] = useState<SolicitudPropuesta | null>(null)
-  const [porEliminar, establecerPorEliminar] = useState<SolicitudPropuesta | null>(null)
+  const [porEliminar, establecerPorEliminar] = useState<TrabajoDocente | null>(null)
   const [error, establecerError] = useState('')
   const [ocupado, establecerOcupado] = useState(false)
   const [buscar, establecerBuscar] = useState('')
@@ -55,9 +59,15 @@ export function MisPropuestas({ contextos, crear, alOcupar, activo, abrirId }: {
   function volver() { establecerActual(null); establecerRecarga((n) => n + 1); requestAnimationFrame(() => lista.current?.focus()) }
   async function eliminar() {
     if (!porEliminar || bloqueo.current) return
+    const id = porEliminar.solicitud.id_solicitud
     bloqueo.current = true; ocupar(true); establecerError('')
-    try { await eliminarSolicitud(porEliminar.id_solicitud); establecerTrabajos((anteriores) => anteriores?.filter((item) => item.solicitud.id_solicitud !== porEliminar.id_solicitud) ?? null); establecerPorEliminar(null); establecerRecarga((n) => n + 1); requestAnimationFrame(() => lista.current?.focus()) }
-    catch (fallo) { establecerPorEliminar(null); establecerError(mensajeDocente(fallo, 'No pudimos confirmar que se eliminó. Vuelve a cargar tus juegos antes de intentarlo otra vez.')) }
+    try {
+      if (porEliminar.enviadoAlgunaVez) await retirarActividad(id)
+      else await eliminarSolicitud(id)
+      establecerTrabajos((anteriores) => anteriores?.filter((item) => item.solicitud.id_solicitud !== id) ?? null)
+      establecerPorEliminar(null); establecerRecarga((n) => n + 1); requestAnimationFrame(() => lista.current?.focus())
+    }
+    catch (fallo) { establecerPorEliminar(null); establecerError(mensajeDocente(fallo, 'No pudimos confirmar el cambio. Vuelve a cargar tus juegos antes de intentarlo otra vez.')) }
     finally { bloqueo.current = false; ocupar(false) }
   }
   return <section id="mis-propuestas" className="doc-pagina" aria-label="Mis juegos">
@@ -72,12 +82,12 @@ export function MisPropuestas({ contextos, crear, alOcupar, activo, abrirId }: {
         <div className="doc-filtros-estado" role="group" aria-label="Filtrar mis juegos">{filtros.map((f) => <button type="button" className="secundario" key={f.id} aria-pressed={estado === f.id} onClick={() => establecerEstado(f.id)}>{f.nombre}<span>{(trabajos ?? []).filter((s) => !f.id || estadoTrabajo(s).clave === f.id).length}</span></button>)}</div>
         <p className="doc-resultados" role="status">{visibles.length} {visibles.length === 1 ? 'juego' : 'juegos'}{buscar || estado || curso ? ' en esta búsqueda' : ''}</p>
         {!visibles.length && <MensajeDocente titulo="No hay juegos con estos filtros"><p>Prueba otro tema, curso o estado.</p><button className="secundario" type="button" onClick={() => { establecerBuscar(''); establecerCurso(''); establecerEstado('') }}>Mostrar todos mis juegos</button></MensajeDocente>}
-        <ul className="doc-propuestas">{visibles.map((trabajo) => { const s = trabajo.solicitud; const situacion = estadoTrabajo(trabajo); return <li key={s.id_solicitud}>
+        <ul className="doc-propuestas">{visibles.map((trabajo) => { const s = trabajo.solicitud; const situacion = estadoTrabajo(trabajo); const quitar = trabajo.enviadoAlgunaVez ? 'Retirar' : 'Eliminar'; return <li key={s.id_solicitud}>
           <div className="doc-juego-ficha"><IconoCurso nombre={nombreCurso(s.curso_id)} /><div className="doc-propuesta-datos"><h2>{tituloDelJuego(s)}</h2><p>{nombreCurso(s.curso_id)}{seccionDe(s) ? ' · Sección ' + seccionDe(s) : ''}</p></div><span className={'doc-estado doc-estado-' + situacion.clave}>{situacion.etiqueta}</span></div>
-          <div className="doc-juego-acciones"><button type="button" className="doc-eliminar secundario" disabled={ocupado} onClick={() => establecerPorEliminar(s)} aria-label={'Eliminar ' + tituloDelJuego(s)}>Eliminar</button><button type="button" disabled={ocupado} onClick={() => establecerActual(s)}>{situacion.accion}<IconoDocente nombre="flecha" /></button></div>
+          <div className="doc-juego-acciones"><button type="button" className="doc-eliminar secundario" disabled={ocupado || trabajo.sinConfirmar} onClick={() => establecerPorEliminar(trabajo)} aria-label={quitar + ' ' + tituloDelJuego(s)}>{quitar}</button><button type="button" disabled={ocupado} onClick={() => establecerActual(s)}>{situacion.accion}<IconoDocente nombre="flecha" /></button></div>
         </li> })}</ul>
       </>}
     </div>}
-    {porEliminar && <ConfirmarEliminacion solicitud={porEliminar} ocupado={ocupado} cancelar={() => establecerPorEliminar(null)} confirmar={() => void eliminar()} />}
+    {porEliminar && <ConfirmarEliminacion trabajo={porEliminar} ocupado={ocupado} cancelar={() => establecerPorEliminar(null)} confirmar={() => void eliminar()} />}
   </section>
 }

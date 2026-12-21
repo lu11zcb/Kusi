@@ -2,6 +2,7 @@ import { avisoFueraDelGrado, listarSolicitudes } from '../servicios/propuestas'
 import type { SolicitudPropuesta } from '../servicios/propuestas'
 import { listarGeneraciones } from '../servicios/generaciones'
 import type { ResumenGeneracion } from '../servicios/generaciones'
+import { actividadesResultados } from '../servicios/resultados'
 
 export type TrabajoDocente = { solicitud: SolicitudPropuesta; juego: ResumenGeneracion | null; sinConfirmar: boolean; preparadoAlgunaVez?: boolean; enviadoAlgunaVez?: boolean }
 export type EstadoTrabajo = 'revisar' | 'preparando' | 'probar' | 'enviado' | 'retomar'
@@ -21,8 +22,9 @@ export function estadoTrabajo({ solicitud, juego, sinConfirmar }: TrabajoDocente
 }
 
 export async function cargarTrabajos(): Promise<TrabajoDocente[]> {
-  const solicitudes = await listarSolicitudes()
-  return Promise.all(solicitudes.map(async (solicitud) => {
+  const [solicitudes, actividades] = await Promise.all([listarSolicitudes(), actividadesResultados()])
+  const retiradas = new Set(actividades.filter((actividad) => actividad.retirada).map((actividad) => actividad.id))
+  return Promise.all(solicitudes.filter((solicitud) => !retiradas.has(solicitud.id_solicitud)).map(async (solicitud) => {
     if (!solicitud.propuesta) return { solicitud, juego: null, sinConfirmar: false }
     try {
       const juegos = await listarGeneraciones(solicitud.id_solicitud)

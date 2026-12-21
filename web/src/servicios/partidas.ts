@@ -7,10 +7,12 @@ const objeto = (dato: unknown): dato is Record<string, unknown> => !!dato && typ
 export function avisoValido(dato: unknown): dato is AvisoPartida {
   if (!objeto(dato) || typeof dato.partida !== 'string' || !/^[A-Za-z0-9-]{1,120}$/.test(dato.partida)
     || !Number.isSafeInteger(dato.orden) || Number(dato.orden) < 1 || Number(dato.orden) > 100000
-    || typeof dato.tipo !== 'string' || !['listo', 'inicio', 'accion', 'ayuda', 'reto_completado', 'fin', 'fallo'].includes(dato.tipo)
+    || typeof dato.tipo !== 'string' || !['listo', 'inicio', 'accion', 'ayuda', 'reto_completado', 'fin', 'fallo', 'incidencia'].includes(dato.tipo)
     || typeof dato.momento !== 'string' || !Number.isFinite(Date.parse(dato.momento)) || JSON.stringify(dato).length > 8192) return false
   if ((dato.nivel !== undefined || ['ayuda', 'reto_completado'].includes(dato.tipo))
     && (!Number.isSafeInteger(dato.nivel) || Number(dato.nivel) < 1 || Number(dato.nivel) > 5)) return false
+  if (dato.tipo === 'incidencia' && (typeof dato.detalle !== 'string' || !dato.detalle.trim()
+    || dato.detalle.length > 500 || 'correcto' in dato || 'respuesta' in dato)) return false
   return !('ayuda' in dato || dato.tipo === 'ayuda') || (Number.isSafeInteger(dato.ayuda) && Number(dato.ayuda) >= 1 && Number(dato.ayuda) <= 2)
 }
 export function avisoDelIframe(evento: Pick<MessageEvent, 'source' | 'origin' | 'data'>, ventana: Window | null, origen: string): AvisoPartida | null {

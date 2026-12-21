@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { cargarModulo } from './cargar-modulo.mjs'
-const { estadoTrabajo } = await import(await cargarModulo(new URL('../src/docente/trabajosDocente.ts', import.meta.url)))
+const { cargarTrabajos, estadoTrabajo } = await import(await cargarModulo(new URL('../src/docente/trabajosDocente.ts', import.meta.url)))
 const { CambiosPropuesta } = await import(await cargarModulo(new URL('../src/docente/cambiosPropuesta.ts', import.meta.url)))
 const solicitud = { id_solicitud: 'prueba', estado: 'generada', propuesta: { version: 1, estado_revision: 'aprobada' } }
 
@@ -15,6 +15,20 @@ test('los estados de Mis juegos distinguen aprobar, preparar, probar y enviar', 
   assert.equal(estadoTrabajo(trabajo('lista', true)).clave, 'enviado')
   assert.equal(estadoTrabajo({ ...trabajo('lista', true), solicitud: { ...solicitud, propuesta: { estado_revision: 'pendiente' } } }).clave, 'revisar')
   assert.equal(estadoTrabajo({ ...trabajo(null), sinConfirmar: true }).etiqueta, 'Por consultar')
+})
+
+test('Mis juegos omite una actividad retirada y conserva las otras propuestas', async (t) => {
+  const retirada = '00000000-0000-4000-8000-000000000001'
+  const borrador = '00000000-0000-4000-8000-000000000002'
+  t.mock.method(globalThis, 'fetch', async (ruta) => {
+    if (ruta === '/api/edu/propuestas/solicitudes/') return Response.json({ solicitudes: [
+      { id_solicitud: retirada, estado: 'generada', propuesta: null },
+      { id_solicitud: borrador, estado: 'generando', propuesta: null },
+    ] })
+    assert.equal(ruta, '/api/edu/resultados/actividades/')
+    return Response.json({ actividades: [{ id: retirada, titulo: 'Juego de ejemplo', seccion: '1.º A', retirada: true }] })
+  })
+  assert.deepEqual((await cargarTrabajos()).map((trabajo) => trabajo.solicitud.id_solicitud), [borrador])
 })
 
 test('el chat recupera un cambio guardado tras perder la respuesta sin crear otro', async () => {

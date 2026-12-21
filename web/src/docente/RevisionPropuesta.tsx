@@ -35,6 +35,10 @@ function TemaFueraDelGrado({ aviso, alElegirTema }: { aviso: AvisoFueraDelGrado;
 }
 type Propiedades = { solicitud: SolicitudPropuesta; alCambiar: (solicitud: SolicitudPropuesta) => void; alOcupar?: (ocupado: boolean) => void; activo?: boolean; seccion?: string; alElegirTema?: (tema: string) => void }
 
+const fechaDePropuesta = new Intl.DateTimeFormat('es-PE', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima',
+})
+
 export function RevisionPropuesta({ solicitud: actual, alCambiar, alOcupar, activo = true, seccion, alElegirTema }: Propiedades) {
   const id = useId()
   const titulo = useRef<HTMLHeadingElement>(null)
@@ -43,7 +47,7 @@ export function RevisionPropuesta({ solicitud: actual, alCambiar, alOcupar, acti
   const cambios = useRef(new CambiosPropuesta())
   const alCambiarActual = useRef(alCambiar)
   useEffect(() => { alCambiarActual.current = alCambiar })
-  const [mensajes, establecerMensajes] = useState<Propuesta[]>([])
+  const [historial, establecerHistorial] = useState<{ solicitud: string; versiones: Propuesta[] }>()
   const [observaciones, establecerObservaciones] = useState('')
   const [error, establecerError] = useState('')
   const [aviso, establecerAviso] = useState('')
@@ -51,6 +55,8 @@ export function RevisionPropuesta({ solicitud: actual, alCambiar, alOcupar, acti
   const [chatConsultado, establecerChatConsultado] = useState(false)
   const [recargaChat, establecerRecargaChat] = useState(0)
   const propuesta = actual.propuesta
+  const versiones = historial?.solicitud === actual.id_solicitud ? historial.versiones : []
+  const mensajes = versiones.filter((item) => item.observaciones).reverse()
   const fueraDelGrado = avisoFueraDelGrado(actual)
   const version = propuesta?.version ?? 0
   const juego = useJuegoDocente(actual, activo, alCambiar, alOcupar)
@@ -64,10 +70,15 @@ export function RevisionPropuesta({ solicitud: actual, alCambiar, alOcupar, acti
   useEffect(() => {
     if (!activo || !version) return
     let vigente = true
-    // Las observaciones ya persistidas reconstruyen la conversación al volver.
-    // Se omiten números, fechas y copias de las propuestas anteriores.
+    // Una lectura alimenta tanto la conversación como el historial de la idea.
     listarVersiones(actual.id_solicitud).then((lista) => {
-      if (vigente) { establecerMensajes(lista.filter((item) => item.observaciones).reverse()); establecerChatConsultado(true) }
+      if (vigente) {
+        establecerHistorial({ solicitud: actual.id_solicitud, versiones: [...lista].sort(
+          (a, b) => (Date.parse(b.creado_en ?? '') || 0) - (Date.parse(a.creado_en ?? '') || 0)
+            || (b.version ?? 0) - (a.version ?? 0),
+        ) })
+        establecerChatConsultado(true)
+      }
     }).catch(() => { if (vigente) establecerChatConsultado(false) })
     return () => { vigente = false }
   }, [actual.id_solicitud, version, activo, recargaChat])
@@ -134,6 +145,17 @@ export function RevisionPropuesta({ solicitud: actual, alCambiar, alOcupar, acti
           <button type="submit" disabled={bloqueada || !chatConsultado || !observaciones.trim()}><IconoDocente nombre="flecha" />{ocupado ? 'Preparando cambios…' : 'Pedir estos cambios'}</button>
         </form><p className="doc-ayuda">Los cambios se revisan antes de preparar el juego. Lo que ya enviaste a tu clase seguirá disponible hasta que envíes el juego actualizado.</p>
         {propuesta.estado_revision === 'pendiente' && <div className="doc-chat-opciones"><button type="button" className="doc-texto-boton secundario" disabled={bloqueada} onClick={() => void ejecutar(() => rechazarVersion(actual.id_solicitud, version), 'Puedes pedir otra idea o contarle a Kusi qué cambiar.')}>Esta idea no me convence</button></div>}
+        {versiones.length > 0 && <details>
+          <summary>Historial de la propuesta</summary>
+          <ol>{versiones.map((item) => {
+            const fecha = Date.parse(item.creado_en ?? '')
+            const autor = item.origen === 'docente' ? 'Docente' : 'Kusi'
+            return <li key={item.id}><details>
+              <summary>{autor}{Number.isFinite(fecha) && <> · <time dateTime={item.creado_en}>{fechaDePropuesta.format(fecha)}</time></>}</summary>
+              <ContenidoPropuesta propuesta={item} />
+            </details></li>
+          })}</ol>
+        </details>}
       </aside>
     </div>}
   </article>

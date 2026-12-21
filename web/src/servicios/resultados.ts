@@ -103,3 +103,27 @@ export async function rankingResultados(signal?: AbortSignal): Promise<SeccionRa
   return lista(await solicitar<unknown>(resultados + 'ranking/', { signal }), 'secciones', s => objeto(s) && texto(s.id) && texto(s.nombre)
     && Array.isArray(s.estudiantes) && s.estudiantes.every(e => objeto(e) && texto(e.id) && cantidad(e.puntos) && cantidad(e.completados))) as SeccionRanking[]
 }
+
+type RetoAmistoso = { id: string; titulo: string; clasificacion: { alias: string; puntos: number }[] }
+export type RetosAmistosos = {
+  actividades: { id: string; titulo: string }[]
+  participantes: string[]
+  retos: RetoAmistoso[]
+}
+const rutaRetos = (seccion: string) => resultados + 'secciones/' + encodeURIComponent(seccion) + '/retos/'
+
+export async function consultarRetos(seccion: string, signal?: AbortSignal): Promise<RetosAmistosos> {
+  const datos = await solicitar<unknown>(rutaRetos(seccion), { signal })
+  const actividad = (d: unknown) => objeto(d) && texto(d.id) && texto(d.titulo)
+  return {
+    actividades: lista(datos, 'actividades', actividad) as RetosAmistosos['actividades'],
+    participantes: lista(datos, 'participantes', texto) as string[],
+    retos: lista(datos, 'retos', d => objeto(d) && actividad(d) && Array.isArray(d.clasificacion)
+      && d.clasificacion.every(p => objeto(p) && texto(p.alias) && cantidad(p.puntos))) as RetoAmistoso[],
+  }
+}
+
+export async function crearReto(seccion: string, titulo: string, actividades: string[], participantes: string[]): Promise<void> {
+  const respuesta = await enviar<unknown>(rutaRetos(seccion), { titulo, actividades, participantes })
+  if (!objeto(respuesta) || !texto(respuesta.id)) throw new ErrorApi('No pudimos confirmar que se guardó el reto.', 502)
+}
