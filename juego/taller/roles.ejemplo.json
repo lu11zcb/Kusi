@@ -1,0 +1,117 @@
+{
+  "supervisor": {
+    "programa": "codex",
+    "carpeta": "{temporal}",
+    "argumentos": [
+      "exec",
+      "--enable",
+      "multi_agent_v2",
+      "--skip-git-repo-check",
+      "--ignore-user-config",
+      "-m",
+      "gpt-6.2-sol",
+      "--approve-for-me",
+      "-C",
+      "{temporal}",
+      "--add-dir",
+      "{carpeta}",
+      "--json",
+      "-c",
+      "developer_instructions={instrucciones}",
+      "-c",
+      "model_reasoning_effort=high",
+      "-c",
+      "agents.revisor.config_file=\"{juego}/taller/.local/revisor.toml\"",
+      "-c",
+      "agents.revisor.description=\"Prueba el juego, contrasta el contenido con una fuente independiente y registra la revisión visual de las piezas.\"",
+      "{pedido}\nCuando el juego esté jugable, usa el subagente revisor y espera su informe. Dale la carpeta y la URL del trabajo. Nunca abras .env ni archivos de credenciales. Conserva la revisión independiente del programador.\nLos scripts del taller que arrancan otros roles necesitan ejecutarse mediante revisión automática. Para node taller/programar.mjs, node taller/dibujar.mjs y node taller/dibujar_varias.mjs, usa la ruta absoluta, el comando exacto, sandbox_permissions=require_escalated y una justificación breve. Cada rol inicia su propio aislamiento. Espera la respuesta antes de seguir y respeta cualquier negativa de aprobación."
+    ]
+  },
+  "programador": {
+    "programa": "codex",
+    "carpeta": "{temporal}",
+    "argumentos": [
+      "exec",
+      "--skip-git-repo-check",
+      "--ignore-user-config",
+      "-m",
+      "gpt-6.2-sol",
+      "-c",
+      "model_reasoning_effort=xhigh",
+      "--approve-for-me",
+      "-C",
+      "{temporal}",
+      "--add-dir",
+      "{carpeta}",
+      "-c",
+      "developer_instructions={instrucciones}",
+      "--json",
+      "{pedido}"
+    ],
+    "silencio_seg": 600
+  },
+  "dibujante": {
+    "programa": "codex",
+    "carpeta": "{temporal}",
+    "argumentos": [
+      "exec",
+      "--skip-git-repo-check",
+      "-s",
+      "workspace-write",
+      "-C",
+      "{temporal}",
+      "-m",
+      "gpt-6.2-sol",
+      "-c",
+      "model_reasoning_effort=high",
+      "{pedido}"
+    ],
+    "costo_por_imagen_usd": null
+  },
+  "proponedor": {
+    "programa": "codex",
+    "carpeta": "{temporal}",
+    "argumentos": [
+      "exec",
+      "--skip-git-repo-check",
+      "--ignore-user-config",
+      "--ephemeral",
+      "-m",
+      "gpt-6.2-sol",
+      "--approve-for-me",
+      "-C",
+      "{temporal}",
+      "--add-dir",
+      "{carpeta}",
+      "--json",
+      "-c",
+      "developer_instructions={instrucciones}",
+      "-c",
+      "model_reasoning_effort=medium",
+      "-c",
+      "web_search=\"live\"",
+      "{pedido}\nTrabaja solo en la carpeta asignada. Usa el contexto curricular que te da el trabajador y comprueba las fuentes si hace falta. Nunca abras .env ni archivos de credenciales."
+    ]
+  },
+  "sabio": {
+    "programa": "codex",
+    "carpeta": "{temporal}",
+    "argumentos": [
+      "-a",
+      "never",
+      "exec",
+      "--skip-git-repo-check",
+      "--ignore-user-config",
+      "--ignore-rules",
+      "--ephemeral",
+      "--sandbox",
+      "read-only",
+      "-c",
+      "web_search=\"disabled\"",
+      "-c",
+      "developer_instructions={instrucciones}",
+      "--json",
+      "{pedido}"
+    ]
+  }
+}

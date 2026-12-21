@@ -247,16 +247,23 @@ si no está encendido.
   `GROQ_API_KEY` en `.env` (Groq da claves gratis). Para cualquier otro modelo,
   en la nube o en tu computadora (por ejemplo, con Ollama o LM Studio), pon
   `IA_URL`, `IA_CLAVE` e `IA_MODELO`.
-- **Taller:** crea `juego/taller/roles.local.json` con el programa de cada rol
-  (un agente de IA de línea de comandos, con tu suscripción o con una clave de
-  API) y enciende el taller. Para probar juegos en el taller, instala también
-  Chromium: `cd juego && npx playwright install chromium`.
+- **Taller:** desde `juego/`, copia el ejemplo de roles, prepara al revisor e
+  instala Chromium (el revisor prueba los juegos en él). Luego enciende el
+  taller. El ejemplo usa Codex CLI; puedes cambiar el programa o el modelo de
+  cada rol, y usarlo con tu suscripción o con una clave de API.
+
+  ```bash
+  cd juego
+  cp taller/roles.ejemplo.json taller/roles.local.json
+  node taller/preparar_revisor.mjs
+  npx playwright install chromium
+  ```
 - **Solo con la IA directa** (sin taller): pon `PROPUESTAS_POR=ia` en `.env`.
   Así funcionan las propuestas, los laberintos y Kusi Sabio (que responde con
   la IA directa después de esperar 20 segundos al taller). Los juegos nuevos
   sí necesitan el taller.
 
-Los pasos, las variables y un ejemplo del archivo de roles están en
+Los pasos, las variables y cómo adaptar el archivo de roles están en
 [docs/IA.md](docs/IA.md). Reinicia Spring y el taller después de cambiar
 `.env` o los roles: los leen al arrancar.
 

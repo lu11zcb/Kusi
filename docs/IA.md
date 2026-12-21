@@ -122,8 +122,14 @@ su procedencia y sus etapas. Más detalle en
    `.env`. Spring y el taller usan esa clave en el encabezado `X-Taller-Clave`.
 2. Instala el programa de agente que vayas a usar e inicia sesión en él, o
    configura su clave de API.
-3. Crea `juego/taller/roles.local.json` con el programa de cada rol (ver
-   abajo). Ese archivo no se sube.
+3. Desde `juego/`, copia el ejemplo de roles y prepara al revisor (ver
+   abajo). `roles.local.json` y `taller/.local/` no se suben.
+
+```bash
+cp taller/roles.ejemplo.json taller/roles.local.json
+node taller/preparar_revisor.mjs
+```
+
 4. Con Spring encendido, desde `juego/`:
 
 ```bash
@@ -171,6 +177,24 @@ corrigieron.
 nombra a ningún programa: sirve cualquier agente de línea de comandos que
 reciba el pedido como argumento y responda en la consola con un resumen JSON o
 con eventos JSON por línea.
+
+**El ejemplo listo para copiar:**
+[juego/taller/roles.ejemplo.json](../juego/taller/roles.ejemplo.json) tiene
+los cinco roles configurados con Codex CLI y el modelo `gpt-6.2-sol`:
+
+- Cada rol trabaja sin pedir permiso, solo en la carpeta de su trabajo y con
+  sus instrucciones.
+- El supervisor llama al revisor como subagente. El revisor se define en
+  `taller/.local/revisor.toml`, que crea
+  `node taller/preparar_revisor.mjs` a partir de
+  [agentes/revisor.md](../juego/taller/agentes/revisor.md). Ese script acepta
+  `--modelo`, `--esfuerzo` y `--forzar`; vuelve a correrlo si cambian las
+  instrucciones del revisor.
+- El proponedor puede buscar en internet; el sabio solo puede leer.
+
+Para usar otro modelo, cambia el valor que va después de `-m` (y el
+`--modelo` del revisor). Para usar otro programa, cambia `programa` y
+`argumentos` según su documentación, conservando los marcadores.
 
 Cada rol tiene esta forma:
 
