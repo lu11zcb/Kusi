@@ -15,7 +15,7 @@ export function crearRegla(reto) {
 // Esta función se llama al entrar al centro de una casilla, no en cada cuadro.
 // Un error conserva el objeto en su lugar; la escena solo anima ese dibujo y
 // muestra la pista indicada. La segunda ayuda se mantiene en errores posteriores.
-export function comerEnCasilla(estado, regla, fila, columna) {
+export function comerEnCasilla(estado, regla, fila, columna, permitirError = true) {
   if (estado.completada) return null
 
   const indice = estado.objetos.findIndex((objeto) =>
@@ -27,6 +27,7 @@ export function comerEnCasilla(estado, regla, fila, columna) {
     ? objeto.tipo === regla.secuencia[estado.recogidos]
     : CLASES_LABERINTO[regla.clase].includes(objeto.tipo)
 
+  if (!correcto && !permitirError) return null
   if (correcto) {
     objeto.recogido = true
     estado.recogidos += 1

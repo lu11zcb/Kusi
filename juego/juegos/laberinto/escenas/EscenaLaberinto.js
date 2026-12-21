@@ -31,7 +31,7 @@ import { CapturaLaberinto } from '../efectos/CapturaLaberinto.js'
 import { VidaChacra } from '../efectos/VidaChacra.js'
 import { PortalVivo } from '../efectos/PortalVivo.js'
 import { crearPatio } from '../dibujos/patioChacra.js'
-import { leerSilencio, guardarSilencio } from '../../../kit/reproductor/efectos/silencio.js'
+import { leerSilencio, guardarSilencio, observarSilencio } from '../../../kit/reproductor/efectos/silencio.js'
 import { crearBotonSonido, BOTON_SONIDO } from '../../../kit/reproductor/interfaz/BotonSonido.js'
 import { crearAmbienteLaberinto, ajustarAmbienteLaberinto, cachearAdobes } from '../dibujos/ambienteLaberinto.js'
 import { repartirMuros, tituloDeBarra } from '../logica/presentacionLaberinto.js'
@@ -108,6 +108,7 @@ export class EscenaLaberinto extends Phaser.Scene {
     this.mensajeCierre = ''
     this.mano = null
     this.modoControl = 'teclado'
+    this.casillaPendiente = null
   }
 
   create() {
@@ -123,6 +124,10 @@ export class EscenaLaberinto extends Phaser.Scene {
     this.crearGuia()
     this.crearPersonajes()
     this.crearVida()
+    this.events.once('shutdown', observarSilencio((silenciado) => {
+      this.sonidos.establecerSilencio(silenciado)
+      this.botones.altavoz?.mostrar(silenciado)
+    }))
     this.crearControles()
     this.exponerParaPruebas()
     const primerAviso = avisarPartida(this.partida, 'listo', { familia: 'laberinto', nivel: this.indiceNivel + 1 })
@@ -465,9 +470,7 @@ export class EscenaLaberinto extends Phaser.Scene {
   // El altavoz apaga todos los sonidos de golpe, también el que esté sonando, y
   // vuelve a encenderlos; la elección se guarda para los niveles siguientes.
   alternarSonido() {
-    const silenciado = this.sonidos.cambiarSilencio()
-    guardarSilencio(silenciado)
-    this.botones.altavoz.mostrar(silenciado)
+    guardarSilencio(!leerSilencio())
   }
 
   ajustarBotonSonido() {
@@ -562,9 +565,8 @@ export class EscenaLaberinto extends Phaser.Scene {
     }
   }
 
-  procesarCasilla({ fila, columna }) {
-    // Joystick y flechas usan la misma regla al entrar en cada casilla.
-    const resultado = comerEnCasilla(this.regla, this.reto.regla, fila, columna)
+  procesarCasilla({ fila, columna }, permitirError = true) {
+    const resultado = comerEnCasilla(this.regla, this.reto.regla, fila, columna, permitirError)
     if (resultado) {
       avisarPartida(this.partida, 'accion', {
         nivel: this.indiceNivel + 1, objeto: resultado.objeto, correcto: resultado.correcto,
@@ -658,6 +660,7 @@ export class EscenaLaberinto extends Phaser.Scene {
 
   capturarCuy() {
     this.soltarJoystick()
+    this.casillaPendiente = null
     this.movimiento = crearMovimiento(this.reto.mapa)
     this.zorros.forEach(restablecerZorro)
     this.avisosPersecucion.forEach((aviso) => {
@@ -691,10 +694,19 @@ export class EscenaLaberinto extends Phaser.Scene {
       // La protección usa segundos reales; rapido acelera los desplazamientos,
       // pero no acorta los dos segundos para recuperarse después de una captura.
       this.segundosInvulnerable = Math.max(0, this.segundosInvulnerable - paso)
-      avanzarMovimiento(this.movimiento, this.reto.mapa, paso, CASILLAS_POR_SEGUNDO * this.multiplicador,
-        (casilla) => this.procesarCasilla(casilla))
+      avanzarMovimiento(this.movimiento, this.reto.mapa, paso, CASILLAS_POR_SEGUNDO * this.multiplicador, ({ fila, columna }) => {
+        // Con joystick las frutas correctas se recogen de paso. Una equivocada
+        // solo cuenta si el cuy acaba inmóvil en el centro de esa casilla.
+        this.casillaPendiente = this.modoControl === 'joystick' ? { fila, columna } : null
+        return this.procesarCasilla({ fila, columna }, this.casillaPendiente === null)
+      })
       // El zorro explora desde que aparece el nivel, aunque el niño esté quieto.
       if (this.terminada || this.cambiandoNivel) continue
+      if (this.casillaPendiente && !this.movimiento.moviendose) {
+        const casilla = this.casillaPendiente
+        this.casillaPendiente = null
+        this.procesarCasilla(casilla)
+      }
       for (const zorro of this.zorros) {
         avanzarZorro(zorro, this.reto.mapa, this.movimiento, paso,
           CASILLAS_POR_SEGUNDO * PROPORCION_VELOCIDAD_ZORRO * this.multiplicador)
