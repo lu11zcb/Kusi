@@ -251,9 +251,17 @@ cada pieza a mano, para enseñarle a la IA cómo debe quedar un juego terminado:
 
 [juego/taller/modelos.json](../juego/taller/modelos.json) los lista, y cada uno
 está en `juego/taller/trabajos/<id>/`: su código y sus pruebas en `juego/`, sus
-dibujos en `piezas/` y, si tiene, su portada. Cuando una propuesta coincide con
-uno, el taller reutiliza su código y sus dibujos, y la IA cambia solo el
-contenido. Las voces no se suben: sin ellas, el juego usa la voz del navegador.
+dibujos en `piezas/`, sus frases grabadas en `voz/`, su portada y su
+`trabajo.json` (la propuesta con la que se creó). Cuando una propuesta coincide
+con uno, el taller reutiliza su código y sus dibujos, y la IA cambia solo el
+contenido.
+
+**El atajo de los juegos modelo.** Si el tema pedido es justo el de un modelo
+(las vocales; el cuerpo humano o sus partes; los números o los colores en
+Inglés), el taller no usa la IA: entrega la propuesta de ese modelo y, cuando el
+docente la aprueba, una copia del juego con su código, sus dibujos y su voz. La
+copia se entrega cinco minutos después de tomar el encargo. Está en
+[atajo.js](../juego/taller/trabajador/atajo.js).
 Para abrir uno en el reproductor: `http://localhost:5174/?juego=<id>`.
 
 ## 4. Cómo funciona Kusi Sabio
@@ -295,9 +303,11 @@ ordenados en la base.
 
 El juego no habla en vivo: reproduce archivos de audio. El taller graba cada
 frase una sola vez con un modelo de voz local y una muestra de la voz de Kusi.
-El entorno del modelo (`juego/taller/voz/.entorno/`) y la muestra
-(`juego/taller/voz/referencia/`) no se suben, porque la muestra es la voz de
-una persona real. Sin ellos, el juego usa la voz del navegador.
+Las frases ya grabadas de los juegos modelo sí están en el repositorio, en la
+carpeta `voz/` de cada uno, para que hablen apenas se clona el proyecto. El
+entorno del modelo (`juego/taller/voz/.entorno/`) y la muestra
+(`juego/taller/voz/referencia/`) no se suben. Sin ellos, los juegos nuevos usan
+la voz del navegador.
 
 ## 7. Privacidad
 

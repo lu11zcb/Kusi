@@ -141,6 +141,10 @@ biblioteca que crece con cada juego y reglas que el equipo fue escribiendo.
    entran a la biblioteca. Así, cada juego nuevo encuentra más piezas listas y
    hay menos que dibujar.
 
+Si el tema es justo el de un juego modelo (las vocales, el cuerpo humano, los
+números o los colores en Inglés), el taller toma un atajo sin IA: entrega la
+propuesta de ese modelo y, aprobada, una copia del juego con su voz.
+
 **Lo que la IA lee antes de trabajar**
 
 - **El kit** ([juego/kit/](juego/kit/README.md)): el código común de todos los
