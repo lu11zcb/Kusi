@@ -112,6 +112,21 @@ test('un guion de patrones y uno de clasificar cambian el juego: otra regla, otr
   expect((await avisosDelJuego(pagina)).map((aviso) => aviso.tipo)).toEqual(['listo', 'cargado', 'cargado'])
 })
 
+test('una fruta equivocada solo cuenta al detenerse encima con el joystick', async ({ page: pagina }) => {
+  await abrirSinGuion(pagina)
+  await mandar(pagina, { tipo: 'paquete', paquete: await leerFixture('laberinto-orden.json') })
+  await esperarJuego(pagina)
+
+  const pasada = await avanzarConJoystick(pagina, 'derecha', 6)
+  expect(pasada.regla).toMatchObject({ recogidos: 2, errores: 0 })
+  await avanzarConJoystick(pagina, 'izquierda', 2)
+  await avanzarConJoystick(pagina, 'abajo', 4)
+  const cruce = await avanzarConJoystick(pagina, 'derecha', 3)
+  expect(cruce.regla).toMatchObject({ recogidos: 2, errores: 0 })
+  const detenida = await avanzarConJoystick(pagina, 'izquierda', 1)
+  expect(detenida.regla).toMatchObject({ recogidos: 2, errores: 1 })
+})
+
 test('un nivel de verduras pide buscar verduras', async ({ page: pagina }) => {
   await escucharAvisos(pagina)
   await pagina.goto('/?paquete=mensaje&rapido=1&nivel=2')
@@ -153,6 +168,9 @@ test('un guion que no sirve se rechaza con su motivo y el siguiente guion bueno 
   expect(aviso.motivo).toContain('Nivel 1')
   expect(aviso.motivo).toContain('puerta')
   expect(await pagina.evaluate(() => window.kusi.listo)).toBe(false)
+  const incidencia = await pagina.evaluate(() => window.kusi.avisos.find((aviso) => aviso.tipo === 'incidencia'))
+  expect(incidencia).toMatchObject({ detalle: 'No se pudo preparar el juego.' })
+  expect(incidencia).not.toHaveProperty('correcto')
 
   await mandar(pagina, { tipo: 'paquete', paquete: await leerPaquete() })
   await esperarJuego(pagina)
@@ -161,6 +179,18 @@ test('un guion que no sirve se rechaza con su motivo y el siguiente guion bueno 
   await pagina.waitForFunction(() => window.__avisosDelJuego.filter((aviso) => aviso.tipo === 'error').length === 2)
   await mandar(pagina, { tipo: 'paquete', paquete: await leerPaquete() })
   await esperarJuego(pagina)
+})
+
+test('un dibujo que falta se registra como incidencia técnica', async ({ page: pagina }) => {
+  await abrirSinGuion(pagina)
+  await pagina.route('**/dibujos/objetos/fresa.png', ruta => ruta.fulfill({ status: 404 }))
+  await mandar(pagina, { tipo: 'paquete', paquete: await leerPaquete() })
+  await pagina.waitForFunction(() => window.__avisosDelJuego.some((aviso) => aviso.tipo === 'error'))
+  const avisos = await pagina.evaluate(() => window.kusi.avisos)
+  expect(avisos).toContainEqual(expect.objectContaining({
+    tipo: 'incidencia', detalle: expect.stringContaining('fresa'),
+  }))
+  expect(avisos.some((aviso) => aviso.correcto === false)).toBe(false)
 })
 
 test('solo hace caso a la página que contiene el juego, no a otra ventana', async ({ page: pagina }) => {

@@ -23,6 +23,9 @@ test('un guion llega como objeto o como texto JSON, y reiniciar no lleva nada mÃ
   assert.deepEqual(interpretarMensaje({ tipo: 'paquete', paquete: GUION }), { tipo: 'paquete', paquete: GUION })
   assert.deepEqual(interpretarMensaje({ tipo: 'paquete', paquete: JSON.stringify(GUION) }), { tipo: 'paquete', paquete: GUION })
   assert.deepEqual(interpretarMensaje({ tipo: 'reiniciar', sobra: 1 }), { tipo: 'reiniciar' })
+  assert.deepEqual(interpretarMensaje({ tipo: 'sonido', silenciado: true, volumen: 35 }),
+    { tipo: 'sonido', silenciado: true, volumen: 35 })
+  assert.equal(interpretarMensaje({ tipo: 'sonido', silenciado: false, volumen: 101 }), null)
 })
 
 test('un guion en texto que no es JSON llega como paquete nulo, para que el juego lo rechace', () => {

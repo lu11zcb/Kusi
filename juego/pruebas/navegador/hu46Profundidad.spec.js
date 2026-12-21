@@ -199,6 +199,10 @@ test.describe('de celular a escritorio', () => {
     await abrir(pagina, '&rapido=1&vida=0')
     await pagina.keyboard.press('ArrowRight')
     await pagina.waitForFunction(() => window.kusi.estado().terminada)
+    const continuar = await pagina.waitForFunction(() =>
+      window.__kusiPantalla().cajas.find((caja) => caja.texto === 'Continuar'))
+    const boton = await continuar.jsonValue()
+    await pagina.mouse.click(boton.x + boton.ancho / 2, boton.y + boton.alto / 2)
     await pagina.evaluate(() => new Promise((resolver) => requestAnimationFrame(() => requestAnimationFrame(resolver))))
     // El lienzo de Canvas se puede leer tal cual: las cuatro esquinas deben ser
     // la cortina crema (255, 247, 232) y no el pueblito de atrás.

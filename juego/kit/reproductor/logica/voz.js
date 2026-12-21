@@ -1,5 +1,6 @@
 import { avanzarColaVoz, crearColaVoz, ESPERA_COMENTARIO } from './colaVoz.js'
 import { normalizarFrase, PATRON_VOZ_NATURAL } from './textoVoz.js'
+import { leerSilencioGeneral, observarSilencioGeneral } from '../efectos/silencio.js'
 
 const VOCES_DESCARTADAS = /\b(?:Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i
 const ARCHIVO_GRABADO = /^[a-f0-9]{12}\.m4a$/
@@ -153,6 +154,7 @@ export function crearVoz({
   ahora = () => performance.now(),
   informar = (mensaje) => console.info(mensaje),
   advertir = (mensaje) => console.warn(mensaje),
+  puedeSonar = () => true,
 } = {}) {
   let cola = crearColaVoz()
   let reproduccion = null
@@ -220,6 +222,10 @@ export function crearVoz({
   function pedir(texto, { tipo, esperar, alEmpezar, alSinVoz, alTerminar } = {}, orden = 'pedir') {
     texto = normalizarFrase(texto)
     if (!texto) return false
+    if (!puedeSonar()) {
+      alSinVoz?.()
+      return true
+    }
     tipo ??= esperar ? 'comentario' : 'respuesta'
     const esComentario = orden === 'pedir' && tipo === 'comentario'
     const frase = {
@@ -255,7 +261,10 @@ export function crearVoz({
   }
 }
 
-export const { decir, repetirVoz, configurarVoz, habilitarVoz, callarVoz, vozOcupada } = crearVoz()
+export const { decir, repetirVoz, configurarVoz, habilitarVoz, callarVoz, vozOcupada } = crearVoz({
+  puedeSonar: () => !leerSilencioGeneral(),
+})
+observarSilencioGeneral((silenciado) => { if (silenciado) callarVoz() })
 
 export function alPrimerGesto(ventana, alActivar) {
   const eventos = ['pointerdown', 'touchstart', 'keydown', 'pointerup', 'touchend']

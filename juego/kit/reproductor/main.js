@@ -15,6 +15,8 @@ import { crearPuente, CLAVE_PUENTE } from './mensajes/puenteGuion.js'
 import { instalarPausaJuego } from './mensajes/pausaJuego.js'
 import { crearPantallaPausa } from './interfaz/pantallaPausa.js'
 import { instalarActivacionVoz } from './logica/voz.js'
+import { guardarSilencioGeneral, leerSilencio, observarSilencio, observarSilencioGeneral } from './efectos/silencio.js'
+import { CLAVE_VOLUMEN_MUSICA } from './efectos/musica.js'
 import { recolectarPantalla } from './revisar/recolectar.js'
 
 // Sin parámetros, o con ?paquete=laberinto, se usa el guion de ejemplo.
@@ -23,6 +25,10 @@ import { recolectarPantalla } from './revisar/recolectar.js'
 // El puente escucha desde el primer momento, antes de cargar la letra y de arrancar
 // Phaser: un guion que llegue mientras el juego carga espera su turno y no se pierde.
 const puente = crearPuente(window)
+const silencioDeLaCuenta = new URLSearchParams(window.location.search).get('silencio')
+if (window.KusiPuente && (silencioDeLaCuenta === '1' || silencioDeLaCuenta === '0')) {
+  guardarSilencioGeneral(silencioDeLaCuenta === '1', { informar: false })
+}
 instalarActivacionVoz()
 
 async function empezar() {
@@ -57,9 +63,23 @@ async function empezar() {
   juego.registry.set(CLAVE_RENDERIZADOR_PEDIDO, pedido)
   // Las escenas del laberinto encuentran el puente aquí, antes de su primer cuadro.
   juego.registry.set(CLAVE_PUENTE, puente)
+  const volumen = new URLSearchParams(window.location.search).get('volumen_musica')
+  if (window.KusiPuente && /^(?:100|[0-9]{1,2})$/.test(volumen ?? '')) {
+    juego.registry.set(CLAVE_VOLUMEN_MUSICA, Number(volumen) / 100)
+  }
+  const aplicarSilencio = (silenciado) => { if (juego.sound) juego.sound.mute = silenciado }
+  aplicarSilencio(leerSilencio())
+  juego.events.once('ready', () => aplicarSilencio(leerSilencio()))
+  juego.events.once('destroy', observarSilencio(aplicarSilencio))
+  juego.events.once('destroy', observarSilencioGeneral((silenciado, informar) => {
+    if (informar && window.KusiPuente) puente.avisar({ tipo: 'sonido', silenciado })
+  }))
   const pantallaPausa = crearPantallaPausa(document)
   instalarPausaJuego(juego, puente, {
     pantalla: pantallaPausa,
+    // Solo el APK que entiende este aviso lo solicita. Los APK anteriores
+    // siguen recibiendo una secuencia de órdenes sin saltos.
+    presencia: !!window.KusiPuente && new URLSearchParams(window.location.search).get('presencia') === '1',
     volverPortada() {
       // El ejemplo normalmente entra directo al nivel. Al salir, la recarga
       // abre la portada del mismo juego y espera otro toque para empezar.

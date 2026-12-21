@@ -1,6 +1,10 @@
+import { avisarPartida } from '../logica/partida.js'
 import { callarVoz } from '../logica/voz.js'
+import { guardarSilencioGeneral, leerSilencioGeneral } from '../efectos/silencio.js'
+import { CLAVE_VOLUMEN_MUSICA } from '../efectos/musica.js'
 
 const CLAVE_PAUSA = 'control-pausa'
+const INTERVALO_PRESENCIA_MS = 30_000
 
 export function pedirPausa(juego) {
   juego?.registry.get(CLAVE_PAUSA)?.()
@@ -9,8 +13,29 @@ export function pedirPausa(juego) {
 // Pausa común para todas las familias: no exige código especial a cada juego.
 // El anfitrión guarda después el reto confirmado; mientras la página sigue abierta
 // las escenas pausadas conservan también su estado dentro de ese reto.
-export function instalarPausaJuego(juego, puente, { pantalla, volverPortada, callar = callarVoz }) {
+export function instalarPausaJuego(juego, puente, { pantalla, volverPortada, presencia = false, callar = callarVoz }) {
   let pausa = null
+  let ultimaPartida = null
+  let ultimaPresencia = 0
+
+  function revisarPresencia(ahora, reanudacion = false) {
+    if (!presencia || pausa || !puente.tieneAnfitrion() || globalThis.document?.hidden) return
+    const escena = juego.scene.getScenes(true).find((actual) =>
+      actual.sys.settings.key !== 'carga' && (actual.partida || actual.sys.settings.data?.partida))
+    const partida = escena?.partida ?? escena?.sys.settings.data?.partida
+    if (!partida || partida.cerrada || !partida.avisados?.has('inicio')) return
+    const nueva = partida !== ultimaPartida
+    if (nueva) {
+      ultimaPartida = partida
+      ultimaPresencia = ahora
+    }
+    // Una reapertura conserva «inicio» en la semilla. Se informa de inmediato
+    // al retomar, y luego cada 30 s aunque el niño siga pensando su respuesta.
+    if (reanudacion || (nueva && partida.reanudada) || ahora - ultimaPresencia >= INTERVALO_PRESENCIA_MS) {
+      ultimaPresencia = ahora
+      avisarPartida(partida, 'presencia')
+    }
+  }
 
   function restaurar() {
     const { escenas, escena, entrada } = pausa
@@ -28,6 +53,7 @@ export function instalarPausaJuego(juego, puente, { pantalla, volverPortada, cal
     if (!pausa || pausa.saliendo) return
     restaurar()
     puente.avisar({ tipo: 'reanudado' })
+    revisarPresencia(performance.now(), true)
   }
 
   function salir() {
@@ -59,16 +85,30 @@ export function instalarPausaJuego(juego, puente, { pantalla, volverPortada, cal
       juego.sound.pauseAll()
       callar()
     }
-    if (menu) pantalla.mostrar({ seguir: reanudar, salir })
+    if (menu) pantalla.mostrar({
+      seguir: reanudar, salir, silenciado: leerSilencioGeneral(),
+      alternarSonido() {
+        const silenciado = !leerSilencioGeneral()
+        guardarSilencioGeneral(silenciado)
+        return silenciado
+      },
+    })
     else if (pausa.menu) pantalla.ocultar()
     pausa.menu = menu
     const nivel = (escena.indiceNivel ?? escena.sys.settings.data?.indiceNivel ?? 0) + 1
     puente.avisar({ tipo: 'pausado', partida: partida.id, orden: partida.orden, nivel })
   }
 
+  // Se revisa desde el reloj del reproductor para que una pestaña detenida
+  // y una escena en pausa dejen de enviar presencia.
+  if (presencia) juego.events.on('step', (ahora) => revisarPresencia(ahora))
   juego.registry.set(CLAVE_PAUSA, () => pausar(true))
   puente.controlar((orden) => {
     if (orden.tipo === 'reanudar') reanudar()
+    else if (orden.tipo === 'sonido') {
+      if (leerSilencioGeneral() !== orden.silenciado) guardarSilencioGeneral(orden.silenciado, { informar: false })
+      if (orden.volumen !== undefined) juego.registry.set(CLAVE_VOLUMEN_MUSICA, orden.volumen / 100)
+    }
     else pausar(false)
   })
 }

@@ -10,7 +10,7 @@
 // Los ánimos y sus pistas están en logica/musica.js. Las pistas se cargan recién cuando hacen falta:
 // no alargan la carga del juego, y cada juego baja solo lo que suena.
 
-import { leerSilencio } from './silencio.js'
+import { leerSilencio, observarSilencio } from './silencio.js'
 import { vozOcupada } from '../logica/voz.js'
 import { MUSICA, VOLUMEN, acercarVolumen, rutaPista, siguientePista, volumenDeMusica } from '../logica/musica.js'
 
@@ -19,6 +19,7 @@ const BAJAR_MS = 1000
 const SUBIR_MS = 4000
 const CELEBRAR_MS = 12000
 const porEscena = new WeakMap()
+export const CLAVE_VOLUMEN_MUSICA = 'volumen-musica'
 
 // El hud la usa para celebrar y para el botón Sonido sin que el juego tenga que avisarle.
 export function musicaDeLaEscena(escena) {
@@ -90,13 +91,16 @@ export function crearMusica(escena, { animo, fiesta = null } = {}) {
   function actualizar(_tiempo, delta) {
     const hablando = vozOcupada()
     const enFiesta = estado.fiesta !== null && escena.time.now < estado.fiestaHasta
+    const proporcion = escena.registry.get(CLAVE_VOLUMEN_MUSICA) ?? 1
     // Mientras suena la fiesta, el fondo se calla: nunca dos músicas a la vez.
     if (estado.fondo) {
-      fundir(estado.fondo, volumenDeMusica({ base: enFiesta ? 0 : VOLUMEN.fondo, hablando, silenciado: estado.silenciado }), delta)
+      fundir(estado.fondo, volumenDeMusica({ base: enFiesta ? 0 : VOLUMEN.fondo * proporcion,
+        hablando, silenciado: estado.silenciado }), delta)
     }
     if (estado.fiesta) {
       const volumen = fundir(estado.fiesta,
-        volumenDeMusica({ base: enFiesta ? VOLUMEN.fiesta : 0, hablando, silenciado: estado.silenciado }), delta)
+        volumenDeMusica({ base: enFiesta ? VOLUMEN.fiesta * proporcion : 0,
+          hablando, silenciado: estado.silenciado }), delta)
       if (!enFiesta && volumen === 0) {
         estado.fiesta.stop()
         estado.fiesta.destroy()
@@ -108,6 +112,7 @@ export function crearMusica(escena, { animo, fiesta = null } = {}) {
   function destruir() {
     if (estado.destruida) return
     estado.destruida = true
+    dejarDeObservar()
     escena.events.off('update', actualizar)
     for (const sonido of [estado.fondo, estado.fiesta]) {
       sonido?.stop()
@@ -133,6 +138,7 @@ export function crearMusica(escena, { animo, fiesta = null } = {}) {
     },
     destruir,
   }
+  const dejarDeObservar = observarSilencio(musica.silenciar)
   porEscena.set(escena, musica)
   escena.events.on('update', actualizar)
   escena.events.once('shutdown', destruir)

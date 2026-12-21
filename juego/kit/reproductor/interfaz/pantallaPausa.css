@@ -26,7 +26,7 @@
 .pantalla-pausa-botones:not([hidden]) {
   display: flex;
   justify-content: center;
-  gap: clamp(12px, 5vw, 44px);
+  gap: clamp(8px, 4vw, 22px);
   margin-top: clamp(8px, 4vh, 24px);
 }
 
@@ -49,6 +49,6 @@
 }
 
 .pantalla-pausa img {
-  width: clamp(64px, min(27vw, 33vh), 128px);
+  width: clamp(52px, min(22vw, 30vh), 104px);
   height: auto;
 }

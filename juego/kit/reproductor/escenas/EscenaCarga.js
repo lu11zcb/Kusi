@@ -79,6 +79,16 @@ export class EscenaCarga extends Phaser.Scene {
     this.juegoPedido = trabajoPedido(window.location.search)
     this.familiaAbierta = 'laberinto'
     this.partidaLaberinto = crearPartidaLaberinto(this.partidaRecibida)
+    const informarDibujo = (archivo) => {
+      if (this.esperaMensaje && !this.llegoPorMensaje) return
+      if (archivo.type === 'image' || archivo.type === 'spritesheet') {
+        avisarPartida(this.partidaLaberinto, 'incidencia', {
+          detalle: ('No se pudo cargar el dibujo ' + archivo.key + '.').slice(0, 500),
+        })
+      }
+    }
+    this.load.on('loaderror', informarDibujo)
+    this.events.once('shutdown', () => this.load.off('loaderror', informarDibujo))
     window.kusi = { listo: false, avisos }
     this.cameras.main.setBackgroundColor(COLOR.crema)
 
@@ -320,9 +330,13 @@ export class EscenaCarga extends Phaser.Scene {
 
   mostrarError(error) {
     // No se intenta dibujar un mapa inválido. El niño recibe una salida simple;
-    // el diagnóstico técnico queda en consola y el puente recibe un solo fallo.
+    // el diagnóstico técnico queda en consola y el fallo cierra la partida.
     console.error('[carga] No se pudo preparar el juego «' + this.familiaAbierta + '»:', error)
-    avisarPartida(this.partidaLaberinto, 'fallo', { motivo: String(error.message ?? error) })
+    const incidencia = avisarPartida(this.partidaLaberinto, 'incidencia', { detalle: 'No se pudo preparar el juego.' })
+    avisarPartida(this.partidaLaberinto, 'fallo', {
+      motivo: String(error.message ?? error),
+      ...(incidencia ? { incidencia_orden: incidencia.orden } : {}),
+    })
     // La página que contiene el juego se entera del motivo (la vista previa del panel).
     this.puente?.avisar({ tipo: AVISO_ERROR, motivo: String(error.message ?? error) })
     this.children.removeAll(true)

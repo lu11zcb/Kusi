@@ -35,6 +35,11 @@ export const AVISO_ERROR = 'error'
 export function interpretarMensaje(datos) {
   if (!datos || typeof datos !== 'object' || Array.isArray(datos)) return null
   if (datos.tipo === 'pausar' || datos.tipo === 'reanudar') return { tipo: datos.tipo }
+  if (datos.tipo === 'sonido' && typeof datos.silenciado === 'boolean') {
+    const { volumen } = datos
+    if (volumen !== undefined && (!Number.isInteger(volumen) || volumen < 0 || volumen > 100)) return null
+    return { tipo: 'sonido', silenciado: datos.silenciado, ...(volumen !== undefined ? { volumen } : {}) }
+  }
   if (datos.tipo === MENSAJE_REINICIAR) return { tipo: MENSAJE_REINICIAR }
   if (datos.tipo !== MENSAJE_PAQUETE) return null
   let paquete = datos.paquete
@@ -63,7 +68,7 @@ export function crearPuente(ventana) {
     if (!orden) return
     // La pausa pertenece al reproductor, y sigue atendiendo cuando la escena
     // está detenida. No es un aviso educativo ni cambia el orden de la partida.
-    if (orden.tipo === 'pausar' || orden.tipo === 'reanudar') { controlar?.(orden); return }
+    if (orden.tipo === 'pausar' || orden.tipo === 'reanudar' || orden.tipo === 'sonido') { controlar?.(orden); return }
     if (manejador) manejador(orden)
     else pendientes.push(orden)
   }

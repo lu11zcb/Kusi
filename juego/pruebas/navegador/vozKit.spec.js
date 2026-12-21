@@ -206,12 +206,12 @@ test('los indicadores tienen letra de 24 px, iconos de 32 px y quedan separados 
   await page.waitForFunction(() => window.kusi?.listo)
   const indicadores = await page.evaluate(() => window.medidasIndicadores())
   expect(indicadores).toMatchObject([
-    { y: 146, alto: 42, borde: 3 },
-    { y: 146, letra: '24px' },
-    { y: 146 },
     { y: 196, alto: 42, borde: 3 },
     { y: 196, letra: '24px' },
     { y: 196 },
+    { y: 246, alto: 42, borde: 3 },
+    { y: 246, letra: '24px' },
+    { y: 246 },
   ])
   for (const indice of [2, 5]) {
     const { alto, ancho } = indicadores[indice]

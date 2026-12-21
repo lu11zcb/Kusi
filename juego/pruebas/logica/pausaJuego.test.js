@@ -8,7 +8,7 @@ import { crearPuente } from '../../kit/reproductor/mensajes/puenteGuion.js'
 // administrador de escenas pausa en el acto; this.scene.pause() de cada escena
 // solo lo anota para el cuadro siguiente, como hace Phaser.
 
-function juegoDePrueba({ anfitrion = true } = {}) {
+function juegoDePrueba({ anfitrion = true, presencia = false } = {}) {
   const escena = {
     estado: 'corriendo',
     anotadas: [],
@@ -20,6 +20,7 @@ function juegoDePrueba({ anfitrion = true } = {}) {
   const sonido = { pausado: false, pauseAll() { sonido.pausado = true }, resumeAll() { sonido.pausado = false } }
   const juego = {
     registry: new Map(),
+    events: new EventEmitter(),
     input: { enabled: true },
     sound: sonido,
     scene: {
@@ -47,11 +48,12 @@ function juegoDePrueba({ anfitrion = true } = {}) {
   }
   instalarPausaJuego(juego, puente, {
     pantalla,
+    presencia,
     callar: () => { voz.callada = true },
     volverPortada: () => { vueltas += 1 },
   })
   return {
-    escena, juego, pantalla, avisos, avisosNativos, voz,
+    escena, juego, pantalla, avisos, avisosNativos, voz, ventana,
     pausarDesdeBoton: () => pedirPausa(juego),
     ordenar: (tipo) => recibirMensaje({ source: ventana.parent, data: { tipo } }),
     vueltas: () => vueltas,
@@ -136,4 +138,24 @@ test('reemplazar una partida pausada despeja el menú y devuelve la entrada sin 
   assert.equal(juego.input.enabled, true)
   assert.equal(pantalla.acciones, null)
   assert.deepEqual(avisos.map(({ tipo }) => tipo), ['pausado'])
+})
+
+test('la presencia va por KusiPuente al retomar y mientras se juega, con el orden de la partida', (t) => {
+  const { escena, juego, ventana, avisosNativos, ordenar } = juegoDePrueba({ presencia: true })
+  t.mock.method(console, 'log', () => {})
+  const anterior = globalThis.window
+  globalThis.window = ventana
+  t.after(() => { globalThis.window = anterior })
+  escena.partida.avisados = new Set(['inicio'])
+  escena.partida.reanudada = true
+  juego.events.emit('step', 100)
+  juego.events.emit('step', 30_100)
+  ordenar('pausar')
+  juego.events.emit('step', 90_100)
+  ordenar('reanudar')
+  escena.partida.cerrada = true
+  juego.events.emit('step', 180_100)
+  const presencia = avisosNativos.filter(({ aviso }) => aviso?.tipo === 'presencia').map(({ aviso }) => aviso)
+  assert.deepEqual(presencia.map(({ orden }) => orden), [4, 5, 6])
+  assert.ok(presencia.every(({ partida }) => partida === escena.partida.id))
 })

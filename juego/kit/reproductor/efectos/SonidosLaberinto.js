@@ -69,7 +69,11 @@ export class SonidosLaberinto {
   }
 
   cambiarSilencio() {
-    this.silenciado = !this.silenciado
+    return this.establecerSilencio(!this.silenciado)
+  }
+
+  establecerSilencio(silenciado) {
+    this.silenciado = silenciado
     if (this.silenciado) this.detener()
     return this.silenciado
   }
