@@ -24,14 +24,6 @@ Kusi usa la IA de dos formas:
 
 ## 1. Tres formas de conectar la IA
 
-> **¿Qué significa «compatible con OpenAI»?** No quiere decir que Kusi use
-> ChatGPT ni que solo funcione con OpenAI. Es el *formato* en que el programa
-> envía las preguntas y recibe las respuestas. OpenAI lo creó y hoy lo usan
-> casi todos: Groq, OpenRouter, Together, DeepSeek y Mistral en la nube, y
-> Ollama, LM Studio, vLLM y llama.cpp en tu computadora. Por eso, con el mismo
-> código, Kusi puede hablar con cualquiera de ellos: solo cambian la dirección,
-> la clave y el nombre del modelo.
-
 | Forma | IA directa (`.env`) | Taller (`roles.local.json`) | Conviene para |
 | --- | --- | --- | --- |
 | **API en la nube** | `GROQ_API_KEY`, o `IA_URL`, `IA_CLAVE` e `IA_MODELO` de cualquier servicio compatible con OpenAI (Groq, OpenAI, OpenRouter, Together y otros). | Cada programa de agente con su clave de API (la variable de entorno que pide ese programa). | Un servidor real con muchos docentes. |

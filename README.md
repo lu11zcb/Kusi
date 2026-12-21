@@ -70,11 +70,10 @@ compra prendas para su cuy en **Mi cuy**.
 
 Kusi no depende de un modelo de IA en particular. La usa de dos formas:
 
-- La **IA directa** es una API de chat a la que llama Spring. Usa el formato
-  de OpenAI, que hoy usan casi todos los proveedores (no significa ChatGPT).
-  Sirve cualquier modelo que se ofrezca así: en la nube (Groq, OpenAI,
-  OpenRouter y otros) o en tu computadora (Llama, Qwen, Mistral, Gemma,
-  DeepSeek y miles más, con Ollama, LM Studio, vLLM o llama.cpp).
+- La **IA directa** es una API de chat a la que llama Spring. Sirve cualquier
+  modelo: en la nube (Groq, OpenAI, OpenRouter y otros) o en tu computadora
+  (Llama, Qwen, Mistral, Gemma, DeepSeek y miles más, con Ollama, LM Studio,
+  vLLM o llama.cpp).
 - El **taller** es un programa de Node.js que corre en el servidor de Kusi,
   toma encargos de Spring y los reparte entre roles: cada rol es un agente de
   IA con sus propias instrucciones, en
@@ -109,46 +108,66 @@ para el dibujante. Las instrucciones de cada rol están en
 
 ### Lo que la IA usa para crear juegos
 
-La IA no empieza desde cero. Antes de crear un juego, lee lo que el proyecto ya
-tiene:
+La IA no empieza desde cero. Kusi tiene cuatro juegos de referencia, una
+biblioteca que crece con cada juego y reglas que el equipo fue escribiendo.
+
+**Los juegos de referencia**
 
 - **El laberinto** ([juego/juegos/laberinto/](juego/juegos/laberinto/README.md)):
   el primer juego de Kusi, programado por el equipo. El cuy recorre un
   laberinto, recoge frutas o verduras siguiendo una regla (un patrón o una
-  clase) y esquiva a un zorro amable. Para este juego, la IA solo escribe el
-  guion: el mapa, la regla, las consignas y las ayudas.
+  clase) y esquiva a un zorro amable. Para este juego, la IA solo escribe un
+  guion nuevo con cada tema: el mapa, la regla, las consignas y las ayudas.
+- **Tres juegos modelo**, que el equipo creó junto con los roles del taller,
+  revisando cada pieza a mano: *El traje de Inti* (partes del cuerpo), *Las
+  vocales congeladas* (vocales) e *Isla de los Globos Numéricos* (números y
+  colores en inglés). No aparecen en el panel ni en la app de ningún docente:
+  sirven para que la IA vea cómo debe quedar un juego terminado y para
+  reutilizar su código y sus dibujos. Están en
+  [juego/taller/trabajos/](juego/taller/trabajos/), con su código, sus pruebas
+  y sus dibujos, y la lista en [juego/taller/modelos.json](juego/taller/modelos.json).
+
+**Cómo usa la biblioteca al crear un juego**
+
+1. El docente escribe un tema y aprueba la propuesta.
+2. El supervisor revisa la biblioteca: los juegos modelo, los juegos que los
+   docentes ya enviaron a sus clases y todas sus piezas aprobadas.
+3. Si un juego de la biblioteca sirve para el tema, la IA solo escribe un
+   guion nuevo para él: el mismo juego con otro contenido.
+4. Si ninguno sirve, crea un juego nuevo con el kit y reutiliza las piezas que
+   combinen con su mundo. El dibujante solo dibuja lo que falta: un objeto, un
+   fondo o un personaje secundario.
+5. Cuando el docente envía el juego a su clase, el juego y sus piezas nuevas
+   entran a la biblioteca. Así, cada juego nuevo encuentra más piezas listas y
+   hay menos que dibujar.
+
+**Lo que la IA lee antes de trabajar**
+
 - **El kit** ([juego/kit/](juego/kit/README.md)): el código común de todos los
   juegos y las piezas listas para usar: personajes (el cuy, que es el
   protagonista; el zorro y Kusi), objetos, fondos, botones y sonidos. La lista
-  de piezas está en
-  [catalogo.json](juego/kit/catalogo.json), para que la IA sepa qué existe sin
-  abrir las imágenes, y la [guía de estilo](juego/kit/estilo/README.md) dice
-  cómo debe verse una pieza nueva.
+  de piezas está en [catalogo.json](juego/kit/catalogo.json), para que la IA
+  sepa qué existe sin abrir las imágenes.
 - **Recetas y motores de ejemplo**
   ([juego/kit/recetas/](juego/kit/recetas/README.md)): qué hace divertida cada
   mecánica (explorar, plataformas, viajar en vehículo, correr por carriles,
   carreras) y tres juegos de ejemplo con su código, para que el programador
   parta de algo que ya funciona.
-- **Juegos modelo**: tres juegos que el equipo creó junto con los roles del
-  taller, revisando cada pieza a mano, para enseñarle a la IA cómo debe quedar
-  un juego terminado: *El traje de Inti* (partes del cuerpo), *Las vocales
-  congeladas* (vocales) e *Isla de los Globos Numéricos* (números y colores en
-  inglés). Están en [juego/taller/trabajos/](juego/taller/trabajos/), con su
-  código, sus pruebas y sus dibujos, y la lista en
-  [juego/taller/modelos.json](juego/taller/modelos.json).
-- **Las reglas**: cómo es un buen juego para niños, cómo se dibuja cada
-  pieza, cómo se animan los personajes y el mundo, y más de 100 correcciones
-  que el equipo hizo al jugar los juegos modelo. Todos los roles las leen
-  antes de trabajar, así que los juegos mantienen el mismo estilo aunque
-  cambie el modelo de IA. Están en [juego/taller/reglas.md](juego/taller/reglas.md)
-  y en la [guía de estilo](juego/kit/estilo/README.md); el resumen, en
+- **Las reglas**: cómo es un buen juego para niños, cómo se dibuja cada pieza
+  y cómo se animan los personajes y el mundo. Están en
+  [juego/taller/reglas.md](juego/taller/reglas.md) y en la
+  [guía de estilo](juego/kit/estilo/README.md); el resumen, en
   [docs/IA.md](docs/IA.md#las-reglas-que-siguen-los-roles).
-- **La biblioteca**: los juegos que los docentes ya enviaron a sus clases, con
-  sus piezas aprobadas. Si un juego de la biblioteca sirve para el tema nuevo,
-  la IA solo escribe un guion para él. Si no, crea un juego nuevo y reutiliza
-  las piezas que combinen con su mundo. Lo que falte (un objeto, un fondo o un
-  personaje secundario) lo dibuja el dibujante, y cuando el docente envía ese
-  juego, sus piezas nuevas entran a la biblioteca para los juegos siguientes.
+
+**Kusi aprende de cada corrección**
+
+Cada vez que el equipo corrige un juego, la corrección se anota en
+[correcciones.md](juego/kit/estilo/correcciones.md) y se convierte en una
+regla, en un punto de la revisión o en una comprobación por código. Ya son más
+de 100. El modelo de IA no se reentrena: lo que crece son las reglas, y todos
+los roles las leen en cada juego nuevo, así que un error ya corregido no se
+vuelve a pedir ni a aceptar, aunque cambie el modelo. Además, dentro de cada juego, el revisor
+encuentra los errores y la IA los corrige hasta 2 veces antes de entregarlo.
 
 ### Cómo se revisa lo que hace la IA
 
@@ -183,7 +202,7 @@ funciona cada parte por dentro: [docs/IA.md](docs/IA.md).
 - Git, Python 3.12 o posterior, Java 21, Node.js 22.12 o posterior y
   PostgreSQL 16. Maven y Gradle se ejecutan con los *wrappers* del repositorio.
 - Android Studio con el SDK 37, para compilar la app.
-- Para la IA: una API de chat compatible con OpenAI, en la nube o local, y,
+- Para la IA: una API de chat, en la nube o local, y,
   para el taller, los programas de agente que configures en sus roles
   ([docs/IA.md](docs/IA.md)).
 
