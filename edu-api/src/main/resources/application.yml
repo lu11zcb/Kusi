@@ -27,7 +27,7 @@ kusi:
   internal-key: ${CLAVE_INTERNA:}
   # Clave del trabajador del taller (encabezado X-Taller-Clave). Vacía: el buzón responde 503.
   taller-clave: ${TALLER_CLAVE:}
-  # Quién escribe la propuesta: «taller» (por el buzón) o «ia» (siempre la IA directa, Groq o Tecsup).
+  # Quién escribe la propuesta: «taller» (por el buzón) o «ia» (siempre la IA directa).
   propuestas-por: ${PROPUESTAS_POR:taller}
   # Con «taller», la IA directa no escribe propuestas aunque el taller falle: no ve el kit, la biblioteca, el currículo ni
   # las correcciones, y se equivoca (27 nov). Si el taller no puede, la solicitud queda para reintentar. «true» la vuelve

@@ -55,11 +55,11 @@ class IaConfiguracionTest {
 
     @Test void lasVariablesIaMandanSobreLasDeGroq() {
         contexto.withPropertyValues("GROQ_API_KEY=gsk_prueba", "GROQ_MODELO=otro-de-groq",
-            "IA_CLAVE=clave-de-tecsup", "IA_URL=https://ia.tecsup.test/v1", "IA_MODELO=Qwen/Qwen3.6-35B-A3B-FP8",
+            "IA_CLAVE=clave-del-servidor", "IA_URL=https://ia.servidor.test/v1", "IA_MODELO=Qwen/Qwen3.6-35B-A3B-FP8",
             "IA_ESQUEMA_ESTRICTO=true").run(c -> {
             GeneradorGuion guion = c.getBean(GeneradorGuion.class);
             assertEquals("Qwen/Qwen3.6-35B-A3B-FP8", guion.modelo());
-            assertEquals("ia.tecsup.test", guion.proveedor());
+            assertEquals("ia.servidor.test", guion.proveedor());
             assertEquals("Qwen/Qwen3.6-35B-A3B-FP8", c.getBean(GeneradorPropuestas.class).modelo());
             assertTrue(c.getBean(ClienteIa.class).esquemaEstricto());
         });
@@ -85,15 +85,15 @@ class IaConfiguracionTest {
         String completa = "https://api.groq.com/openai/v1/chat/completions";
         assertEquals(completa, IaConfiguracion.normalizarUrl(completa));
         assertEquals(completa, IaConfiguracion.normalizarUrl(completa + "/"));
-        assertEquals("https://ia.tecsup.test/v1/chat/completions", IaConfiguracion.normalizarUrl("https://ia.tecsup.test/v1"));
-        assertEquals("https://ia.tecsup.test/v1/chat/completions", IaConfiguracion.normalizarUrl(" https://ia.tecsup.test/v1/ "));
+        assertEquals("https://ia.servidor.test/v1/chat/completions", IaConfiguracion.normalizarUrl("https://ia.servidor.test/v1"));
+        assertEquals("https://ia.servidor.test/v1/chat/completions", IaConfiguracion.normalizarUrl(" https://ia.servidor.test/v1/ "));
         // Cualquier otra dirección se toma como el endpoint completo.
-        assertEquals("https://ia.tecsup.test/api/chat", IaConfiguracion.normalizarUrl("https://ia.tecsup.test/api/chat"));
+        assertEquals("https://ia.servidor.test/api/chat", IaConfiguracion.normalizarUrl("https://ia.servidor.test/api/chat"));
     }
 
     @Test void elProveedorSeNombraPorSuServidor() {
         assertEquals("groq", IaConfiguracion.proveedorDe("https://api.groq.com/openai/v1/chat/completions"));
-        assertEquals("ia.tecsup.test", IaConfiguracion.proveedorDe("https://ia.tecsup.test/v1/chat/completions"));
+        assertEquals("ia.servidor.test", IaConfiguracion.proveedorDe("https://ia.servidor.test/v1/chat/completions"));
         assertEquals("ia", IaConfiguracion.proveedorDe("esto no es una direccion"));
     }
 }

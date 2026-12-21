@@ -25,7 +25,7 @@ public class ClienteIa {
     private static final String RESPUESTA_INVALIDA = "La IA devolvió una respuesta incompleta o no válida.";
 
     // Con estos modelos de Groq el esquema estricto funciona sin pedirlo. Con otros
-    // (por ejemplo el de Tecsup) se activa con IA_ESQUEMA_ESTRICTO=true.
+    // (por ejemplo, un servidor propio) se activa con IA_ESQUEMA_ESTRICTO=true.
     private static final Set<String> MODELOS_CON_ESQUEMA_ESTRICTO = Set.of("openai/gpt-oss-120b", "openai/gpt-oss-20b");
 
     private final String clave;

@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 
 /**
  * Las preguntas del docente a «Kusi Sabio». Responde el taller de la Mac (el rol «sabio»); si nadie toma la pregunta a
- * tiempo, o el taller falla, responde la IA de reserva (Groq o Tecsup); y si tampoco hay, un mensaje amable con los
+ * tiempo, o el taller falla, responde la IA de reserva (Groq, un servidor propio o un modelo local); y si tampoco hay, un mensaje amable con los
  * gráficos y la lista de apoyo. El panel pregunta cada poco si ya está lista.
  */
 @Service

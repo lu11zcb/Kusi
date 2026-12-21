@@ -21,7 +21,7 @@ import java.util.Set;
 // .env local o el entorno; si no están, usa las variables GROQ_ que ya existían
 // (GROQ_URL, GROQ_API_KEY y GROQ_MODELO), así lo que funciona en casa con Groq no se
 // rompe. Con IA_ESQUEMA_ESTRICTO=true se exige el esquema JSON estricto también con
-// modelos que no son de la lista de Groq (por ejemplo, el de Tecsup).
+// modelos que no son de la lista de Groq (por ejemplo, un servidor propio o uno local).
 //
 // Sin clave la IA queda «no configurada»: las solicitudes se guardan como
 // pendientes y nunca se devuelve contenido ficticio.

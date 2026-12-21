@@ -29,7 +29,7 @@ import java.util.concurrent.Executors;
 //
 // Quién escribe la propuesta: por defecto, el taller (un trabajo «proponer» en el buzón
 // que el trabajador de la Mac atiende con sus roles). Si el taller falla o no llega a tiempo,
-// la solicitud queda para reintentar: la IA directa (Groq o Tecsup) no ve el kit, la biblioteca,
+// la solicitud queda para reintentar: la IA directa (Groq, un servidor propio o un modelo local) no ve el kit, la biblioteca,
 // el currículo ni las correcciones, y solo entra de respaldo con kusi.propuesta-respaldo-ia=true.
 // Con kusi.propuestas-por=ia se usa siempre la IA directa.
 @Service
@@ -492,7 +492,7 @@ public class PropuestasService {
         });
     }
 
-    // El respaldo: la IA directa (Groq o Tecsup) escribe la propuesta, sin fuentes. Si está apagado
+    // El respaldo: la IA directa (Groq, un servidor propio o un modelo local) escribe la propuesta, sin fuentes. Si está apagado
     // (lo normal) o no hay IA configurada, la solicitud queda como falló y el docente puede reintentar.
     // Corre en otro hilo: la llamada a la IA puede tardar y quien llama (el trabajador, el reloj) no espera.
     private void pedirRespaldo(UUID id, PedidoPropuesta pedido, String motivo) {

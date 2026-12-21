@@ -143,7 +143,7 @@ class GeneradorPropuestasIaTest {
     }
 
     @Test void elEsquemaEstrictoSePuedePedirConCualquierModelo() throws Exception {
-        // El modelo de Tecsup no está en la lista de Groq: se activa con IA_ESQUEMA_ESTRICTO=true.
+        // Un modelo de un servidor propio no está en la lista de Groq: se activa con IA_ESQUEMA_ESTRICTO=true.
         assertFalse(ClienteIa.esquemaEstrictoPorDefecto("Qwen/Qwen3.6-35B-A3B-FP8"));
         AtomicReference<String> recibido = new AtomicReference<>();
         String propuesta = json.writeValueAsString(Map.of("objetivo", "Sumar", "historia", "Kusi cuenta."));
