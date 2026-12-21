@@ -20,11 +20,13 @@ public class ActividadesEstudianteService {
     private final TransactionTemplate transaccion;
     private final DjangoInternoClient django;
     private final MonedasEstudianteService monedas;
+    private final NotificacionesEstudiante notificaciones;
 
     public ActividadesEstudianteService(JdbcTemplate jdbc, ObjectMapper json, TransactionTemplate transaccion,
-                                       DjangoInternoClient django, MonedasEstudianteService monedas) {
+                                       DjangoInternoClient django, MonedasEstudianteService monedas, NotificacionesEstudiante notificaciones) {
         this.jdbc = jdbc; this.json = json; this.transaccion = transaccion; this.django = django;
         this.monedas = monedas;
+        this.notificaciones = notificaciones;
     }
 
     private record Juego(UUID id, UUID actividad, String paquete, UUID seccion) {}
@@ -35,14 +37,14 @@ public class ActividadesEstudianteService {
                 (fila, indice) -> fila.getObject(1, UUID.class))) materializar(juego);
     }
 
-    public void materializar(UUID juego) {
+    public boolean materializar(UUID juego) {
         List<Boolean> actuales = jdbc.query("select destinatarios_fijados from edu.generaciones where id = ? and publicada = true",
                 (fila, indice) -> fila.getBoolean(1), juego);
-        if (actuales.isEmpty() || actuales.get(0)) return;
-        transaccion.executeWithoutResult(estado -> {
+        if (actuales.isEmpty() || actuales.get(0)) return false;
+        return Boolean.TRUE.equals(transaccion.execute(estado -> {
             List<Boolean> fijados = jdbc.query("select destinatarios_fijados from edu.generaciones where id = ? and publicada = true for update",
                     (fila, indice) -> fila.getBoolean(1), juego);
-            if (fijados.isEmpty() || fijados.get(0)) return;
+            if (fijados.isEmpty() || fijados.get(0)) return false;
             List<UUID> anteriores = jdbc.query("select anterior.id from edu.generaciones anterior join edu.generaciones actual "
                     + "on actual.solicitud_id = anterior.solicitud_id where actual.id = ? and anterior.publicada = true "
                     + "and (anterior.publicada_en < actual.publicada_en or (anterior.publicada_en = actual.publicada_en and anterior.id < actual.id)) "
@@ -66,7 +68,19 @@ public class ActividadesEstudianteService {
                         juego, anterior);
             }
             jdbc.update("update edu.generaciones set destinatarios_fijados = true where id = ?", juego);
-        });
+            return true;
+        }));
+    }
+
+    void materializarPublicacion(UUID juego) {
+        if (materializar(juego)) notificaciones.programar(juego, null);
+    }
+
+    public Map<String, Object> juegoAsignado(UUID estudiante, UUID id) {
+        Juego juego = comprobar(estudiante, id);
+        String titulo = jdbc.queryForObject("select " + TituloJuego.SQL + " from edu.solicitudes_propuesta s where s.id = ?",
+                String.class, juego.actividad());
+        return Map.of("id", juego.id(), "titulo", titulo, "paquete", juego.paquete());
     }
 
     private Juego juego(UUID id) {
@@ -384,9 +398,14 @@ public class ActividadesEstudianteService {
                         + "where v.estudiante_id = ? and v.seccion_id = ? and v.anio_escolar = sec.anio_escolar and v.retirado_en is null", Integer.class, estudiante, juego.seccion());
                 if (vinculado == null || vinculado == 0) throw noEncontrado();
             }
-            for (UUID estudiante : seleccionados) jdbc.update("insert into edu.destinatarios_actividad(generacion_id, estudiante_id, asignado_por) "
-                    + "select ?, ?, ? where not exists (select 1 from edu.destinatarios_actividad where generacion_id = ? and estudiante_id = ?)",
-                    juego.id(), estudiante, docente, juego.id(), estudiante);
+            List<UUID> nuevos = new ArrayList<>();
+            for (UUID estudiante : seleccionados) {
+                int insertados = jdbc.update("insert into edu.destinatarios_actividad(generacion_id, estudiante_id, asignado_por) "
+                        + "select ?, ?, ? where not exists (select 1 from edu.destinatarios_actividad where generacion_id = ? and estudiante_id = ?)",
+                        juego.id(), estudiante, docente, juego.id(), estudiante);
+                if (insertados > 0) nuevos.add(estudiante);
+            }
+            if (!nuevos.isEmpty()) notificaciones.programar(juego.id(), nuevos);
         });
     }
 

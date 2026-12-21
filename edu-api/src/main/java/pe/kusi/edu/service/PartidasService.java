@@ -18,7 +18,7 @@ import java.util.UUID;
 // respuesta perdida sin contar dos ayudas ni completar dos veces el mismo nivel.
 @Service
 public class PartidasService {
-    private static final List<String> TIPOS = List.of("listo", "inicio", "accion", "ayuda", "reto_completado", "fin", "fallo", "incidencia");
+    private static final List<String> TIPOS = List.of("listo", "inicio", "accion", "ayuda", "reto_completado", "fin", "fallo", "incidencia", "presencia");
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     private final TransactionTemplate transaccion;

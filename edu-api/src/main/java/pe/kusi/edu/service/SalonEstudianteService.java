@@ -62,7 +62,9 @@ public class SalonEstudianteService {
                 throw new IllegalArgumentException("Tu cuy lleva una prenda que no existe o dos en la misma parte.");
             }
             String idTienda = prenda.toLowerCase();
-            if (MonedasEstudianteService.seVende(idTienda) && !compradas.contains(idTienda)) {
+            boolean premio = idTienda.equals(MonedasEstudianteService.PREMIO_PRIMERA_AVENTURA)
+                    && monedas.primeraAventura(estudiante);
+            if (MonedasEstudianteService.seVende(idTienda) && !compradas.contains(idTienda) && !premio) {
                 throw new IllegalArgumentException("Primero compra esta prenda en la tienda.");
             }
             prendas.add(prenda);

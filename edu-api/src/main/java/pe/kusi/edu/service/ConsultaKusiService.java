@@ -188,7 +188,7 @@ public class ConsultaKusiService {
                 estudiantes);
     }
 
-    /** La reserva: la IA directa (Groq o Tecsup). Vacío si no está configurada o si su respuesta no sirve. */
+    /** La reserva: la IA directa (Groq, un servidor propio o un modelo local). Vacío si no está configurada o si su respuesta no sirve. */
     public Optional<Eleccion> pedirALaReserva(String contexto) {
         ClienteIa cliente = clientes.getIfAvailable();
         if (cliente == null) return Optional.empty();

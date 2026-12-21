@@ -89,7 +89,7 @@ public class GeneracionesService {
 
         // Dos caminos. Un laberinto lo arma Spring con la IA cuando el panel pide
         // «procesar», sin pasar por el buzón. Un juego nuevo (propuesta «otro») lo crea
-        // el taller: queda un trabajo en el buzón y el trabajador de la Mac lo toma.
+        // el taller: queda un trabajo en el buzón y el trabajador del taller lo toma.
         boolean taller = ultima.vaAlTaller();
         if (taller && generacionRepository.existsBySolicitudIdAndTallerTrueAndEstadoIn(
                 solicitudId, List.of("pendiente", "generando"))) {
@@ -270,7 +270,7 @@ public class GeneracionesService {
         actividades.comprobarPublicacion(generacion.getSolicitudId());
         generacion.publicar();
         Generacion enviada = generacionRepository.saveAndFlush(generacion);
-        actividades.materializar(enviada.getId());
+        actividades.materializarPublicacion(enviada.getId());
         // Al enviar un juego del taller, el docente aprueba sus piezas nuevas.
         if (enviada.isTaller()) taller.aprobarPiezas(enviada);
         return enviada;

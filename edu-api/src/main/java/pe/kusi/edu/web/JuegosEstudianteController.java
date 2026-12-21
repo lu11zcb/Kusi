@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.*;
 import pe.kusi.edu.service.DjangoInternoClient;
 import pe.kusi.edu.service.ActividadesEstudianteService;
 import pe.kusi.edu.service.MonedasEstudianteService;
+import pe.kusi.edu.service.NotificacionesEstudiante;
+import pe.kusi.edu.service.PreferenciasSonidoService;
 import pe.kusi.edu.service.SalonEstudianteService;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.LinkedHashMap;
@@ -20,10 +22,15 @@ public class JuegosEstudianteController {
     private final ActividadesEstudianteService actividades;
     private final MonedasEstudianteService monedas;
     private final SalonEstudianteService salon;
+    private final PreferenciasSonidoService sonido;
+    private final NotificacionesEstudiante notificaciones;
     public JuegosEstudianteController(DjangoInternoClient django, ActividadesEstudianteService actividades,
-                                      MonedasEstudianteService monedas, SalonEstudianteService salon) {
+                                      MonedasEstudianteService monedas, SalonEstudianteService salon, PreferenciasSonidoService sonido,
+                                      NotificacionesEstudiante notificaciones) {
         this.django = django; this.actividades = actividades;
         this.monedas = monedas; this.salon = salon;
+        this.sonido = sonido;
+        this.notificaciones = notificaciones;
     }
 
     private UUID estudiante(String sesion) {
@@ -35,11 +42,28 @@ public class JuegosEstudianteController {
     public ResponseEntity<Map<String, Object>> juegos(@CookieValue(value = "sessionid", required = false) String sesion) {
         return sinCache(Map.of("juegos", actividades.juegos(estudiante(sesion))));
     }
+    @PostMapping("/notificaciones/")
+    public ResponseEntity<Map<String, Object>> registrarNotificaciones(
+            @CookieValue(value = "sessionid", required = false) String sesion, @RequestBody JsonNode datos) {
+        JsonNode token = datos.path("token");
+        if (datos.size() != 1 || !(token.isTextual() || token.isNull()))
+            throw new IllegalArgumentException("Indica el token de notificaciones o null para quitarlo.");
+        notificaciones.registrar(estudiante(sesion), sesion, token.isNull() ? null : token.asText());
+        return sinCache(Map.of("guardado", true));
+    }
+
+    @GetMapping("/juegos/{id}/")
+    public ResponseEntity<Map<String, Object>> juegoAsignado(
+            @CookieValue(value = "sessionid", required = false) String sesion, @PathVariable UUID id) {
+        return sinCache(actividades.juegoAsignado(estudiante(sesion), id));
+    }
+
     @GetMapping("/logros/")
     public ResponseEntity<Map<String, Object>> logros(@CookieValue(value = "sessionid", required = false) String sesion) {
         UUID id = estudiante(sesion);
         // Los puntos propios y, si el estudiante tiene sección, el podio y la meta de su salón.
         Map<String, Object> cuerpo = new LinkedHashMap<>(actividades.logros(id));
+        cuerpo.put("primera_aventura", monedas.primeraAventura(id));
         cuerpo.putAll(salon.salon(id));
         return sinCache(cuerpo);
     }
@@ -48,6 +72,15 @@ public class JuegosEstudianteController {
                                                           @RequestBody JsonNode datos) {
         salon.guardarApariencia(estudiante(sesion), datos);
         return sinCache(Map.of("guardado", true));
+    }
+    @GetMapping("/sonido/")
+    public ResponseEntity<Map<String, Object>> leerSonido(@CookieValue(value = "sessionid", required = false) String sesion) {
+        return sinCache(sonido.leer(estudiante(sesion)));
+    }
+    @PostMapping("/sonido/")
+    public ResponseEntity<Map<String, Object>> guardarSonido(@CookieValue(value = "sessionid", required = false) String sesion,
+                                                             @RequestBody JsonNode datos) {
+        return sinCache(sonido.guardar(estudiante(sesion), datos));
     }
     @GetMapping("/juegos/{id}/avance/")
     public ResponseEntity<Map<String, Object>> avance(@CookieValue(value = "sessionid", required = false) String sesion, @PathVariable UUID id) {

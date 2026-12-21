@@ -41,6 +41,8 @@ class ActividadesEstudianteTest {
     @Autowired PartidasService partidas;
     @Autowired ActividadesEstudianteService actividades;
     @MockitoBean DjangoInternoClient django;
+    @MockitoBean NotificadorFirebase firebase;
+    @Autowired GeneracionesService servicioGeneraciones;
     UUID docente, estudiante, otro, curso, actividad;
     Seccion seccion;
     Generacion juego;
@@ -64,6 +66,44 @@ class ActividadesEstudianteTest {
         when(django.validarSesion("admin")).thenReturn(Map.of("id", docente.toString(), "roles", List.of("administrador", "docente")));
         when(django.validarCuenta(estudiante, "estudiante")).thenReturn(Map.of("nombre", "Estudiante de prueba"));
         when(django.validarCuenta(otro, "estudiante")).thenReturn(Map.of("nombre", "Estudiante posterior"));
+    }
+
+    @Test void alEnviarSeNotificaSoloAlEstudianteDeLaSeccionConSesionVigente() throws Exception {
+        Seccion ajena = secciones.saveAndFlush(new Seccion("Otra " + UUID.randomUUID(), 1, 2026));
+        vinculos.saveAndFlush(new VinculoEstudiante(otro, ajena, 2026, docente));
+        enviar(ESTUDIANTE + "notificaciones/", "estudiante", json.createObjectNode().put("token", "token-de-la-seccion"))
+                .andExpect(status().isOk());
+        enviar(ESTUDIANTE + "notificaciones/", "otro", json.createObjectNode().put("token", "token-de-otra-seccion"))
+                .andExpect(status().isOk());
+        when(firebase.habilitado()).thenReturn(true);
+        Generacion nueva = new Generacion(actividad, juego.getPropuestaId(), 2);
+        nueva.guardarPaquete(juego.getPaquete());
+        nueva.registrarEstado("lista", null);
+        UUID id = generaciones.saveAndFlush(nueva).getId();
+        when(firebase.enviar("token-de-la-seccion", id, "Animales")).thenReturn(true);
+        servicioGeneraciones.publicar(docente, id);
+        verify(firebase, timeout(3000)).enviar("token-de-la-seccion", id, "Animales");
+        verify(firebase, never()).enviar(eq("token-de-otra-seccion"), any(), anyString());
+        leer(ESTUDIANTE + "juegos/" + id + "/", "estudiante").andExpect(status().isOk());
+        leer(ESTUDIANTE + "juegos/" + id + "/", "otro").andExpect(status().isNotFound());
+    }
+
+    @Test void otroCelularPuedeRetirarElTokenDeLaSesionRevocada() throws Exception {
+        String ruta = ESTUDIANTE + "notificaciones/";
+        enviar(ruta, "estudiante", json.createObjectNode().put("token", "token-anterior")).andExpect(status().isOk());
+        when(django.validarSesion("estudiante")).thenThrow(new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.UNAUTHORIZED));
+        when(django.validarSesion("sesion-nueva")).thenReturn(Map.of("id", estudiante.toString(), "roles", List.of("estudiante")));
+        enviar(ruta, "sesion-nueva", json.createObjectNode().putNull("token")).andExpect(status().isOk());
+        assertEquals(0, jdbc.queryForObject("select count(*) from edu.tokens_notificacion_estudiante where estudiante_id = ?",
+                Integer.class, estudiante));
+        enviar(ruta, "sesion-nueva", json.createObjectNode().put("token", "token-nuevo")).andExpect(status().isOk());
+        enviar(ruta, "estudiante", json.createObjectNode().putNull("token")).andExpect(status().isUnauthorized());
+        assertEquals("token-nuevo", jdbc.queryForObject("select token from edu.tokens_notificacion_estudiante where estudiante_id = ?",
+                String.class, estudiante));
+        enviar(ruta, "sesion-nueva", json.createObjectNode().putNull("token")).andExpect(status().isOk());
+        assertEquals(0, jdbc.queryForObject("select count(*) from edu.tokens_notificacion_estudiante where estudiante_id = ?",
+                Integer.class, estudiante));
     }
 
     private Generacion enviar(Generacion generacion, int retos) {
@@ -110,6 +150,51 @@ class ActividadesEstudianteTest {
                 .andExpect(jsonPath("$.resumen.monedas_ganadas").value(monedas));
     }
 
+    @Test void repetirUnaActividadAMediasConservaElEstadoCompletada() throws Exception {
+        String primera = UUID.randomUUID().toString();
+        comprobarFin(completarRetos(primera, 0, 0, 0), 20, 25, false);
+        String repetida = UUID.randomUUID().toString();
+        partidas.guardar(estudiante, false, aviso(juego, repetida, 1, "inicio", 1));
+        partidas.guardar(estudiante, false, aviso(juego, repetida, 2, "reto_completado", 1));
+        String resultados = "/api/edu/resultados/actividades/" + actividad + "/estudiantes/";
+        leer(resultados, "docente").andExpect(status().isOk())
+                .andExpect(jsonPath("$.estudiantes[0].estado").value("completada"))
+                .andExpect(jsonPath("$.estudiantes[0].partidas").value(2));
+    }
+
+    @Test void sonidoPersistePorCuentaYRechazaOtrasFunciones() throws Exception {
+        String ruta = ESTUDIANTE + "sonido/";
+        leer(ruta, "estudiante").andExpect(status().isOk()).andExpect(jsonPath("$.volumen").value(50));
+        enviar(ruta, "estudiante", json.createObjectNode().put("silenciado", true).put("volumen", 33))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.silenciado").value(true));
+        leer(ruta, "estudiante").andExpect(status().isOk()).andExpect(jsonPath("$.volumen").value(33));
+        leer(ruta, "otro").andExpect(status().isOk()).andExpect(jsonPath("$.silenciado").value(false));
+        leer(ruta, "docente").andExpect(status().isForbidden());
+        enviar(ruta, "estudiante", json.createObjectNode().put("silenciado", false).put("volumen", 101))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test void retoAmistosoConActividadesYParticipantesDeLaSeccion() throws Exception {
+        String ruta = "/api/edu/resultados/secciones/" + seccion.getId() + "/retos/";
+        ObjectNode pedido = json.createObjectNode().put("titulo", "Reto de animales");
+        pedido.putArray("actividades").add(actividad.toString());
+        pedido.putArray("participantes").add(otro.toString());
+        enviar(ruta, "docente", pedido).andExpect(status().isNotFound());
+        pedido.putArray("participantes").add(estudiante.toString());
+        enviar(ruta, "docente", pedido).andExpect(status().isOk());
+        enviar(ruta, "docente", pedido).andExpect(status().isOk());
+        partidas.guardar(estudiante, false, aviso(juego, UUID.randomUUID().toString(), 1, "reto_completado", 1));
+        leer(ruta, "docente").andExpect(status().isOk())
+                .andExpect(jsonPath("$.retos.length()").value(1))
+                .andExpect(jsonPath("$.retos[0].clasificacion[0].alias").value("Estudiante d."))
+                .andExpect(jsonPath("$.retos[0].clasificacion[0].puntos").value(7))
+                .andExpect(jsonPath("$.retos[0].clasificacion[0].respuestas").doesNotExist())
+                .andExpect(jsonPath("$.retos[0].clasificacion[0].ayudas").doesNotExist());
+        leer(ruta, "ajeno").andExpect(status().isNotFound());
+        leer(ruta, "admin").andExpect(status().isForbidden());
+        leer(ruta, "estudiante").andExpect(status().isForbidden());
+    }
+
     @Test void logrosCuentaRetosUnicosPorAlumnoYCurso() throws Exception {
         String ruta = "/api/edu/estudiante/logros/";
         when(django.nombreCurso(curso)).thenReturn("Ciencia y Tecnología");
@@ -127,6 +212,24 @@ class ActividadesEstudianteTest {
         leer(ruta, "otro").andExpect(status().isOk()).andExpect(jsonPath("$.puntos").value(0))
                 .andExpect(jsonPath("$.retos").value(0)).andExpect(jsonPath("$.cursos").isEmpty());
         leer(ruta, "docente").andExpect(status().isForbidden());
+    }
+
+    @Test void primeraAventuraSoloTrasElFinYDesbloqueaUnaPrendaSinCompra() throws Exception {
+        when(django.nombreCurso(curso)).thenReturn("Ciencia y Tecnología");
+        String partida = UUID.randomUUID().toString();
+        ObjectNode fin = completarRetos(partida, 0, 0, 0);
+        String logros = ESTUDIANTE + "logros/";
+        String mochila = "$.prendas[?(@.id == 'mochila_menta')]";
+        leer(logros, "estudiante").andExpect(jsonPath("$.primera_aventura").value(false));
+        leer(ESTUDIANTE + "tienda/", "estudiante").andExpect(jsonPath(mochila + ".desbloqueada", contains(false)));
+        comprobarFin(fin, 20, 25, false);
+        comprobarFin(fin, 20, 25, true);
+        leer(logros, "estudiante").andExpect(jsonPath("$.primera_aventura").value(true));
+        leer(ESTUDIANTE + "tienda/", "estudiante").andExpect(jsonPath(mochila + ".desbloqueada", contains(true)))
+                .andExpect(jsonPath(mochila + ".comprada", contains(false)));
+        enviar(ESTUDIANTE + "apariencia/", "estudiante", json.createObjectNode().put("pelaje", 0)
+                .set("accesorios", json.createArrayNode().add("MOCHILA_MENTA"))).andExpect(status().isOk());
+        leer(logros, "otro").andExpect(jsonPath("$.primera_aventura").value(false));
     }
 
     @Test void pausaConfirmadaConservaVersionRetoYOrdenAlExistirUnEnvioNuevo() throws Exception {

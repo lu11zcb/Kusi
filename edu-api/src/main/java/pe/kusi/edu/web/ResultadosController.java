@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pe.kusi.edu.service.DjangoInternoClient;
 import pe.kusi.edu.service.ResultadosService;
+import pe.kusi.edu.service.RetosAmistososService;
 import pe.kusi.edu.service.ActividadesEstudianteService;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.*;
@@ -15,8 +16,11 @@ public class ResultadosController {
     private final ResultadosService resultados;
     private final DjangoInternoClient django;
     private final ActividadesEstudianteService actividades;
-    public ResultadosController(ResultadosService resultados, DjangoInternoClient django, ActividadesEstudianteService actividades) {
+    private final RetosAmistososService retos;
+    public ResultadosController(ResultadosService resultados, DjangoInternoClient django, ActividadesEstudianteService actividades,
+                                RetosAmistososService retos) {
         this.resultados = resultados; this.django = django; this.actividades = actividades;
+        this.retos = retos;
     }
 
     private UUID docente(String sesion) {
@@ -38,6 +42,16 @@ public class ResultadosController {
     @GetMapping("/ranking/")
     public ResponseEntity<Map<String, Object>> ranking(@CookieValue(value = "sessionid", required = false) String sesion) {
         return respuesta("secciones", resultados.ranking(docente(sesion)));
+    }
+    @GetMapping("/secciones/{seccion}/retos/")
+    public ResponseEntity<Map<String, Object>> retos(@CookieValue(value = "sessionid", required = false) String sesion,
+                                                     @PathVariable UUID seccion) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(retos.consultar(docente(sesion), seccion));
+    }
+    @PostMapping("/secciones/{seccion}/retos/")
+    public ResponseEntity<Map<String, Object>> crearReto(@CookieValue(value = "sessionid", required = false) String sesion,
+                                                         @PathVariable UUID seccion, @RequestBody JsonNode datos) {
+        return respuesta("id", retos.crear(docente(sesion), seccion, datos));
     }
     @GetMapping("/actividades/")
     public ResponseEntity<Map<String, Object>> actividades(@CookieValue(value = "sessionid", required = false) String sesion) {

@@ -272,9 +272,10 @@ public class ResultadosService {
             SeguimientoPartida partida = porPartida.get(id).orElse(null);
             if (partida == null) return;
             String tipo = fila.getString(4);
-            JsonNode correcto = tipo.equals("accion") ? leer(contenido).path("correcto") : null;
+            JsonNode datos = tipo.equals("accion") || tipo.equals("fallo") ? leer(contenido) : null;
+            JsonNode correcto = datos == null ? null : datos.path("correcto");
             partida.registrar(fila.getInt(3), tipo, fila.getInt(5), correcto != null && correcto.isBoolean() && !correcto.booleanValue(),
-                    fila.getTimestamp(7).toInstant());
+                    datos == null ? 0 : datos.path("incidencia_orden").asInt(0), fila.getTimestamp(7).toInstant());
         }, parametros.toArray());
         return resultado;
     }
@@ -284,6 +285,7 @@ public class ResultadosService {
         private final Map<Integer, Integer> erroresPorNivel = new HashMap<>();
         private Instant ultimoAviso = Instant.MIN;
         private int orden, nivel, errores, ayudas, incidencias;
+        private int ultimaIncidencia;
         private boolean completada, fallo;
 
         private SeguimientoPartida(int niveles, int ordenPausa, int nivelPausa) {
@@ -292,14 +294,18 @@ public class ResultadosService {
             this.nivelPausa = nivelPausa;
         }
 
-        private void registrar(int orden, String tipo, int nivel, boolean error, Instant recibido) {
+        private void registrar(int orden, String tipo, int nivel, boolean error, int incidenciaReferida, Instant recibido) {
             this.orden = orden;
             // La recepción mide presencia. El orden del juego mide avance, incluso
             // si una acción de un nivel anterior llega tarde por la red.
             if (recibido.isAfter(ultimoAviso)) ultimoAviso = recibido;
             switch (tipo) {
-                case "incidencia" -> incidencias++;
-                case "fallo" -> { fallo = true; incidencias++; }
+                case "incidencia" -> { incidencias++; ultimaIncidencia = orden; }
+                case "fallo" -> {
+                    fallo = true;
+                    // Un fallo que cierra la partida puede acompañar a una incidencia que ya se contó.
+                    if (ultimaIncidencia == 0 || ultimaIncidencia != incidenciaReferida) incidencias++;
+                }
                 case "fin" -> completada = true;
                 case "ayuda" -> ayudas++;
                 case "accion" -> {
@@ -309,7 +315,7 @@ public class ResultadosService {
                     }
                 }
             }
-            if (!tipo.equals("incidencia") && !tipo.equals("fallo") && nivel > 0) {
+            if (!tipo.equals("incidencia") && !tipo.equals("fallo") && !tipo.equals("presencia") && nivel > 0) {
                 // El reproductor no siempre emite un aviso al abrir el nivel siguiente.
                 this.nivel = tipo.equals("reto_completado") && nivel < niveles ? nivel + 1 : nivel;
             }

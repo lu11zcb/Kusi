@@ -139,6 +139,28 @@ class ResultadosTest {
     }
 
     @Test
+    void elAvisoMovilDePresenciaReanudaElSeguimientoSinInventarAcciones() throws Exception {
+        juego.guardarPaquete("{\"retos\":[{\"id\":1}]}");
+        generaciones.saveAndFlush(juego);
+        String partida = UUID.randomUUID().toString();
+        partidas.guardar(estudiante, false, aviso(partida, 1, "inicio"));
+        actividades.guardarAvance(estudiante, juego.getId(), json.createObjectNode().put("partida", partida).put("orden", 1).put("nivel", 1));
+        jdbc.update("update edu.avisos_partida set creado_en = ? where partida_id = ?",
+                Timestamp.from(Instant.now().minusSeconds(95)), partida);
+        leer(rutaEnVivo(), "docente").andExpect(jsonPath("$.estudiantes[0].estado").value("en_pausa"));
+        ObjectNode presencia = aviso(partida, 2, "presencia");
+        presencia.remove("nivel");
+        mvc.perform(post("/api/edu/partidas/avisos/").cookie(new Cookie("sessionid", "estudiante"), new Cookie("kusi_edu_csrf", "prueba"))
+                .header("X-XSRF-TOKEN", "prueba").contentType("application/json")
+                .content(json.createObjectNode().set("aviso", presencia).toString())).andExpect(status().isOk());
+        leer(rutaEnVivo(), "docente").andExpect(jsonPath("$.estudiantes[0].estado").value("jugando"))
+                .andExpect(jsonPath("$.estudiantes[0].nivel").value(1))
+                .andExpect(jsonPath("$.estudiantes[0].pausa_guardada").value(false))
+                .andExpect(jsonPath("$.estudiantes[0].errores_total").value(0))
+                .andExpect(jsonPath("$.estudiantes[0].puntos").value(0));
+    }
+
+    @Test
     void enVivoProtegeLaSeccionYExcluyePruebasDocentesYAvisosSinActividad() throws Exception {
         ObjectNode sinJuego = aviso(UUID.randomUUID().toString(), 1, "accion").put("correcto", false);
         sinJuego.remove("juego_id");

@@ -1,5 +1,7 @@
 package pe.kusi.edu.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -14,10 +16,11 @@ import java.util.UUID;
 
 @Service
 public class MonedasEstudianteService {
+    static final String PREMIO_PRIMERA_AVENTURA = "mochila_menta";
     private record Prenda(String id, String nombre, int precio) {}
     private record Premios(int terminadas, int puntosConvertidos) {}
 
-    // Solo se enumeran prendas que se pueden comprar. Las de logros se obtienen fuera de la tienda.
+    // Se conservan las compras cuando una prenda también se puede ganar con un logro.
     // Cada id es el nombre de la prenda en la app («Mi cuy»), en minúsculas, para que la app sepa cuál desbloquear.
     // Precios acordados: accesorios (lentes y mochila) 20, cabeza 40 y ropa 60.
     private static final List<Prenda> PRENDAS = List.of(
@@ -26,10 +29,12 @@ public class MonedasEstudianteService {
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transaccion;
+    private final ObjectMapper json;
 
-    public MonedasEstudianteService(JdbcTemplate jdbc, TransactionTemplate transaccion) {
+    public MonedasEstudianteService(JdbcTemplate jdbc, TransactionTemplate transaccion, ObjectMapper json) {
         this.jdbc = jdbc;
         this.transaccion = transaccion;
+        this.json = json;
     }
 
     public long saldo(UUID estudiante) {
@@ -39,8 +44,24 @@ public class MonedasEstudianteService {
 
     public List<Map<String, Object>> tienda(UUID estudiante) {
         Set<String> compradas = compradas(estudiante);
+        boolean primeraAventura = primeraAventura(estudiante);
         return PRENDAS.stream().map(prenda -> Map.<String, Object>of("id", prenda.id(), "nombre", prenda.nombre(),
-                "precio", prenda.precio(), "comprada", compradas.contains(prenda.id()))).toList();
+                "precio", prenda.precio(), "comprada", compradas.contains(prenda.id()),
+                "desbloqueada", primeraAventura && prenda.id().equals(PREMIO_PRIMERA_AVENTURA))).toList();
+    }
+
+    public boolean primeraAventura(UUID estudiante) {
+        if (Boolean.TRUE.equals(jdbc.queryForObject(
+                "select exists (select 1 from edu.movimientos_monedas where estudiante_id = ? and turno = 0)",
+                Boolean.class, estudiante))) return true;
+        // Las actividades completadas antes de las monedas también cuentan. El
+        // aviso de cierre del juego de ejemplo no tiene un juego asignado.
+        return jdbc.queryForList("select a.contenido from edu.avisos_partida a join edu.partidas p on p.id = a.partida_id "
+                        + "where p.usuario_id = ? and p.prueba_docente = false and a.tipo = 'fin'",
+                String.class, estudiante).stream().anyMatch(contenido -> {
+                    try { return json.readTree(contenido).path("juego_id").isTextual(); }
+                    catch (JsonProcessingException invalido) { return false; }
+                });
     }
 
     public Map<String, Object> comprar(UUID estudiante, String id) {
@@ -50,7 +71,8 @@ public class MonedasEstudianteService {
             bloquearCuenta(estudiante);
             int compradas = jdbc.queryForObject("select count(*) from edu.movimientos_monedas where estudiante_id = ? and prenda_id = ?",
                     Integer.class, estudiante, prenda.id());
-            if (compradas > 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya tienes esta prenda.");
+            if (compradas > 0 || (prenda.id().equals(PREMIO_PRIMERA_AVENTURA) && primeraAventura(estudiante)))
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya tienes esta prenda.");
             long saldoActual = saldo(estudiante);
             if (saldoActual < prenda.precio()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Todavía no tienes suficientes monedas.");
             jdbc.update("insert into edu.movimientos_monedas(estudiante_id, prenda_id, cantidad) values (?, ?, ?)",
