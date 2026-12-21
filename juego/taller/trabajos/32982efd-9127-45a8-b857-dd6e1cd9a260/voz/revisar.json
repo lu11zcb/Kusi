@@ -1,0 +1,521 @@
+{
+  "voz": "Kusi",
+  "frases": {
+    "Hoy es la fiesta del pueblo e Inti quiere salir a bailar.": {
+      "archivo": "18cca70f5d2e.m4a",
+      "duracion": 3.2,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Lana saca el traje del baúl y el viento se lleva la ropa.": {
+      "archivo": "e211baaf65f2.m4a",
+      "duracion": 3.6,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Busca las prendas en la plaza y ayuda a Inti a vestirse!": {
+      "archivo": "33b29bac7bc9.m4a",
+      "duracion": 3.68,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Busca las prendas de Inti y vístelo.": {
+      "archivo": "3f64d5291628.m4a",
+      "duracion": 2.64,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Busca el sombrero y el poncho.": {
+      "archivo": "870f38b3b608.m4a",
+      "duracion": 1.84,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Escúchame: te digo para qué sirve la parte donde va.": {
+      "archivo": "72df0a4b0fce.m4a",
+      "duracion": 2.96,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Cuando sople el viento, ¡recoge la ropa antes que Lana!": {
+      "archivo": "395c61b43282.m4a",
+      "duracion": 3.92,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Busca las mangas y los guantes.": {
+      "archivo": "5b100f50c6c5.m4a",
+      "duracion": 2.88,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Toca la parte de Inti que hace lo que te digo.": {
+      "archivo": "556c373edeb8.m4a",
+      "duracion": 3.2,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Si Lana te sigue, aléjate con la prenda.": {
+      "archivo": "dfd1c423aeae.m4a",
+      "duracion": 2.48,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Busca el pantalón y las botas.": {
+      "archivo": "946cf76c590c.m4a",
+      "duracion": 2.24,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Mira la tela que asoma del escondite.": {
+      "archivo": "74773f890556.m4a",
+      "duracion": 2.72,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Si Lana se lleva la ropa, escucha mi pista.": {
+      "archivo": "f27fa45421b4.m4a",
+      "duracion": 3.2,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Inti ya puede bailar en la fiesta!": {
+      "archivo": "063edf53bfe6.m4a",
+      "duracion": 2.24,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Mueve el joystick para caminar por la plaza.": {
+      "archivo": "c0f9028f2081.m4a",
+      "duracion": 3.28,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Camina hasta lo que brilla para buscar la ropa.": {
+      "archivo": "dfd15f77d225.m4a",
+      "duracion": 2.88,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Lleva la prenda hasta Inti.": {
+      "archivo": "00e567141c99.m4a",
+      "duracion": 2,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Toca la parte del cuerpo donde va la prenda.": {
+      "archivo": "9f6d98fc0cf7.m4a",
+      "duracion": 2.72,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Así se juega! Ahora busca la otra prenda.": {
+      "archivo": "2794d99cd94e.m4a",
+      "duracion": 3.2,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡El sombrero! Llévaselo a Inti.": {
+      "archivo": "397be2626751.m4a",
+      "duracion": 2.64,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡El poncho! Llévaselo a Inti.": {
+      "archivo": "d7c74284fb31.m4a",
+      "duracion": 2.56,
+      "intentos": 2,
+      "revisar": false
+    },
+    "¡Las mangas! Llévaselas a Inti.": {
+      "archivo": "83e174bd2eeb.m4a",
+      "duracion": 2.64,
+      "intentos": 2,
+      "revisar": false
+    },
+    "¡Los guantes! Llévaselos a Inti.": {
+      "archivo": "aedf3bb78841.m4a",
+      "duracion": 2.96,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡El pantalón! Llévaselo a Inti.": {
+      "archivo": "1bb84e81d43c.m4a",
+      "duracion": 2.88,
+      "intentos": 3,
+      "revisar": false
+    },
+    "¡Las botas! Llévaselas a Inti.": {
+      "archivo": "e1c5b563af42.m4a",
+      "duracion": 2.24,
+      "intentos": 2,
+      "revisar": false
+    },
+    "¿Dónde va? Toca la parte que protege el cerebro.": {
+      "archivo": "ecf514c11967.m4a",
+      "duracion": 3.6,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¿Dónde va? Toca la parte que une las partes del cuerpo.": {
+      "archivo": "e73a276df00b.m4a",
+      "duracion": 3.92,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¿Dónde van? Toca la parte que sirve para coger.": {
+      "archivo": "857cb1442ebc.m4a",
+      "duracion": 3.04,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¿Dónde van? Toca la parte que sirve para tocar.": {
+      "archivo": "7b5517003608.m4a",
+      "duracion": 3.2,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¿Dónde va? Toca la parte que sirve para correr.": {
+      "archivo": "a56ee679e953.m4a",
+      "duracion": 2.72,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¿Dónde van? Toca la parte que sirve para saltar.": {
+      "archivo": "aab121129c5c.m4a",
+      "duracion": 3.6,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Dale la manzana a Inti.": {
+      "archivo": "35657a8112fc.m4a",
+      "duracion": 1.92,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Dale la flauta a Inti.": {
+      "archivo": "6e42badf2506.m4a",
+      "duracion": 2,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Sí! La cabeza protege el cerebro.": {
+      "archivo": "d7c1ee50ec39.m4a",
+      "duracion": 2.08,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Sí! El tronco une las partes del cuerpo.": {
+      "archivo": "3f3316db8008.m4a",
+      "duracion": 2.32,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Sí! Los brazos sirven para coger.": {
+      "archivo": "376cd0ea9ff5.m4a",
+      "duracion": 2.16,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Sí! Las manos sirven para tocar.": {
+      "archivo": "0f0161356701.m4a",
+      "duracion": 1.6,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Sí! Las piernas sirven para correr.": {
+      "archivo": "a8f8652a426c.m4a",
+      "duracion": 1.92,
+      "intentos": 2,
+      "revisar": false
+    },
+    "¡Sí! Los pies sirven para saltar.": {
+      "archivo": "d00811cecdaf.m4a",
+      "duracion": 1.52,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Antes de bailar, un repaso!": {
+      "archivo": "4ed91f7c8873.m4a",
+      "duracion": 2.56,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Muy bien! ¡A bailar!": {
+      "archivo": "7f57315018bc.m4a",
+      "duracion": 1.84,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Toca la parte que protege el cerebro.": {
+      "archivo": "ad35953adb6a.m4a",
+      "duracion": 2.32,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Toca la parte que une el cuerpo.": {
+      "archivo": "6d13ba3b570f.m4a",
+      "duracion": 2.24,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Toca una parte que sirve para coger.": {
+      "archivo": "db41eb79667c.m4a",
+      "duracion": 2.32,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Toca una parte que sirve para caminar.": {
+      "archivo": "b16270042d17.m4a",
+      "duracion": 2.72,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Sí! Las manos sirven para coger.": {
+      "archivo": "e2d6e8e652c5.m4a",
+      "duracion": 2,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Sí! Las piernas sirven para caminar.": {
+      "archivo": "7b488d16c9ae.m4a",
+      "duracion": 1.92,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Sí! Los pies sirven para caminar.": {
+      "archivo": "65d21311496a.m4a",
+      "duracion": 2.48,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Esa es la cabeza. Prueba otra.": {
+      "archivo": "8d7c2e18978a.m4a",
+      "duracion": 2.64,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Ese es el tronco. Prueba otra.": {
+      "archivo": "99a72e98c081.m4a",
+      "duracion": 2.48,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Ese es el brazo. Prueba otra.": {
+      "archivo": "a42baa1d48e5.m4a",
+      "duracion": 2.48,
+      "intentos": 2,
+      "revisar": false
+    },
+    "Esa es la mano. Prueba otra.": {
+      "archivo": "c68a72147f12.m4a",
+      "duracion": 1.76,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Esa es la pierna. Prueba otra.": {
+      "archivo": "c9e78cbad13a.m4a",
+      "duracion": 2.48,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Ese es el pie. Prueba otra.": {
+      "archivo": "7aeeee7e5651.m4a",
+      "duracion": 2.24,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Es esta: la cabeza.": {
+      "archivo": "507b1b9dfc9b.m4a",
+      "duracion": 1.84,
+      "intentos": 3,
+      "revisar": false
+    },
+    "Es esta: el tronco.": {
+      "archivo": "6b6c5244c97d.m4a",
+      "duracion": 1.76,
+      "intentos": 3,
+      "revisar": false
+    },
+    "Es esta: el brazo.": {
+      "archivo": "792ea5958e01.m4a",
+      "duracion": 1.68,
+      "intentos": 3,
+      "revisar": false
+    },
+    "Es esta: la mano.": {
+      "archivo": "6d3aeafa10d6.m4a",
+      "duracion": 2.64,
+      "intentos": 3,
+      "revisar": true
+    },
+    "Es esta: la pierna.": {
+      "archivo": "df5afc27f2d6.m4a",
+      "duracion": 2.16,
+      "intentos": 3,
+      "revisar": true
+    },
+    "Es esta: el pie.": {
+      "archivo": "260eabf7a964.m4a",
+      "duracion": 1.92,
+      "intentos": 3,
+      "revisar": true
+    },
+    "Ahí no. El sombrero va en la cabeza.": {
+      "archivo": "c197c1a587f0.m4a",
+      "duracion": 3.12,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Ahí no. El poncho va en el tronco.": {
+      "archivo": "94a0562b0834.m4a",
+      "duracion": 2.72,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Ahí no. Las mangas van en los brazos.": {
+      "archivo": "33261d318bb0.m4a",
+      "duracion": 2.72,
+      "intentos": 2,
+      "revisar": false
+    },
+    "Ahí no. Los guantes van en las manos.": {
+      "archivo": "17ff879ba38b.m4a",
+      "duracion": 2.96,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Ahí no. El pantalón va en las piernas.": {
+      "archivo": "edf900564569.m4a",
+      "duracion": 2.88,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Ahí no. Las botas van en los pies.": {
+      "archivo": "3fec72d94e1e.m4a",
+      "duracion": 2.72,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Inti está más abrigado!": {
+      "archivo": "5fcf190eb28e.m4a",
+      "duracion": 1.92,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Las piernas sirven para correr y los pies para saltar.": {
+      "archivo": "20f2dafcf1cb.m4a",
+      "duracion": 3.36,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Viene el viento!": {
+      "archivo": "270afd4c1dae.m4a",
+      "duracion": 1.44,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Recoge el sombrero antes que Lana!": {
+      "archivo": "54acf975947a.m4a",
+      "duracion": 2,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Recoge el poncho antes que Lana!": {
+      "archivo": "f622443b7b14.m4a",
+      "duracion": 1.76,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Recoge las mangas antes que Lana!": {
+      "archivo": "36cc26526cdf.m4a",
+      "duracion": 1.92,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Recoge los guantes antes que Lana!": {
+      "archivo": "a928decac626.m4a",
+      "duracion": 2.64,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Recoge el pantalón antes que Lana!": {
+      "archivo": "1a47c71c84ea.m4a",
+      "duracion": 1.92,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Recoge las botas antes que Lana!": {
+      "archivo": "064becebb787.m4a",
+      "duracion": 2.32,
+      "intentos": 1,
+      "revisar": false
+    },
+    "¡Brrr!": {
+      "archivo": "6d6ee906dd4f.m4a",
+      "duracion": 1.04,
+      "intentos": 3,
+      "revisar": true
+    },
+    "Esa es Lana. ¡Le gusta esconder la ropa!": {
+      "archivo": "528caf6fed55.m4a",
+      "duracion": 2.88,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Lana la escondió cerca del árbol grande.": {
+      "archivo": "17d6d181c72f.m4a",
+      "duracion": 2.72,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Lana la escondió cerca del puesto.": {
+      "archivo": "a8544db6b20c.m4a",
+      "duracion": 2.32,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Lana la escondió cerca de la canasta.": {
+      "archivo": "a16dadd929df.m4a",
+      "duracion": 2.4,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Lana la escondió cerca de la pileta.": {
+      "archivo": "a7557923df41.m4a",
+      "duracion": 2.4,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Lana la escondió cerca del arbusto.": {
+      "archivo": "f117165734da.m4a",
+      "duracion": 2.8,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Lana la escondió cerca del barril.": {
+      "archivo": "80f045d8586e.m4a",
+      "duracion": 2.8,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Lana la escondió cerca de un escondite.": {
+      "archivo": "2e779eeddb3c.m4a",
+      "duracion": 2.88,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Toca la parte de Inti donde va.": {
+      "archivo": "e116b863e62b.m4a",
+      "duracion": 2.32,
+      "intentos": 1,
+      "revisar": false
+    },
+    "Busca la prenda y llévala a Inti.": {
+      "archivo": "71be4f237ac9.m4a",
+      "duracion": 2.4,
+      "intentos": 1,
+      "revisar": false
+    }
+  }
+}
