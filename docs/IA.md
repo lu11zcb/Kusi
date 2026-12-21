@@ -309,6 +309,16 @@ entorno del modelo (`juego/taller/voz/.entorno/`) y la muestra
 (`juego/taller/voz/referencia/`) no se suben. Sin ellos, los juegos nuevos usan
 la voz del navegador.
 
+### Lo que solo funciona en macOS
+
+Casi todo Kusi funciona igual en Windows, Linux o macOS. Dos herramientas del
+taller usan programas que solo existen en macOS:
+
+| Herramienta | Qué usa | En Windows o Linux |
+| --- | --- | --- |
+| Recortar los dibujos nuevos del dibujante | La visión de macOS ([preparar_pieza.swift](../juego/kit/herramientas/preparar_pieza.swift)) | El taller no recorta piezas nuevas: usa las que ya están en la biblioteca o una figura simple. |
+| Grabar la voz de Kusi | `mlx-audio`, que necesita un chip de Apple ([decir.py](../juego/taller/voz/decir.py)) | Los juegos nuevos usan la voz del navegador. Los juegos modelo conservan sus frases grabadas. |
+
 ## 7. Privacidad
 
 - Las propuestas y los juegos no llevan datos de estudiantes.

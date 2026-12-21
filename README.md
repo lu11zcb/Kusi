@@ -11,7 +11,8 @@
   <a href="#dónde-trabaja-la-ia">Dónde trabaja la IA</a> ·
   <a href="#ponerlo-en-marcha">Ponerlo en marcha</a> ·
   <a href="#mapa-del-repositorio">Mapa del repositorio</a> ·
-  <a href="docs/IA.md">Configurar la IA</a>
+  <a href="docs/IA.md">Configurar la IA</a> ·
+  <a href="docs/CAPTURAS.md">Capturas</a>
 </p>
 
 El docente escribe el tema de su clase. Kusi le propone la idea de un juego
@@ -20,6 +21,12 @@ juego. El docente lo prueba y lo envía a la app Android de sus estudiantes,
 que lo juegan con la guía de Kusi, un cuy con sombrero y poncho que les habla
 con voz. Después, el docente ve en el panel cómo le fue a cada niño y puede
 preguntarle a **Kusi Sabio** qué reforzar.
+
+<p align="center">
+  <img src="docs/capturas/kusi-en-accion.gif" width="720" alt="Recorrido de Kusi: el docente escribe un tema, revisa la idea, prueba el juego, el estudiante juega, y el docente ve los resultados y le pregunta a Kusi Sabio">
+</p>
+
+<p align="center"><a href="docs/CAPTURAS.md">Ver más capturas del panel, la app y los juegos</a></p>
 
 ## Cómo se usa
 
@@ -358,6 +365,7 @@ prueba.
 
 ## Documentación
 
+- [Capturas del panel, la app y los juegos](docs/CAPTURAS.md)
 - [La IA en Kusi: configuración, roles, tiempos y privacidad](docs/IA.md)
 - [Guía del panel del docente](web/GUIA-DEL-PANEL.md)
 - [Despliegue en un servidor de demostración](docs/DESPLIEGUE.md)
