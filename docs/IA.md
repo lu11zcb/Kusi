@@ -313,12 +313,12 @@ usan la voz del navegador.
 
 ### Lo que solo funciona en macOS
 
-Casi todo Kusi funciona igual en Windows, Linux o macOS. Dos herramientas del
-taller usan programas que solo existen en macOS:
+Casi todo Kusi funciona igual en Windows, Linux o macOS, también recortar los
+dibujos nuevos del dibujante ([quitar_fondo.mjs](../juego/kit/herramientas/quitar_fondo.mjs)).
+Solo una herramienta del taller usa programas que existen únicamente en macOS:
 
 | Herramienta | Qué usa | En Windows o Linux |
 | --- | --- | --- |
-| Recortar los dibujos nuevos del dibujante (quitarles el fondo blanco) | La visión de macOS ([preparar_pieza.swift](../juego/kit/herramientas/preparar_pieza.swift)). El programa se arma solo la primera vez; solo necesita las herramientas de línea de comandos de Xcode (`xcode-select --install`). | El taller no recorta piezas nuevas: usa las que ya están en la biblioteca o una figura simple. |
 | Grabar la voz de Kusi | `mlx-audio`, que necesita un chip de Apple ([decir.py](../juego/taller/voz/decir.py)), y `afconvert` para guardar cada frase en `.m4a` | Los juegos nuevos usan la voz del navegador. Los juegos modelo conservan sus frases grabadas. |
 
 ## 7. Privacidad

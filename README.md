@@ -216,9 +216,9 @@ funciona cada parte por dentro: [docs/IA.md](docs/IA.md).
 - Para la IA: una API de chat, en la nube o local, y,
   para el taller, los programas de agente que configures en sus roles
   ([docs/IA.md](docs/IA.md)).
-- Para que el taller recorte los dibujos nuevos y grabe la voz de Kusi: una Mac
-  con chip de Apple y las herramientas de línea de comandos de Xcode
-  (`xcode-select --install`). Sin ellas, el resto funciona igual.
+- Para que el taller grabe la voz de Kusi: una Mac con chip de Apple
+  ([juego/taller/voz/README.md](juego/taller/voz/README.md)). Sin ella, el resto
+  funciona igual y los juegos nuevos usan la voz del navegador.
 
 ### 1. Configurar
 

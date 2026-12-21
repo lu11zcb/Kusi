@@ -28,8 +28,9 @@ function dibujoSobreBlanco(ruta, { lado = 800, radio = 280, contorno = 24 } = {}
 }
 
 // El dibujante del taller sin la herramienta de imágenes: las pruebas dibujan su propio
-// «original» (un círculo con contorno sobre fondo blanco), y la visión de macOS lo recorta
-// de verdad. La primera vez se compila preparar_pieza.swift (unos 25 s).
+// «original» (un círculo con contorno sobre fondo blanco) y la herramienta lo recorta de
+// verdad: la portátil en cualquier sistema y, en macOS, también la de la visión de macOS (la
+// primera vez se compila preparar_pieza.swift, unos 25 s).
 
 const OBJETOS = new URL('../../kit/recursos/dibujos/objetos/', import.meta.url)
 const carpetaTemporal = () => mkdtemp(path.join(tmpdir(), 'kusi-dibujante-'))
@@ -97,27 +98,29 @@ test('el filtro reconoce tiras de 2 a 4 poses y mide la transparencia, el margen
   assert.match(noes(revisar(2, { desalineado: 2 })).join(' '), /pies.*misma fila/)
 })
 
-test('la pieza se recorta con la visión de macOS, se centra en 256 × 256 y pasa el filtro', { timeout: 240_000 }, async () => {
-  const carpeta = await carpetaTemporal()
-  dibujoSobreBlanco(path.join(carpeta, 'original.png'))
-  await prepararPieza(path.join(carpeta, 'original.png'), path.join(carpeta, 'circulo.png'))
-  const centrado = comprobarPieza(path.join(carpeta, 'circulo.png'))
-  assert.equal(centrado.pasa, true, noes(centrado).join(' | '))
-  assert.equal(centrado.silueta.ladoMayor, 200)
+for (const motor of process.platform === 'darwin' ? ['portatil', 'macos'] : ['portatil']) {
+  test('la pieza se recorta (' + motor + '), se centra en 256 × 256 y pasa el filtro', { timeout: 240_000 }, async () => {
+    const carpeta = await carpetaTemporal()
+    dibujoSobreBlanco(path.join(carpeta, 'original.png'))
+    await prepararPieza(path.join(carpeta, 'original.png'), path.join(carpeta, 'circulo.png'), { motor })
+    const centrado = comprobarPieza(path.join(carpeta, 'circulo.png'))
+    assert.equal(centrado.pasa, true, noes(centrado).join(' | '))
+    assert.equal(centrado.silueta.ladoMayor, 200)
 
-  // Apoyada: su punto más bajo queda en y = 244, como los pies de los personajes.
-  await prepararPieza(path.join(carpeta, 'original.png'), path.join(carpeta, 'apoyado.png'), { apoyado: true })
-  assert.equal(comprobarPieza(path.join(carpeta, 'apoyado.png')).silueta.maxY, 244)
+    // Apoyada: su punto más bajo queda en y = 244, como los pies de los personajes.
+    await prepararPieza(path.join(carpeta, 'original.png'), path.join(carpeta, 'apoyado.png'), { apoyado: true, motor })
+    assert.equal(comprobarPieza(path.join(carpeta, 'apoyado.png')).silueta.maxY, 244)
 
-  // Un fondo cubre 1672 × 941, sin transparencia.
-  await prepararPieza(path.join(carpeta, 'original.png'), path.join(carpeta, 'fondo-prueba.png'), { fondo: true })
-  assert.equal(comprobarPieza(path.join(carpeta, 'fondo-prueba.png'), { fondo: true }).pasa, true)
+    // Un fondo cubre 1672 × 941, sin transparencia.
+    await prepararPieza(path.join(carpeta, 'original.png'), path.join(carpeta, 'fondo-prueba.png'), { fondo: true, motor })
+    assert.equal(comprobarPieza(path.join(carpeta, 'fondo-prueba.png'), { fondo: true }).pasa, true)
 
-  // Una imagen toda blanca no tiene figura: no se inventa una pieza.
-  dibujoSobreBlanco(path.join(carpeta, 'vacio.png'), { radio: 0 })
-  await assert.rejects(prepararPieza(path.join(carpeta, 'vacio.png'), path.join(carpeta, 'nada.png')), /figura/)
-  await rm(carpeta, { recursive: true })
-})
+    // Una imagen toda blanca no tiene figura: no se inventa una pieza.
+    dibujoSobreBlanco(path.join(carpeta, 'vacio.png'), { radio: 0 })
+    await assert.rejects(prepararPieza(path.join(carpeta, 'vacio.png'), path.join(carpeta, 'nada.png'), { motor }), /figura/)
+    await rm(carpeta, { recursive: true })
+  })
+}
 
 test('la portada se mide como un fondo y su nombre «portada.png» pasa el filtro', async () => {
   const carpeta = await mkdtemp(path.join(tmpdir(), 'kusi-portada-'))

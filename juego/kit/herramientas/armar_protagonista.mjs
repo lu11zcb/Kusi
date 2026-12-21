@@ -3,8 +3,8 @@
 //
 //   node kit/herramientas/armar_protagonista.mjs <carpeta-de-tiras> <destino.png> [--prefijo cuy-nino]
 //
-// Las tiras se llaman <prefijo>-0-frente.png … <prefijo>-6-lanzar.png. Cada cuadro se recorta con la visión de macOS
-// (preparar_pieza.swift, modo --recorte). Todas las filas usan **la misma escala** (la fila de frente queda de
+// Las tiras se llaman <prefijo>-0-frente.png … <prefijo>-6-lanzar.png. Cada cuadro se recorta con preparar_pieza.mjs
+// (modo recorte). Todas las filas usan **la misma escala** (la fila de frente queda de
 // y = 23 a y = 244, como el cuy), los pies apoyan en y = 244 y **el centro de la cabeza queda en x = 128** en cada
 // cuadro: así una prenda puesta sobre la cabeza (una gorra, unos lentes) calza en todos los cuadros sin bailar.
 

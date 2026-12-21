@@ -9,7 +9,8 @@
 //   preparar_pieza <original.png> <recorte.png> --recorte  la figura recortada a su tamaño, sin cambiarle la escala
 //                                                           (un cuadro de una criatura animada: preparar_criatura.mjs)
 //
-// No se usa directo: lo compila y lo llama kit/herramientas/preparar_pieza.mjs.
+// No se usa directo: lo compila y lo llama kit/herramientas/preparar_pieza.mjs, solo con
+// TALLER_RECORTE=macos. La herramienta de siempre es la portátil (quitar_fondo.mjs).
 
 import Foundation
 import Vision

@@ -238,10 +238,10 @@ outlines*, *simple cel-like soft shading*, *not pixel art, not realistic 3D*,
 ## 14. Cómo se prepara y se comprueba
 
 1. La herramienta de imágenes entrega la pieza sobre **fondo blanco liso**.
-2. La visión de macOS quita el fondo y deja la pieza transparente
-   (`kit/herramientas/preparar_pieza.mjs`; en una Mac solo hacen falta las
-   herramientas de línea de comandos de Xcode: `xcode-select --install`). También
-   quita el blanco que se ve por los huecos de la pieza. El contorno oscuro y
+2. La herramienta quita el fondo y deja la pieza transparente
+   (`kit/herramientas/preparar_pieza.mjs`; funciona en Windows, Linux y macOS, sin
+   instalar nada más). También quita el blanco que se ve por los huecos de la
+   pieza: un hueco tiene el mismo blanco del fondo y lo rodea el contorno. El contorno oscuro y
    cerrado protege los blancos de adentro: si la herramienta se come una parte
    blanca de la pieza, el filtro del código lo detecta y se repite.
 3. La misma herramienta recorta la pieza, la reduce a 256 × 256 sin deformarla

@@ -3,8 +3,8 @@
 //
 //   node kit/herramientas/preparar_criatura.mjs <original.png> <criatura-nombre.png>
 //
-// Corta la imagen en 3 partes iguales, quita el fondo blanco de cada una con la visión de macOS (preparar_pieza.swift,
-// modo --recorte) y arma una tira de 768 × 256: 3 cuadros de 256 × 256 con **la misma escala** (el lado mayor del cuadro
+// Corta la imagen en 3 partes iguales, quita el fondo blanco de cada una con preparar_pieza.mjs (modo recorte, en
+// cualquier sistema) y arma una tira de 768 × 256: 3 cuadros de 256 × 256 con **la misma escala** (el lado mayor del cuadro
 // más grande mide 200 px), los pies en y = 244 y el cuerpo centrado en su cuadro. El ciclo se reproduce con
 // kit/reproductor/dibujos/criaturaAnimada.js.
 
