@@ -9,6 +9,5 @@ evidencias/
 kit/originales/**/preparacion/
 # El programa compilado de kit/herramientas/preparar_pieza.swift (se rehace solo).
 kit/herramientas/.compilado/
-# Entorno local de grabación y muestra privada de la voz de Kusi.
+# Entorno local del motor de voz: se crea con taller/voz/README.md.
 /taller/voz/.entorno/
-/taller/voz/referencia/

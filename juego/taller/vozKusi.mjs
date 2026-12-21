@@ -1,4 +1,4 @@
-// La voz de Kusi grabada con la muestra de referencia del equipo.
+// La voz de Kusi grabada con su muestra de referencia (taller/voz/referencia/).
 //
 // El juego no habla en vivo: reproduce archivos. Este módulo convierte cada frase
 // en un .m4a con la voz de Kusi y escribe voz/voz.json y voz/revisar.json.
@@ -6,8 +6,9 @@
 // esta Mac y sonaban a robot), usa la muestra de referencia y un motor de voz
 // clonada. Los archivos resultantes suenan igual en cualquier dispositivo.
 //
-// Requisitos: el entorno local en taller/voz/.entorno, y la muestra y el
-// modelo de voz en taller/voz/referencia/. Nada de eso se sube al repositorio.
+// Requisitos: el entorno local en taller/voz/.entorno (se crea con
+// taller/voz/README.md) y la muestra y el modelo de voz en taller/voz/referencia/,
+// que están en el repositorio.
 
 import { execFile, spawn } from 'node:child_process'
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
@@ -19,8 +20,8 @@ import { frasesDelJuego, juntarFrases, planearGrabaciones } from './vozGrabada.m
 const ejecutar = promisify(execFile)
 const AQUI = path.dirname(fileURLToPath(import.meta.url))
 
-// Todo lo local del motor vive aquí y está en .gitignore: la muestra es la voz de
-// una persona real y el entorno pesa más de mil megabytes.
+// Todo lo del motor vive aquí. La muestra y el nombre del modelo se suben; el
+// entorno de Python no (pesa cientos de megabytes y se crea en cada equipo).
 export const CARPETA_VOZ = path.join(AQUI, 'voz')
 export const REFERENCIA = path.join(CARPETA_VOZ, 'referencia', 'voz-kusi.wav')
 export const TEXTO_REFERENCIA = path.join(CARPETA_VOZ, 'referencia', 'voz-kusi.txt')

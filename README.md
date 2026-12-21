@@ -92,7 +92,7 @@ Kusi no depende de un modelo de IA en particular. La usa de dos formas:
 | **Un laberinto** (juego ya programado; la IA solo escribe su guion) | Spring pide el guion a la IA directa y lo comprueba; si falla, lo corrige hasta 2 veces y al final usa mapas de respaldo. | `IA_*` o `GROQ_API_KEY` en `.env`. | La generación queda pendiente. Kusi no inventa contenido. |
 | **Un juego nuevo** | El taller: el supervisor reparte el trabajo, el programador escribe el juego con el kit, el dibujante crea las piezas que faltan y el revisor lo juega y lo revisa. | El taller encendido. | El docente ve «Tu juego quedó por terminar» y puede intentarlo de nuevo. |
 | **Kusi Sabio** | El taller, con el rol `sabio`. Spring prepara los datos del grupo y calcula sin IA quién necesita ayuda. | El taller encendido. | Responde la IA directa; sin ella, Kusi muestra los gráficos y la lista. |
-| **La voz de Kusi** | Un modelo de voz local graba cada frase una sola vez; el juego reproduce el audio. | El modelo de voz instalado junto al taller. | El juego usa la voz del navegador. |
+| **La voz de Kusi** | Un modelo de voz local graba cada frase una sola vez con la muestra de la voz de Kusi; el juego reproduce el audio. | Una Mac con chip de Apple y el [motor de voz](juego/taller/voz/README.md) preparado junto al taller. | El juego usa la voz del navegador. |
 
 ### Los roles de la IA
 
@@ -288,6 +288,9 @@ si no está encendido.
   node taller/preparar_revisor.mjs
   npx playwright install chromium
   ```
+- **Voz de Kusi** (opcional, Mac con chip de Apple): prepara el motor de voz
+  con los pasos de [juego/taller/voz/README.md](juego/taller/voz/README.md).
+  Así cada juego nuevo habla con la voz de Kusi y no con la del navegador.
 - **Solo con la IA directa** (sin taller): pon `PROPUESTAS_POR=ia` en `.env`.
   Así funcionan las propuestas, los laberintos y Kusi Sabio (que responde con
   la IA directa después de esperar 20 segundos al taller). Los juegos nuevos

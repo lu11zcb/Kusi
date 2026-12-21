@@ -303,11 +303,13 @@ ordenados en la base.
 
 El juego no habla en vivo: reproduce archivos de audio. El taller graba cada
 frase una sola vez con un modelo de voz local y una muestra de la voz de Kusi.
-Las frases ya grabadas de los juegos modelo sí están en el repositorio, en la
-carpeta `voz/` de cada uno, para que hablen apenas se clona el proyecto. El
-entorno del modelo (`juego/taller/voz/.entorno/`) y la muestra
-(`juego/taller/voz/referencia/`) no se suben. Sin ellos, los juegos nuevos usan
-la voz del navegador.
+Las frases ya grabadas de los juegos modelo están en el repositorio, en la
+carpeta `voz/` de cada uno, para que hablen apenas se clona el proyecto. La
+muestra de la voz y el nombre del modelo también están, en
+`juego/taller/voz/referencia/`. Solo falta crear el entorno de Python del
+motor, con los pasos de [juego/taller/voz/README.md](../juego/taller/voz/README.md).
+Con él, el taller graba la voz de cada juego nuevo; sin él, los juegos nuevos
+usan la voz del navegador.
 
 ### Lo que solo funciona en macOS
 
@@ -317,7 +319,7 @@ taller usan programas que solo existen en macOS:
 | Herramienta | Qué usa | En Windows o Linux |
 | --- | --- | --- |
 | Recortar los dibujos nuevos del dibujante | La visión de macOS ([preparar_pieza.swift](../juego/kit/herramientas/preparar_pieza.swift)) | El taller no recorta piezas nuevas: usa las que ya están en la biblioteca o una figura simple. |
-| Grabar la voz de Kusi | `mlx-audio`, que necesita un chip de Apple ([decir.py](../juego/taller/voz/decir.py)) | Los juegos nuevos usan la voz del navegador. Los juegos modelo conservan sus frases grabadas. |
+| Grabar la voz de Kusi | `mlx-audio`, que necesita un chip de Apple ([decir.py](../juego/taller/voz/decir.py)), y `afconvert` para guardar cada frase en `.m4a` | Los juegos nuevos usan la voz del navegador. Los juegos modelo conservan sus frases grabadas. |
 
 ## 7. Privacidad
 
