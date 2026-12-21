@@ -1,26 +1,35 @@
-# Kusi edu-api (Spring Boot) — HU06–HU09, HU11 y HU16–HU25
+# Kusi · edu-api (Spring Boot)
 
-Servicio educativo con persistencia en el esquema `edu` de la misma base PostgreSQL que usa Django (`admin`). Las cuentas/roles y el catálogo de cursos siguen siendo propiedad de Django; este servicio solo guarda secciones, vínculos estudiante-sección y asignaciones docente-curso-sección-año.
+Servicio educativo de Kusi. Guarda en el esquema `edu` de PostgreSQL las secciones, los vínculos y las asignaciones, las propuestas y sus versiones, las generaciones de juegos, el buzón del taller, las partidas, los resultados, los puntos y las monedas, y las consultas de Kusi Sabio. Las cuentas, los roles y los cursos pertenecen a Django (`admin-api`): Spring los consulta por un contrato interno.
+
+## Organización
+
+Código en `src/main/java/pe/kusi/edu/`:
+
+| Paquete | Qué contiene |
+| --- | --- |
+| `web/` | Controladores REST: educación, propuestas, juegos, partidas, resultados, Kusi Sabio y las rutas internas del taller. |
+| `service/` | La lógica de cada tema: propuestas, generaciones, actividades y monedas del estudiante, partidas, resultados, Kusi Sabio y taller. |
+| `ia/` | El adaptador de la IA directa (`ClienteIa`), los generadores de propuesta y de guion y su configuración. |
+| `laberinto/` | Construcción y comprobación del guion del laberinto, con sus mapas base. |
+| `taller/` | Comprobación de lo que entrega el taller. |
+| `model/` y `repository/` | Entidades JPA y repositorios. |
+
+Las migraciones de Flyway están en `src/main/resources/db/migration/` y las pruebas en `src/test/java/pe/kusi/edu/`.
 
 ## Requisitos
-- Java 21
-- Maven 3.9+
-- PostgreSQL, con acceso al esquema `edu` de la base compartida
-- Django `admin-api` ejecutándose
-- La misma variable `CLAVE_INTERNA` configurada en Django y Spring
+- Java 21 (Maven se ejecuta con `./mvnw`)
+- PostgreSQL 16, con el esquema `edu` en la base compartida
+- Django `admin-api` encendido
+- La misma `CLAVE_INTERNA` en Django y Spring (las dos leen el `.env` de la raíz)
 
 ## Ejecución local
-En PowerShell, desde esta carpeta:
 
-```powershell
-$env:CLAVE_INTERNA="usa-un-secreto-local-largo-compartido-con-django"
-$env:DJANGO_INTERNAL_URL="http://127.0.0.1:8000"
-$env:PG_DATABASE="kusi"
-# Define PG_USER y PG_PASSWORD con tus credenciales locales, fuera de Git.
-mvn spring-boot:run
+```bash
+./mvnw spring-boot:run
 ```
 
-Al iniciar desde `edu-api`, Spring también puede cargar el archivo opcional `../.env`; las variables del proceso prevalecen. Django usa ese mismo archivo local. No versionar credenciales. La configuración por defecto apunta a `jdbc:postgresql://127.0.0.1:5432/kusi`; `PG_HOST`, `PG_PORT`, `PG_DATABASE`, `PG_USER` y `PG_PASSWORD` permiten cambiar la conexión. `EDU_DB_URL`, `EDU_DB_USER` y `EDU_DB_PASSWORD` tienen prioridad si el servicio necesita credenciales propias para el mismo esquema. H2 está disponible únicamente para las pruebas.
+Al iniciar desde `edu-api`, Spring carga el archivo `../.env`; las variables del proceso prevalecen. Django usa ese mismo archivo local. No versionar credenciales. La configuración por defecto apunta a `jdbc:postgresql://127.0.0.1:5432/kusi`; `PG_HOST`, `PG_PORT`, `PG_DATABASE`, `PG_USER` y `PG_PASSWORD` permiten cambiar la conexión. `EDU_DB_URL`, `EDU_DB_USER` y `EDU_DB_PASSWORD` tienen prioridad si el servicio necesita credenciales propias para el mismo esquema. H2 está disponible únicamente para las pruebas.
 
 Flyway crea los objetos de `src/main/resources/db/migration` únicamente en `edu`; Hibernate valida la estructura y no la modifica con `ddl-auto=update`. No se ejecuta ninguna migración de usuarios Django ni el script histórico `admin-api/migrar_usuarios.sql` desde Spring. En producción usa TLS, secreto fuera del repositorio y no expongas `/interno` directamente a internet.
 
@@ -38,8 +47,8 @@ Todas las rutas internas requieren `X-Clave-Interna` y `X-Sesion-Kusi`. Spring v
 ## HU08: autorización de recursos
 `GET /interno/docentes/{uuid}/recursos/` filtra por la identidad de sesión verificada y rechaza UUID que no corresponden al usuario autenticado. Para integrarlo con las pantallas de docente, el adaptador web debe reenviar el `sessionid` del usuario y la clave interna desde servidor; nunca se debe confiar en un `docente_id` enviado por el navegador como prueba de identidad.
 
-## Nota de estado
-El servicio y los adaptadores deben probarse juntos con Django y PostgreSQL antes de declarar HU07/HU08 aceptadas. `mvn test` incluye normalización y regresiones HTTP con persistencia H2 aislada: carga de secciones relacionadas sin Open Session in View, duplicados detectados por la restricción de base y permisos de recursos docentes. Las respuestas Django se simulan solo en estas pruebas; no sustituyen una comprobación real entre servicios ni validan PostgreSQL por sí solas.
+## Pruebas
+`./mvnw test` incluye normalización y regresiones HTTP con persistencia H2 aislada: carga de secciones relacionadas sin Open Session in View, duplicados detectados por la restricción de base y permisos de recursos docentes. Las respuestas Django se simulan solo en estas pruebas; no sustituyen una comprobación real entre servicios ni validan PostgreSQL por sí solas.
 
 ## HU18/HU16: solicitudes de propuestas
 Rutas del panel docente, accesibles por el proxy de Vite (`/api/edu` → 8080). Spring lee la cookie `sessionid` de Django y la valida con `/api/interno/sesiones/validar/`; exige rol docente y asignación vigente al curso/sección.
@@ -77,7 +86,7 @@ Hay un solo adaptador de IA, `ClienteIa`, que habla con la API de chat del gener
 `GROQ_API_KEY`, `GROQ_MODELO` y `GROQ_URL` siguen funcionando igual que antes. Sin ninguna clave la IA queda **no configurada**: las solicitudes de propuesta quedan `pendiente`, `POST /api/edu/generaciones/{id}/procesar/` responde 503 y deja la generación `pendiente`; no se inventa ningún contenido.
 
 - **Groq:** crea una clave gratis en https://console.groq.com/keys y pon solo `GROQ_API_KEY=` en el `.env`.
-- **IA de Tecsup:** `IA_URL=` con la dirección que te den, `IA_CLAVE=`, `IA_MODELO=Qwen/Qwen3.6-35B-A3B-FP8` e `IA_ESQUEMA_ESTRICTO=true`. Si el servidor rechaza el esquema estricto (error 400), el aviso lo dice: pon `IA_ESQUEMA_ESTRICTO=false`.
+- **Cualquier otro modelo** (en la nube o local, con Ollama, LM Studio, vLLM o llama.cpp): `IA_URL=` con la dirección del servidor, `IA_CLAVE=` (con un servidor local, cualquier texto) e `IA_MODELO=` con el nombre del modelo. Por ejemplo, con Qwen en un servidor propio: `IA_MODELO=Qwen/Qwen3.6-35B-A3B-FP8` e `IA_ESQUEMA_ESTRICTO=true`. Si el servidor rechaza el esquema estricto (error 400), el aviso lo dice: pon `IA_ESQUEMA_ESTRICTO=false`.
 
 ## HU26: la IA genera el guion del laberinto
 Con la propuesta aprobada, `POST /api/edu/propuestas/solicitudes/{id}/versiones/{n}/generar/` (HU27) crea la generación `pendiente` y `POST /api/edu/generaciones/{id}/procesar/` la procesa de verdad (reemplaza al antiguo procesamiento de un paquete de prueba; la ruta no cambió). La respuesta llega cuando termina, con la generación en su estado final (`lista` o `fallida`); mientras tanto el panel puede consultar `GET /api/edu/generaciones/{id}/` para ver el estado y las etapas. Puede tardar: cada llamada a la IA espera hasta 90 segundos y hay hasta 3.
@@ -131,10 +140,10 @@ Kusi hoy hace un solo juego, el laberinto, con dos reglas: `orden` (patrones que
 
 ## La propuesta por el taller
 
-Por defecto (`PROPUESTAS_POR=taller`), la propuesta no la escribe Spring: `crear`, `reintentar`, `observaciones` y `alternativa` dejan la solicitud en `generando` y un trabajo `proponer` en `trabajos_taller` (con `solicitud_id` en vez de `generacion_id`; el pedido va en `datos_entrada`: `{ entrada, versionBase, reglaHeredada, tipoHeredado, objetivoFijo }`, sin datos de estudiantes). El trabajador de la Mac lo toma con `POST /interno/taller/trabajos/siguiente` y entrega con `POST /interno/taller/trabajos/{id}/propuesta` un `{ propuesta, fuentes, evidencia }`.
+Por defecto (`PROPUESTAS_POR=taller`), la propuesta no la escribe Spring: `crear`, `reintentar`, `observaciones` y `alternativa` dejan la solicitud en `generando` y un trabajo `proponer` en `trabajos_taller` (con `solicitud_id` en vez de `generacion_id`; el pedido va en `datos_entrada`: `{ entrada, versionBase, reglaHeredada, tipoHeredado, objetivoFijo }`, sin datos de estudiantes). El trabajador del taller lo toma con `POST /interno/taller/trabajos/siguiente` y entrega con `POST /interno/taller/trabajos/{id}/propuesta` un `{ propuesta, fuentes, evidencia }`.
 
 - **Revisión.** `PropuestasService.recibirDelTaller` revisa campo por campo (mismos límites que `ValidadorPropuesta`) y pide al menos 1 y hasta 10 `fuentes` con `documento` y `referencia` (página o enlace). Si algo falla: 422 con `motivos` y la solicitud sigue `generando`. Si pasa: una versión nueva (`proveedor` `taller`, `modelo` `proponedor`) con sus `fuentes` en `propuestas.fuentes` (interno: el docente no las ve) y el trabajo `listo`.
-- **Si el taller no puede.** Si el taller avisa un fallo (`POST …/{id}/fallo`), si nadie toma el trabajo en `PROPUESTA_ESPERA_TALLER_SEG` (600) o si lo toma y no lo entrega en `PROPUESTA_TIEMPO_TALLER_SEG` (600), el trabajo queda `fallido` y la solicitud queda `fallida` (o `generada` con sus versiones anteriores, si era un ajuste) para que el docente reintente. Un reloj (`@Scheduled`, cada 10 s) revisa las esperas. La IA directa (Groq o Tecsup) solo escribe la propuesta de respaldo, en otro hilo y sin fuentes, con `PROPUESTA_RESPALDO_IA=true`: por defecto está apagada porque no ve el kit, la biblioteca, el currículo ni las correcciones.
+- **Si el taller no puede.** Si el taller avisa un fallo (`POST …/{id}/fallo`), si nadie toma el trabajo en `PROPUESTA_ESPERA_TALLER_SEG` (600) o si lo toma y no lo entrega en `PROPUESTA_TIEMPO_TALLER_SEG` (600), el trabajo queda `fallido` y la solicitud queda `fallida` (o `generada` con sus versiones anteriores, si era un ajuste) para que el docente reintente. Un reloj (`@Scheduled`, cada 10 s) revisa las esperas. La IA directa (Groq, un servidor propio o un modelo local) solo escribe la propuesta de respaldo, en otro hilo y sin fuentes, con `PROPUESTA_RESPALDO_IA=true`: por defecto está apagada porque no ve el kit, la biblioteca, el currículo ni las correcciones.
 - `PROPUESTAS_POR=ia` usa siempre la IA directa, como antes. Las pruebas la fijan así en `application-test.yml`; `PropuestasTallerTest` prueba el camino del taller.
 - La migración `V12__propuestas_por_el_taller_y_segundo_grado.sql` agrega `trabajos_taller.solicitud_id` (y quita el `NOT NULL` de `generacion_id`), el tipo `proponer`, `propuestas.fuentes` y deja las secciones de primero **o segundo** grado (`ck_seccion_grado`).
 
@@ -155,8 +164,6 @@ Por defecto (`PROPUESTAS_POR=taller`), la propuesta no la escribe Spring: `crear
 **La biblioteca.** `GET /interno/taller/trabajos/biblioteca` (misma clave) devuelve `{ juegos: [{ trabajo, familia, titulo, piezas: [{ id, tipo, nombre }] }] }`: los juegos del taller que un docente envió a su clase (el último de cada solicitud) con sus piezas `aprobadas`. Las piezas pasan a `aprobada` cuando el docente envía el juego (`publicar`); hasta entonces están `pendiente`.
 
 Un trabajo que no está `en_proceso` no se cierra (409), y uno que no existe da 404. Los estados son los de la tabla: `pendiente`, `en_proceso`, `listo` y `fallido`. Pruebas: `TallerBuzonTest` (de punta a punta, con H2) y `ValidadorPaqueteTallerTest`.
-
-> **Para revisar (Jesús):** las rutas, la clave, los 30 minutos y la V10 los hizo Luis sobre el buzón de la V9 el 9 de noviembre. Falta tu revisión del contrato.
 
 ## Kusi Sabio: el ayudante del docente
 

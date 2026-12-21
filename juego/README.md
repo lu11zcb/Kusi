@@ -1,9 +1,10 @@
 # Kusi · Juegos
 
-Reproductor de juegos de Kusi, hecho con Phaser 4.2.1 y Vite. Hoy tiene un
-juego: el laberinto, donde el cuy recoge alimentos siguiendo patrones o
-clasificándolos, abre el portal y evita al zorro, con Kusi dando consignas,
-dos ayudas y voz.
+Reproductor de juegos de Kusi, hecho con Phaser 4.2.1 y Vite, y taller que
+crea juegos nuevos con IA. El juego de ejemplo es el laberinto, donde el cuy
+recoge alimentos siguiendo patrones o clasificándolos, abre el portal y evita
+al zorro, con Kusi dando consignas, dos ayudas y voz. El panel web y la app
+Android abren los juegos con este mismo reproductor.
 
 ## Carpetas
 
@@ -12,7 +13,9 @@ dos ayudas y voz.
   herramientas y el catálogo.
 - [`juegos/`](juegos/README.md): la biblioteca de juegos de ejemplo; hoy, el
   [laberinto](juegos/laberinto/README.md).
-- [`taller/`](taller/README.md): cómo la IA crea un juego nuevo (Sprint 3).
+- [`taller/`](taller/README.md): el trabajador y los roles de IA que escriben
+  las propuestas, crean los juegos nuevos y responden a Kusi Sabio
+  (`npm run taller`). Cómo se configura: [docs/IA.md](../docs/IA.md).
 - `pruebas/`: `logica/` (con `node --test`), `navegador/` (con Playwright),
   `ayudas/` (lo que comparten las pruebas de navegador) y `fixtures/` (guiones y
   huellas de ejemplo).
