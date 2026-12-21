@@ -1,0 +1,31 @@
+{
+  "formato": "kusi-paquete/0",
+  "familia": "vocales_hielo",
+  "titulo": "Las vocales congeladas",
+  "curso": "Comunicación",
+  "meta": "Suelta las vocales congeladas del coro",
+  "historia": "Kusi y tú viajan en barco a la Antártida, el lugar más frío del mundo, donde esta noche cantan los pingüinos. Pero hace tanto frío que su canto se congela: cada vocal sale volando hecha una letra de hielo. Rompe el hielo de la vocal que canta el director y su sonido volverá al coro para el concierto.",
+  "orientacion": "horizontal",
+  "consigna": "Rompe el hielo de la vocal que canta el director.",
+  "retos": [
+    {
+      "id": "sonidos",
+      "nivel": 1,
+      "consigna": "Escucha la vocal y toca su hielo.",
+      "ayudas": ["Escucha otra vez y fíjate en cómo se abre la boca.", "Mira: la que brilla es la que busco."]
+    },
+    {
+      "id": "cosas",
+      "nivel": 2,
+      "consigna": "Escucha la vocal o la palabra y toca su hielo.",
+      "ayudas": ["Escucha otra vez y fíjate en cómo se abre la boca.", "Mira: la que brilla es la que busco."]
+    },
+    {
+      "id": "bocas",
+      "nivel": 3,
+      "consigna": "Toca las fuertes o las débiles, como te pida.",
+      "ayudas": ["Escucha qué vocal pido y fíjate en su boca.", "Mira: la que brilla es la que busco."]
+    }
+  ],
+  "cierre": { "mensaje": "¡El coro cantó todas sus vocales! Gracias por viajar conmigo." }
+}

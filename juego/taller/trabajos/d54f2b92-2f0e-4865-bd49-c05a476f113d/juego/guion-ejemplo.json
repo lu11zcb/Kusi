@@ -1,0 +1,694 @@
+{
+  "formato": "kusi-paquete/0",
+  "familia": "globos_isla",
+  "trabajo": "d54f2b92-2f0e-4865-bd49-c05a476f113d",
+  "titulo": "Isla de los Globos Numéricos",
+  "curso": "Inglés",
+  "orientacion": "horizontal",
+  "meta": "Reconocer los números del uno al diez y seis colores en inglés.",
+  "historia": "Llegas en barco con Kusi a la Isla de los Globos. ¡El loro arma el arco para la fiesta! La brisa soltó los globos y al saltar al que Kusi nombra en inglés sonará una canción.",
+  "consigna": "Salta al globo con el número y el color que te digo.",
+  "retos": [
+    {
+      "consigna": "Salta al globo con el número y el color que te digo.",
+      "inicio": {
+        "x": 175,
+        "y": 480
+      },
+      "id": "playa",
+      "ancho": 5100,
+      "ayudas": [
+        "Escucha el número y el color que te pido.",
+        "Mira, ese globo brilla."
+      ],
+      "colores": [
+        "red",
+        "blue",
+        "yellow"
+      ],
+      "numeros": [
+        1,
+        2,
+        3
+      ],
+      "descubre": {
+        "colores": [
+          "red",
+          "blue",
+          "yellow"
+        ],
+        "numeros": [
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      },
+      "globos": [
+        {
+          "numero": 3,
+          "color": "blue",
+          "x": 500,
+          "y": 289
+        },
+        {
+          "numero": 2,
+          "color": "red",
+          "x": 706,
+          "y": 322
+        },
+        {
+          "numero": 3,
+          "color": "red",
+          "x": 2190,
+          "y": 318
+        },
+        {
+          "numero": 3,
+          "color": "yellow",
+          "x": 2390,
+          "y": 272
+        },
+        {
+          "numero": 1,
+          "color": "blue",
+          "x": 2580,
+          "y": 311
+        },
+        {
+          "numero": 2,
+          "color": "blue",
+          "x": 3000,
+          "y": 254
+        },
+        {
+          "numero": 2,
+          "color": "yellow",
+          "x": 3590,
+          "y": 320
+        },
+        {
+          "numero": 1,
+          "color": "red",
+          "x": 3785,
+          "y": 285
+        },
+        {
+          "numero": 1,
+          "color": "yellow",
+          "x": 4800,
+          "y": 313
+        }
+      ],
+      "pedidos": [
+        {
+          "numero": 3,
+          "color": "red",
+          "espanol": true
+        },
+        {
+          "numero": 2,
+          "color": "blue",
+          "espanol": true
+        },
+        {
+          "numero": 1,
+          "color": "yellow",
+          "espanol": false
+        }
+      ],
+      "plataformas": [
+        {
+          "x": 0,
+          "y": 480,
+          "ancho": 5100,
+          "pieza": "arena"
+        },
+        {
+          "x": 2280,
+          "y": 448,
+          "ancho": 190,
+          "pieza": "duna"
+        },
+        {
+          "x": 2840,
+          "y": 450,
+          "ancho": 140,
+          "pieza": "duna"
+        },
+        {
+          "x": 2960,
+          "y": 415,
+          "ancho": 168,
+          "pieza": "duna"
+        },
+        {
+          "x": 3710,
+          "y": 447,
+          "ancho": 155,
+          "pieza": "duna"
+        }
+      ],
+      "pozas": [],
+      "cangrejos": [
+        {
+          "desde": 1440,
+          "hasta": 1800,
+          "y": 480,
+          "velocidad": 42
+        }
+      ],
+      "brisa": false
+    },
+    {
+      "consigna": "Salta al globo con el número y el color que te digo.",
+      "inicio": {
+        "x": 175,
+        "y": 480
+      },
+      "id": "pozas",
+      "ancho": 6400,
+      "ayudas": [
+        "Escucha el número y el color que te pido.",
+        "Mira, ese globo brilla."
+      ],
+      "colores": [
+        "red",
+        "blue",
+        "yellow",
+        "green"
+      ],
+      "numeros": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "descubre": {
+        "colores": [
+          "green"
+        ],
+        "numeros": [
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "globos": [
+        {
+          "numero": 1,
+          "color": "green",
+          "x": 310,
+          "y": 248
+        },
+        {
+          "numero": 4,
+          "color": "red",
+          "x": 1715,
+          "y": 285
+        },
+        {
+          "numero": 4,
+          "color": "green",
+          "x": 1905,
+          "y": 314
+        },
+        {
+          "numero": 5,
+          "color": "green",
+          "x": 2575,
+          "y": 304
+        },
+        {
+          "numero": 5,
+          "color": "blue",
+          "x": 2760,
+          "y": 240
+        },
+        {
+          "numero": 2,
+          "color": "blue",
+          "x": 2970,
+          "y": 315
+        },
+        {
+          "numero": 2,
+          "color": "yellow",
+          "x": 3510,
+          "y": 300
+        },
+        {
+          "numero": 1,
+          "color": "blue",
+          "x": 4325,
+          "y": 274
+        },
+        {
+          "numero": 3,
+          "color": "red",
+          "x": 4540,
+          "y": 245
+        },
+        {
+          "numero": 3,
+          "color": "yellow",
+          "x": 4760,
+          "y": 313
+        },
+        {
+          "numero": 2,
+          "color": "green",
+          "x": 5855,
+          "y": 323
+        },
+        {
+          "numero": 5,
+          "color": "red",
+          "x": 6090,
+          "y": 298
+        }
+      ],
+      "pedidos": [
+        {
+          "numero": 4,
+          "color": "green",
+          "espanol": true
+        },
+        {
+          "numero": 5,
+          "color": "blue",
+          "espanol": true
+        },
+        {
+          "numero": 2,
+          "color": "yellow",
+          "espanol": false
+        },
+        {
+          "numero": 3,
+          "color": "red",
+          "espanol": false
+        }
+      ],
+      "plataformas": [
+        {
+          "x": 0,
+          "y": 480,
+          "ancho": 2260,
+          "pieza": "arena"
+        },
+        {
+          "x": 2395,
+          "y": 480,
+          "ancho": 1535,
+          "pieza": "arena"
+        },
+        {
+          "x": 4090,
+          "y": 480,
+          "ancho": 2310,
+          "pieza": "arena"
+        },
+        {
+          "x": 240,
+          "y": 436,
+          "ancho": 260,
+          "pieza": "duna"
+        },
+        {
+          "x": 2680,
+          "y": 427,
+          "ancho": 235,
+          "pieza": "duna"
+        },
+        {
+          "x": 4475,
+          "y": 417,
+          "ancho": 230,
+          "pieza": "roca-playa"
+        }
+      ],
+      "pozas": [
+        {
+          "x": 2260,
+          "ancho": 135
+        },
+        {
+          "x": 3930,
+          "ancho": 160
+        }
+      ],
+      "cangrejos": [
+        {
+          "desde": 610,
+          "hasta": 1280,
+          "y": 480,
+          "velocidad": 74
+        }
+      ],
+      "brisa": true
+    },
+    {
+      "consigna": "Salta al globo con el número y el color que te digo.",
+      "inicio": {
+        "x": 175,
+        "y": 480
+      },
+      "id": "muelle",
+      "ancho": 7700,
+      "ayudas": [
+        "Escucha el número y el color que te pido.",
+        "Mira, ese globo brilla."
+      ],
+      "colores": [
+        "red",
+        "orange",
+        "yellow",
+        "green",
+        "blue",
+        "purple"
+      ],
+      "numeros": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "descubre": {
+        "colores": [
+          "orange",
+          "purple"
+        ],
+        "numeros": [
+          [
+            6,
+            7
+          ],
+          [
+            8,
+            9,
+            10
+          ]
+        ]
+      },
+      "globos": [
+        {
+          "numero": 7,
+          "color": "yellow",
+          "x": 420,
+          "y": 249
+        },
+        {
+          "numero": 7,
+          "color": "red",
+          "x": 1975,
+          "y": 309
+        },
+        {
+          "numero": 2,
+          "color": "red",
+          "x": 2160,
+          "y": 290
+        },
+        {
+          "numero": 9,
+          "color": "red",
+          "x": 2390,
+          "y": 321
+        },
+        {
+          "numero": 2,
+          "color": "orange",
+          "x": 2820,
+          "y": 288
+        },
+        {
+          "numero": 6,
+          "color": "orange",
+          "x": 3040,
+          "y": 315
+        },
+        {
+          "numero": 10,
+          "color": "yellow",
+          "x": 3260,
+          "y": 296
+        },
+        {
+          "numero": 4,
+          "color": "green",
+          "x": 4040,
+          "y": 245
+        },
+        {
+          "numero": 10,
+          "color": "green",
+          "x": 4230,
+          "y": 319
+        },
+        {
+          "numero": 9,
+          "color": "blue",
+          "x": 4690,
+          "y": 279
+        },
+        {
+          "numero": 4,
+          "color": "blue",
+          "x": 4900,
+          "y": 314
+        },
+        {
+          "numero": 6,
+          "color": "blue",
+          "x": 5130,
+          "y": 291
+        },
+        {
+          "numero": 2,
+          "color": "green",
+          "x": 5655,
+          "y": 319
+        },
+        {
+          "numero": 10,
+          "color": "purple",
+          "x": 5850,
+          "y": 295
+        },
+        {
+          "numero": 6,
+          "color": "purple",
+          "x": 7220,
+          "y": 242
+        }
+      ],
+      "pedidos": [
+        {
+          "numero": 7,
+          "color": "red",
+          "espanol": false
+        },
+        {
+          "numero": 2,
+          "color": "orange",
+          "espanol": false
+        },
+        {
+          "numero": 10,
+          "color": "yellow",
+          "espanol": false
+        },
+        {
+          "numero": 4,
+          "color": "green",
+          "espanol": false
+        },
+        {
+          "numero": 9,
+          "color": "blue",
+          "espanol": false
+        },
+        {
+          "numero": 6,
+          "color": "purple",
+          "espanol": false
+        }
+      ],
+      "repaso": {
+        "globos": [
+          {
+            "numero": 1,
+            "color": "blue",
+            "x": 5886,
+            "y": 334
+          },
+          {
+            "numero": 9,
+            "color": "blue",
+            "x": 6069,
+            "y": 272
+          },
+          {
+            "numero": 6,
+            "color": "red",
+            "x": 6421,
+            "y": 288
+          },
+          {
+            "numero": 1,
+            "color": "red",
+            "x": 6593,
+            "y": 306
+          },
+          {
+            "numero": 6,
+            "color": "purple",
+            "x": 7003,
+            "y": 320
+          },
+          {
+            "numero": 9,
+            "color": "purple",
+            "x": 7466,
+            "y": 311
+          }
+        ],
+        "pedidos": [
+          {
+            "numero": 1,
+            "color": "red",
+            "espanol": false
+          },
+          {
+            "numero": 9,
+            "color": "blue",
+            "espanol": false
+          },
+          {
+            "numero": 6,
+            "color": "purple",
+            "espanol": false
+          }
+        ]
+      },
+      "plataformas": [
+        {
+          "x": 0,
+          "y": 480,
+          "ancho": 3475,
+          "pieza": "arena"
+        },
+        {
+          "x": 3620,
+          "y": 480,
+          "ancho": 1700,
+          "pieza": "arena"
+        },
+        {
+          "x": 5470,
+          "y": 480,
+          "ancho": 2230,
+          "pieza": "arena"
+        },
+        {
+          "x": 330,
+          "y": 438,
+          "ancho": 210,
+          "pieza": "duna"
+        },
+        {
+          "x": 705,
+          "y": 440,
+          "ancho": 106,
+          "pieza": "roca-playa"
+        },
+        {
+          "x": 794,
+          "y": 400,
+          "ancho": 934,
+          "pieza": "muelle"
+        },
+        {
+          "x": 965,
+          "y": 365,
+          "ancho": 138,
+          "pieza": "barril"
+        },
+        {
+          "x": 1375,
+          "y": 365,
+          "ancho": 92,
+          "pieza": "roca-playa"
+        },
+        {
+          "x": 2540,
+          "y": 450,
+          "ancho": 190,
+          "pieza": "duna"
+        },
+        {
+          "x": 3935,
+          "y": 408,
+          "ancho": 185,
+          "pieza": "roca-playa"
+        },
+        {
+          "x": 6100,
+          "y": 440,
+          "ancho": 145,
+          "pieza": "roca-playa"
+        },
+        {
+          "x": 6200,
+          "y": 406,
+          "ancho": 1500,
+          "pieza": "muelle"
+        },
+        {
+          "x": 7135,
+          "y": 360,
+          "ancho": 145,
+          "pieza": "barril"
+        }
+      ],
+      "pozas": [
+        {
+          "x": 3475,
+          "ancho": 145
+        },
+        {
+          "x": 5320,
+          "ancho": 150
+        }
+      ],
+      "cangrejos": [
+        {
+          "desde": 660,
+          "hasta": 1000,
+          "y": 480,
+          "velocidad": 78
+        },
+        {
+          "desde": 1100,
+          "hasta": 1585,
+          "y": 400,
+          "velocidad": 86
+        }
+      ],
+      "brisa": false
+    }
+  ],
+  "cierre": {
+    "mensaje": "¡Armamos el arcoíris! Oíste números y colores en inglés."
+  }
+}

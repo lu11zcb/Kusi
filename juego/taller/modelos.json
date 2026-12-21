@@ -1,5 +1,5 @@
 {
-  "nota": "Juegos modelo: los hizo el equipo con el supervisor, el programador y el dibujante, revisando cada pieza a mano (correcciones 1 a 107, reglas.md sección 14). Entran a la biblioteca del supervisor como juegos terminados y con sus piezas aprobadas. Sus carpetas viven en taller/trabajos/ (no se suben): en otra máquina se omiten.",
+  "nota": "Juegos modelo: los hizo el equipo con el supervisor, el programador y el dibujante, revisando cada pieza a mano (correcciones 1 a 107, reglas.md sección 14). Entran a la biblioteca del supervisor como juegos terminados y con sus piezas aprobadas. Sus carpetas están en taller/trabajos/: se suben su código, sus dibujos terminados y su portada; las voces, los intentos y las revisiones se quedan en el servidor.",
   "modelos": [
     {
       "trabajo": "32982efd-9127-45a8-b857-dd6e1cd9a260",

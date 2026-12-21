@@ -1,0 +1,12 @@
+{
+  "formato": "kusi-paquete/0", "familia": "traje_inti", "titulo": "El traje de Inti",
+  "curso": "Ciencia y Tecnología", "meta": "Practica dónde van las prendas y repasa para qué sirven las partes del cuerpo.",
+  "historia": "Hoy es la fiesta del pueblo e Inti quiere salir a bailar. Lana saca el traje del baúl y el viento se lleva la ropa. ¡Busca las prendas en la plaza y ayuda a Inti a vestirse!",
+  "orientacion": "horizontal", "consigna": "Busca las prendas de Inti y vístelo.",
+  "retos": [
+    {"id":"nivel-1","nivel":1,"consigna":"Busca el sombrero y el poncho.","ayudas":["Escúchame: te digo para qué sirve la parte donde va.","Cuando sople el viento, ¡recoge la ropa antes que Lana!"]},
+    {"id":"nivel-2","nivel":2,"consigna":"Busca las mangas y los guantes.","ayudas":["Toca la parte de Inti que hace lo que te digo.","Si Lana te sigue, aléjate con la prenda."]},
+    {"id":"nivel-3","nivel":3,"consigna":"Busca el pantalón y las botas.","ayudas":["Mira la tela que asoma del escondite.","Si Lana se lleva la ropa, escucha mi pista."]}
+  ],
+  "cierre": {"mensaje":"¡Inti ya puede bailar en la fiesta!"}
+}

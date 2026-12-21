@@ -1,0 +1,4 @@
+import { EscenaTrajeInti } from './escenas/EscenaTrajeInti.js'
+import { validarTraje } from './datos/validarTraje.js'
+import { TIRAS_INTI } from './logica/gestosInti.js'
+export default { familia:'traje_inti', musica: 'alegre', nombre:'El traje de Inti', escena:EscenaTrajeInti, validar:validarTraje, piezas:['figura-inti','inti-p','inti-pm','inti-pg','inti-pmg','inti-pmgt','inti-pmgb','inti-pmgtb','inti-baila','cara-inti-frio','cara-inti-feliz','criatura-lana','sombrero','poncho','manga','guante','pantalon','bota','puesta-sombrero','puesta-poncho','puesta-manga','puesta-guante','puesta-pantalon','puesta-bota','fondo-plaza','arbol-plaza','puesto-toldo','pileta','canasta','barril','arbusto-plaza','baul','manzana','flauta','fondo-cuento-1','fondo-cuento-2','fondo-cuento-3','arbol-molle','puesto-frutas','puesto-tejidos','vasijas-barro','costal-papas', ...TIRAS_INTI] }

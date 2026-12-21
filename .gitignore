@@ -20,8 +20,20 @@ __pycache__/
 edu-api/data/
 db.sqlite3
 
-# Los juegos que crea el taller viven solo en esta Mac: Kusi guarda su guion en la base
-juego/taller/trabajos/
+# Los juegos que crea el taller viven en el servidor: Kusi guarda su guion en la base.
+# Se suben solo los tres juegos modelo (taller/modelos.json), con lo que usan el juego y
+# el taller: su código, sus dibujos terminados y su portada. Los intentos, los borradores,
+# las revisiones y las voces se quedan en el servidor.
+juego/taller/trabajos/*
+!juego/taller/trabajos/32982efd-9127-45a8-b857-dd6e1cd9a260/
+!juego/taller/trabajos/764bce40-9f31-4592-99c7-818886b65cc4/
+!juego/taller/trabajos/d54f2b92-2f0e-4865-bd49-c05a476f113d/
+juego/taller/trabajos/*/*
+!juego/taller/trabajos/*/juego/
+!juego/taller/trabajos/*/piezas/
+!juego/taller/trabajos/*/portada.png
+juego/taller/trabajos/*/piezas/*
+!juego/taller/trabajos/*/piezas/*.png
 
 # Copias y respaldos locales
 .qa/

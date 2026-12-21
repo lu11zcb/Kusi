@@ -2,7 +2,7 @@
 
 Contexto y guion para retomarlos en otro chat. Es del 23 de noviembre de 2026. Antes de seguir, leer también `correcciones.md`.
 
-**Estado (23 nov):** primera versión completa. Trabajo `taller/trabajos/764bce40-9f31-4592-99c7-818886b65cc4/` (no se sube). El
+**Estado (23 nov):** primera versión completa. Trabajo `taller/trabajos/764bce40-9f31-4592-99c7-818886b65cc4/` (se suben su código y sus dibujos terminados). El
 supervisor jugó la partida completa (cuento, 3 niveles, ayudas, Escuchar, repaso, concierto y `fin`) sin errores en la consola. Falta
 que el equipo lo juegue y lo corrija; cada corrección va a `correcciones.md` desde la 79.
 
